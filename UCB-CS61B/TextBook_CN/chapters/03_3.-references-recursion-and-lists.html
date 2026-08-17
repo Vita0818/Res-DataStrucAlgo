@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. 引用、递归和列表 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html" class="active">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="3-references-recursion-and-lists">3. 引用、递归和列表</h1>
+<h3 id="lists">列表</h3>
+<p>你过去无疑在某个时刻使用过列表数据结构。例如，在 Python 中：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>L = [3, 5, 6]
+L.append(7)
+</code></pre></div>
+
+<p>虽然 Java 确实有内置的 List 类型，但我们暂时不使用它。在本章中，我们将从头构建自己的列表，并在此过程中学习 Java 的一些关键特性。</p>
+<h4 id="the-mystery-of-the-walrus">海象之谜</h4>
+<p>开始这段旅程时，我们先来思考深奥的海象之谜。</p>
+<p>请预测运行下方代码时会发生什么。对 b 的修改会影响 a 吗？提示：如果你来自 Python，Java 的行为相同。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>Walrus a = new Walrus(1000, 8.3);
+Walrus b;
+b = a;
+b.weight = 5;
+System.out.println(a);
+System.out.println(b);
+</code></pre></div>
+
+<p>现在请预测运行下方代码时会发生什么。对 x 的修改会影响 y 吗？</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">int</span><span class="w"> </span><span class="nt">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nt">5</span><span class="o">;</span>
+<span class="nt">int</span><span class="w"> </span><span class="nt">y</span><span class="o">;</span>
+<span class="nt">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nt">x</span><span class="o">;</span>
+<span class="nt">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nt">2</span><span class="o">;</span>
+<span class="nt">System</span><span class="p">.</span><span class="nc">out</span><span class="p">.</span><span class="nc">println</span><span class="o">(</span><span class="s2">&quot;x is: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nt">x</span><span class="o">);</span>
+<span class="nt">System</span><span class="p">.</span><span class="nc">out</span><span class="p">.</span><span class="nc">println</span><span class="o">(</span><span class="s2">&quot;y is: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nt">y</span><span class="o">);</span>
+</code></pre></div>
+
+<p>可在<a href="http://cscircles.cemc.uwaterloo.ca/java_visualize/#code=public+class+PollQuestions+%7B%0A+++public+static+void+main%28String%5B%5D+args%29+%7B%0A++++++Walrus+a+%3D+new+Walrus%281000,+8.3%29%3B%0A++++++Walrus+b%3B%0A++++++b+%3D+a%3B%0A++++++b.weight+%3D+5%3B%0A++++++System.out.println%28a%29%3B%0A++++++System.out.println%28b%29%3B++++++%0A%0A++++++int+x+%3D+5%3B%0A++++++int+y%3B%0A++++++y+%3D+x%3B%0A++++++x+%3D+2%3B%0A++++++System.out.println%28%22x+is%3A+%22+%2B+x%29%3B%0A++++++System.out.println%28%22y+is%3A+%22+%2B+y%29%3B++++++%0A+++%7D%0A+++%0A+++public+static+class+Walrus+%7B%0A++++++public+int+weight%3B%0A++++++public+double+tuskSize%3B%0A++++++%0A++++++public+Walrus%28int+w,+double+ts%29+%7B%0A+++++++++weight+%3D+w%3B%0A+++++++++tuskSize+%3D+ts%3B%0A++++++%7D%0A%0A++++++public+String+toString%28%29+%7B%0A+++++++++return+String.format%28%22weight%3A+%25d,+tusk+size%3A+%25.2f%22,+weight,+tuskSize%29%3B%0A++++++%7D%0A+++%7D%0A%7D&amp;mode=edit">这里</a>找到答案。</p>
+<p>尽管细微，海象之谜所依赖的关键思想对于本课程将实现的数据结构的效率至关重要；深入理解这个问题也会带来更安全、更可靠的代码。</p>
+<h4 id="bits">位</h4>
+<p>计算机中的所有信息都以一串 0 和 1 的形式存储在<em>内存</em>中。示例：</p>
+<ul>
+<li>72 通常存储为 01001000</li>
+<li>205.75 通常存储为 01000011 01001101 11000000 00000000</li>
+<li>字母 H 通常存储为 01001000（与 72 相同）</li>
+<li>真值通常存储为 00000001</li>
+</ul>
+<p>在本课程中，我们不会花很多时间讨论具体的二进制表示，例如为什么 205.75 会存储为上面看似随机的 32 位串。理解具体表示是 61B 的后续课程 <a href="http://www-inst.eecs.berkeley.edu/~cs61c/">CS61C</a> 的主题。</p>
+<p>虽然我们不会学习二进制的语言，但知道底层发生了什么是有益的。</p>
+<p>一个有趣的观察是，72 和 H 都存储为 01001000。这就提出了一个问题：一段 Java 代码如何知道应当怎样解释 01001000？</p>
+<p>答案是类型！例如，请看下面的代码：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>char c = &#39;H&#39;;
+int x = c;
+System.out.println(c);
+System.out.println(x);
+</code></pre></div>
+
+<p>运行此代码后，得到：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>H
+72
+</code></pre></div>
+
+<p>在此例中，变量 x 和 c 都包含相同的位（好吧，几乎相同……），但 Java 解释器在打印时以不同方式处理它们。</p>
+<p>Java 中有 8 种基本类型：byte、short、int、long、float、double、boolean 和 char。它们各有不同属性，我们将在课程中逐一讨论；short 和 float 除外，你很可能永远不会使用它们。</p>
+<h4 id="declaring-a-variable-simplified">声明变量（简化版）</h4>
+<p>可以将计算机想象为包含大量用于存储信息的内存位，每一位都有唯一地址。现代计算机有数十亿这样的位可供使用。</p>
+<p>当你声明某种类型的变量时，Java 会找到一块刚好足以容纳该类型事物的连续位块。例如，声明一个 int 会得到 32 位的块；声明一个 byte 会得到 8 位的块。Java 中每种数据类型占据的位数不同。在本课中，确切位数对我们并不十分重要。</p>
+<p>为了方便比喻，我们把这样的位块称作一个位“盒子”。</p>
+<p>除预留内存之外，Java 解释器还会在内部表中创建一项，将每个变量名映射到其盒子中第一位的位置。</p>
+<p>例如，若你声明了 <code>int x</code> 和 <code>double y</code>，Java 可能决定用计算机内存的第 352 到 384 位存储 x，用第 20800 到 20864 位存储 y。解释器会记录 int x 从第 352 位开始，y 从第 20800 位开始。例如，执行以下代码后：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>int x;
+double y;
+</code></pre></div>
+
+<p>我们将得到大小分别为 32 和 64 的盒子，如下图所示：</p>
+<p>x_and_y_empty_bitwise</p>
+<p>Java 语言没有提供让你得知盒子位置的方式，例如你无法得知 x 位于第 352 位。换言之，精确的内存地址低于 Java 中我们可访问的抽象层级。这不同于 C 等语言，在那些语言中你可以向语言询问一段数据的精确地址。因此，我在上图中省略了地址。</p>
+<p>Java 的这一特性是一种权衡！向程序员隐藏内存位置会使你拥有较少控制权，从而无法进行某些<a href="http://www.informit.com/articles/article.aspx?p=2246428&amp;seqNum=5">类型的优化</a>。但它也避免了一<a href="http://www.informit.com/articles/article.aspx?p=2246428&amp;seqNum=1">大类非常棘手的编程错误</a>。在计算成本极低的现代，这种权衡通常很值得。正如睿智的 Donald Knuth 所说：“大约 97% 的时间里，我们应忘掉微小的效率：过早优化是一切罪恶的根源。”</p>
+<p>打个比方，你并不能直接控制自己的心跳。虽然这限制了你针对某些情形进行优化的能力，却也避免了诸如不小心把它关掉这样的愚蠢错误。</p>
+<p>声明变量时，Java 不会向预留的盒子写入任何内容。换言之，没有默认值。因此，Java 编译器会阻止你在使用 <code>=</code> 运算符将位填入盒子之前使用变量。因此，我在上图的盒子中没有显示任何位。</p>
+<p>向内存盒子赋值时，其中会填入你指定的位。例如，若执行以下语句：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>x = -1431195969;
+y = 567213.112;
+</code></pre></div>
+
+<p>上面的内存盒子将会如下面所示被填充，我将这种表示称为<strong>盒子记法</strong>。</p>
+<p>x_and_y_empty_filled.png</p>
+<p>上面的位表示 -1431195969，下面的位表示 567213.112。这些特定的位序列为何代表这两个数并不重要，是 CS61C 涵盖的话题。不过，如果你好奇，可以参见维基百科的<a href="https://en.wikipedia.org/wiki/Two%27s_complement">整数表示</a>和<a href="https://en.wikipedia.org/wiki/IEEE_floating_point">double 表示</a>。</p>
+<p>注意：内存分配实际上比此处描述的复杂一些，是 CS 61C 的主题。不过，对 61B 的用途来说，该模型已足够接近现实。</p>
+<p><strong>简化盒子记法</strong></p>
+<p>虽然上一节使用的盒子记法很适合大致理解底层发生了什么，但在实际中并无用处，因为我们不知道怎样解释二进制位。</p>
+<p>因此，我们将不再以二进制书写内存盒子的内容，而会用人类可读的符号来写。课程其余部分都将如此。例如，执行以下代码后：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>int x;
+double y;
+x = -1431195969;
+y = 567213.112;
+</code></pre></div>
+
+<p>我们可以使用我称为<strong>简化盒子记法</strong>的方式表示程序环境，如下所示：</p>
+<p>x_and_y_simplified_box_notation.png</p>
+<h4 id="the-golden-rule-of-equals-groe">等号黄金法则（GRoE）</h4>
+<p>现在有了简化盒子记法，我们终于可以开始解开海象之谜。</p>
+<p>原来这个谜有一个简单的解答：当你写下 <code>y = x</code> 时，就是告诉 Java 解释器将 x 中的位复制到 y 中。这个等号黄金法则（GRoE）是理解海象之谜的一切真理之源。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">int</span><span class="w"> </span><span class="nt">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nt">5</span><span class="o">;</span>
+<span class="nt">int</span><span class="w"> </span><span class="nt">y</span><span class="o">;</span>
+<span class="nt">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nt">x</span><span class="o">;</span>
+<span class="nt">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nt">2</span><span class="o">;</span>
+<span class="nt">System</span><span class="p">.</span><span class="nc">out</span><span class="p">.</span><span class="nc">println</span><span class="o">(</span><span class="s2">&quot;x is: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nt">x</span><span class="o">);</span>
+<span class="nt">System</span><span class="p">.</span><span class="nc">out</span><span class="p">.</span><span class="nc">println</span><span class="o">(</span><span class="s2">&quot;y is: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nt">y</span><span class="o">);</span>
+</code></pre></div>
+
+<p>这种复制位的简单想法适用于 Java 中任何使用 <code>=</code> 的赋值。要查看其实际效果，请点击<a href="http://cscircles.cemc.uwaterloo.ca/java_visualize/#code=public+class+PollQuestions+%7B%0A+++public+static+void+main%28String%5B%5D+args%29+%7B%0A++++++int+x+%3D+5%3B%0A++++++int+y%3B%0A++++++y+%3D+x%3B%0A++++++x+%3D+2%3B%0A++++++System.out.println%28%22x+is%3A+%22+%2B+x%29%3B%0A++++++System.out.println%28%22y+is%3A+%22+%2B+y%29%3B++++++%0A+++%7D%0A%7D&amp;mode=display&amp;curInstr=0">此链接</a>。</p>
+<h4 id="reference-types">引用类型</h4>
+<p>上面说过，有 8 种基本类型：byte、short、int、long、float、double、boolean、char。其他一切，包括数组，都不是基本类型，而是<code>引用类型</code>。</p>
+<p><strong>对象实例化</strong></p>
+<p>当我们使用 <code>new</code> <em>实例化</em>对象（例如 Dog、Walrus、Planet）时，Java 首先为类的每个实例变量分配一个盒子，并以默认值填充它们。构造器随后通常（但不总是）以其他值填满每个盒子。</p>
+<p>例如，如果我们的 Walrus 类为：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public static class Walrus {
+    public int weight;
+    public double tuskSize;
+
+    public Walrus(int w, double ts) {
+          weight = w;
+          tuskSize = ts;
+    }
+}
+</code></pre></div>
+
+<p>并且我们使用 <code>new Walrus(1000, 8.3);</code> 创建一个 Walrus，那么会得到一个分别由 32 位和 64 位两个盒子组成的 Walrus：</p>
+<p>anonymous_walrus.png</p>
+<p>在 Java 编程语言的真实实现中，任何对象实际上都有一些额外开销，因此一个 Walrus 占用的位略多于 96 位。但出于我们的目的，将忽略这些开销，因为我们永远不会直接与它们交互。</p>
+<p>我们创建的 Walrus 是匿名的：它已被创建，却没有存储在任何变量中。现在转向存储对象的变量。</p>
+<p><strong>引用变量声明</strong></p>
+<p>当我们<em>声明</em>任意引用类型（Walrus、Dog、Planet、数组等）的变量时，无论对象是什么类型，Java 都会分配一个 64 位的盒子。</p>
+<p>乍看之下，这似乎会导致海象悖论。上一节的 Walrus 需要超过 64 位才能存储。此外，无论对象类型如何，都只得到 64 位来存储它，这似乎很奇怪。</p>
+<p>然而，以下信息很容易解决这个问题：64 位盒子不包含关于海象的数据，而是包含内存中该 Walrus 的地址。</p>
+<p>例如，假设我们调用：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>Walrus someWalrus;
+someWalrus = new Walrus(1000, 8.3);
+</code></pre></div>
+
+<p>第一行创建一个 64 位盒子。第二行创建一个新的 Walrus，<code>new</code> 运算符返回其地址。然后根据 GRoE 将这些位复制到 <code>someWalrus</code> 盒子中。</p>
+<p>如果设想 Walrus 的 weight 从内存第 <code>5051956592385990207</code> 位开始存储，tuskSize 从第 <code>5051956592385990239</code> 位开始，我们可能会在 Walrus 变量中存储 <code>5051956592385990207</code>。在二进制中，<code>5051956592385990207</code> 由 64 位 <code>0100011000011100001001111100000100011101110111000001111000111111</code> 表示，于是用盒子记法得到：</p>
+<p>someWalrus_bit_notation.png</p>
+<p>也可以向引用变量赋予特殊值 <code>null</code>，它对应全零。</p>
+<p>someWalrus_bit_notation_null.png</p>
+<p><strong>盒子和指针记法</strong></p>
+<p>与之前一样，解释引用变量中的一串位很困难，因此我们将为引用变量创建如下简化盒子记法：</p>
+<ul>
+<li>若地址全为零，则用 null 表示。</li>
+<li>非零地址用指向对象实例的<strong>箭头</strong>表示。</li>
+</ul>
+<p>这有时也称作“盒子和指针”记法。</p>
+<p>对于上一节的示例，我们会得到：</p>
+<p>someWalrus_simplified_bit_notation.png</p>
+<p>someWalrus_simplified_bit_notation_null.png</p>
+<p><strong>解开海象之谜</strong></p>
+<p>现在我们终于准备好彻底、完整地解开海象之谜。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>Walrus a = new Walrus(1000, 8.3);
+Walrus b;
+b = a;
+</code></pre></div>
+
+<p>执行第一行后，我们有：</p>
+<p>mystery_of_the_walrus_resolved_step1.png</p>
+<p>执行第二行后，我们有：</p>
+<p>mystery_of_the_walrus_resolved_step2.png</p>
+<p>请注意，上面的 b 未定义，并非 null。</p>
+<p>根据 GRoE，最后一行只是将 <code>a</code> 盒子中的位复制到 <code>b</code> 盒子中。按我们的视觉隐喻，这意味着 b 会精确复制 a 中的箭头，因而也显示一条指向同一对象的箭头。</p>
+<p>mystery_of_the_walrus_resolved_step3.png</p>
+<p>就是这样，没有比这更复杂的内容。</p>
+<h4 id="parameter-passing">参数传递</h4>
+<p>向函数传递参数时，你也只是复制位。换言之，GRoE 同样适用于参数传递。复制位通常称为“按值传递”。在 Java 中，我们<strong>总是</strong>按值传递。</p>
+<p>例如，考虑下列函数：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">public</span><span class="w"> </span><span class="nv">static</span><span class="w"> </span><span class="nv">double</span><span class="w"> </span><span class="nv">average</span><span class="ss">(</span><span class="nv">double</span><span class="w"> </span><span class="nv">a</span>,<span class="w"> </span><span class="nv">double</span><span class="w"> </span><span class="nv">b</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="ss">(</span><span class="nv">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nv">b</span><span class="ss">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="c1">;</span>
+}
+</code></pre></div>
+
+<p>假设我们如下调用此函数：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public static void main(String[] args) {
+    double x = 5.5;
+    double y = 10.5;
+    double avg = average(x, y);
+}
+</code></pre></div>
+
+<p>执行此函数的前两行后，main 方法将有两个标为 <code>x</code> 和 <code>y</code> 的盒子，其中包含如下所示的值：</p>
+<p>main_x_y.png</p>
+<p>调用函数时，<code>average</code> 函数拥有<strong>自己的</strong>作用域，内含两个标为 <code>a</code> 和 <code>b</code> 的新盒子，位只是被<em>复制</em>进去。我们所说的“按值传递”就是这种位的复制。</p>
+<p>average_a_b.png</p>
+<p>如果 <code>average</code> 函数修改 <code>a</code>，main 中的 <code>x</code> 不会改变，因为 GRoE 告诉我们这只是在标为 <code>a</code> 的盒子中填入新位。</p>
+<p><strong>检验你的理解</strong></p>
+<p><strong>练习 2.1.1</strong>：假设有以下代码：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public class PassByValueFigure {
+    public static void main(String[] args) {
+           Walrus walrus = new Walrus(3500, 10.5);
+           int x = 9;
+
+           doStuff(walrus, x);
+           System.out.println(walrus);
+           System.out.println(x);
+    }
+
+    public static void doStuff(Walrus W, int x) {
+           W.weight = W.weight - 100;
+           x = x - 5;
+    }
+}
+</code></pre></div>
+
+<p>调用 <code>doStuff</code> 会影响 walrus 和/或 x 吗？提示：解决此问题只需知道 GRoE。</p>
+<h4 id="instantiation-of-arrays">数组的实例化</h4>
+<p>如上所述，存储数组的变量和其他变量一样，都是引用变量。例如，考虑下列声明：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>int[] x;
+Planet[] planets;
+</code></pre></div>
+
+<p>这两种声明都会创建 64 位的内存盒子。<code>x</code> 只能保存 <code>int</code> 数组的地址，<code>planets</code> 只能保存 <code>Planet</code> 数组的地址。</p>
+<p>实例化数组与实例化对象非常相似。例如，如果如下创建一个大小为 5 的整数数组：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>x = new int[]{0, 1, 2, 95, 4};
+</code></pre></div>
+
+<p>随后，<code>new</code> 关键字创建 5 个各为 32 位的盒子，并返回整体对象的地址以赋给 x。</p>
+<p>如果丢失对应地址的位，对象也会丢失。例如，若某个 Walrus 地址的唯一副本存储在 <code>x</code> 中，那么 <code>x = null</code> 将使你永久失去这个 Walrus。这不一定是坏事，因为你常常会决定不再需要某个对象，此时直接丢弃引用是安全的。稍后在本章构建列表时将看到这一点。</p>
+<p><strong>坏掉蒲团定律</strong></p>
+<p>你可能会问，为何花这么多时间和篇幅讨论一件看似琐碎的事。如果你已有 Java 经验，这种感觉尤其可能出现。原因是，学生很容易对这个问题只有一知半解，从而能够写代码，却未真正理解正在发生什么。</p>
+<p>短期来看这或许没问题，但长期而言，在未完全理解的情况下做题可能注定使你在日后失败。有一篇关于所谓<a href="https://mathwithbaddrawings.com/2015/04/08/the-math-ceiling-wheres-your-cognitive-breaking-point/">坏掉蒲团定律</a>的博客文章，你可能会感兴趣。</p>
+<h4 id="vs-arraysequals">== 与 Arrays.equals</h4>
+<p>与 = 类似，我们可以从位的角度理解 == 运算符。每当写下 <code>x==y</code>，就是要求 Java 比较内存盒子 <code>x</code> 和 <code>y</code> 中字面上的位。</p>
+<p>例如，假设有以下代码：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>int[] x = new int[]{0, 1, 2, 95, 4};
+int[] y = new int[]{0, 1, 2, 95, 4};
+System.out.println(x == y); #false
+</code></pre></div>
+
+<p>这段代码会打印 false，因为 <code>x</code> 和 <code>y</code> 各自包含内存中两个不同数组的 64 位地址，尽管这两个数组恰好包含相同信息。若想比较两个数组的内容，可以改用 Arrays.equals，例如：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>int[] x = new int[]{0, 1, 2, 95, 4};
+int[] y = new int[]{0, 1, 2, 95, 4};
+System.out.println(Arrays.equals(x, y)); #true
+</code></pre></div>
+
+<h4 id="intlists">IntList</h4>
+<p>既然已真正理解海象之谜，我们已准备好构建自己的列表类。</p>
+<p>原来，实现一个非常基本的列表轻而易举，如下所示：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public class IntList {
+    public int first;
+    public IntList rest;        
+
+    public IntList(int f, IntList r) {
+        first = f;
+        rest = r;
+    }
+}
+</code></pre></div>
+
+<p>你可能记得 61a 中有类似的东西，称为“链表”。</p>
+<p>这样的列表用起来很笨拙。例如，若要创建包含数字 5、10 和 15 的列表，可以这样做：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>IntList L = new IntList(5, null);
+L.rest = new IntList(10, null);
+L.rest.rest = new IntList(15, null);
+</code></pre></div>
+
+<p>或者，我们可以反向构建列表，得到稍好看但更难理解的代码：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>IntList L = new IntList(15, null);
+L = new IntList(10, L);
+L = new IntList(5, L);
+</code></pre></div>
+
+<p>原则上虽可用 IntList 存储任意整数列表，但得到的代码会相当难看且易出错。我们将采用通常的面向对象编程策略：向类中加入辅助方法以执行基本任务。</p>
+<p><strong>size 与 iterativeSize</strong></p>
+<p>我们希望向 <code>IntList</code> 类添加 <code>size</code> 方法，以便调用 <code>L.size()</code> 时返回 <code>L</code> 中项目的数量。</p>
+<p>请考虑在阅读本章其余部分前编写 <code>size</code> 和 <code>iterativeSize</code> 方法。<code>size</code> 应使用递归，<code>iterativeSize</code> 不应使用递归。在看到我的做法前自行尝试，你可能会学到更多。两个视频实时演示了可能如何实现这些方法。</p>
+<p>我的 <code>size</code> 方法如下所示：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="o">/**</span><span class="w"> </span><span class="n">使用</span><span class="w"></span><span class="n">递归</span><span class="w"></span><span class="nb">返回</span><span class="w"></span><span class="n">列表</span><span class="w"></span><span class="n">大小</span><span class="w"></span><span class="nb"></span><span class="w"></span><span class="n"></span><span class="p"></span><span class="w"></span><span class="n"></span>！<span class="w"> </span><span class="o">*/</span>
+<span class="n">public</span><span class="w"> </span><span class="nb">int</span><span class="w"> </span><span class="nb">size</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rest</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">this</span><span class="p">.</span><span class="n">rest</span><span class="p">.</span><span class="nb">size</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>关于递归代码要记住的关键是：需要基例。在此情形下，最合理的基例是 rest 为 <code>null</code>，此时得到大小为 1 的列表。</p>
+<p>练习：你可能会想，为什么不写成 <code>if (this == null) return 0;</code> 之类？为何行不通？</p>
+<p>答案：想想调用 size 时发生什么。你是在对象上调用它，例如 L.size()。如果 L 为 null，就会得到 NullPointer 错误！</p>
+<p>我的 <code>iterativeSize</code> 方法如下所示。我建议编写迭代式数据结构代码时，使用名称 <code>p</code>，提醒自己该变量持有一个指针。你需要这个指针，因为在 Java 中无法重新赋值 "this"。这篇<a href="https://stackoverflow.com/questions/23021377/reassign-this-in-java-class">Stack Overflow 帖子</a>的后续回答简要解释了原因。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="o">/**</span><span class="w"> </span><span class="n">不使用</span><span class="w"></span><span class="n">递归</span><span class="w"></span><span class="nb">返回</span><span class="w"></span><span class="n">列表</span><span class="w"></span><span class="n">大小</span><span class="w"></span><span class="nb"></span><span class="w"></span><span class="n"></span><span class="w"></span><span class="n"></span><span class="w"></span><span class="n"></span>！<span class="w"> </span><span class="o">*/</span>
+<span class="n">public</span><span class="w"> </span><span class="nb">int</span><span class="w"> </span><span class="n">iterativeSize</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">IntList</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">this</span><span class="p">;</span>
+<span class="w">    </span><span class="nb">int</span><span class="w"> </span><span class="n">totalSize</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="w"> </span>!<span class="p">=</span><span class="w"> </span><span class="nb">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">totalSize</span><span class="w"> </span><span class="o">+</span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">        </span><span class="n">p</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">rest</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">totalSize</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>get</strong></p>
+<p>虽然 <code>size</code> 方法让我们可以获得列表大小，但没有简便方式取得列表的第 i 个元素。</p>
+<p>练习：编写一个 <code>get(int i)</code> 方法，返回列表的第 i 项。例如，若 <code>L</code> 为 5 -&gt; 10 -&gt; 15，则 <code>L.get(0)</code> 应返回 5，<code>L.get(1)</code> 应返回 10，而 <code>L.get(2)</code> 应返回 15。对于无效的 <code>i</code>（过大或过小），代码行为如何并不重要。</p>
+<p>解答请见上方讲课视频或 lectureCode 仓库。</p>
+<p>注意，我们编写的方法耗时为线性时间！也就是说，如果有一个包含 1,000,000 项的列表，取得最后一项会比面对小列表时耗时长得多。将来的课程中会看到一种避免此问题的替代列表实现方式。</p>
+<div class="nav">
+  <a href="chapters/02_2.-defining-and-using-classes.html"><span class="label">上一章</span>2. 定义和使用类</a>
+  <a class="next" href="chapters/04_4.-sllists.html"><span class="label">下一章</span>4. SLList</a>
+</div>
+</main>
+</div>
+</body>
+</html>

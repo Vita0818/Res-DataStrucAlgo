@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>34. 排序与算法界 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html" class="active">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="34-sorting-and-algorithmic-bounds">34. 排序与算法界</h1>
+<h2 id="341-sorting-summary">34.1 排序总结</h2>
+<h3 id="other-desirable-sorting-properties-stability">其他期望的排序性质：稳定性</h3>
+<h5 id="a-sort-is-said-to-be-stable-if-order-of-equivalent-items-is-preserved">如果保留等价项目的顺序，则称排序是稳定的。</h5>
+<figure><img src="/files/7m26dWotq6QlB4WGxBUt" alt=""><figcaption></figcaption></figure>
+
+<p>等价项目在稳定排序时不会“交叉”。</p>
+<p>另一方面……</p>
+<figure><img src="/files/hOvwbNWXu8J6p9hNN9nO" alt=""><figcaption></figcaption></figure>
+
+<p>排序不稳定可能非常烦人！希望学生按小节字母顺序列出。</p>
+<p>\
+Arrays.sort()</p>
+<hr />
+<p>在 Java 中，Arrays.sort(someArray) 使用：</p>
+<ul>
+<li>若 someArray 由对象组成，使用归并排序（具体为 TimSort 变体）。</li>
+<li>若 someArray 由基本类型组成，使用快速排序。</li>
+</ul>
+<figure><img src="https://lh3.googleusercontent.com/PDj3CTwryGwH-zcuR27Eu4VE0vxyJLiRVCAWuaCVrhbO51Cihnnsi6Zb3RGnMNPd0MJdvmAjdeD-8-r_emyVXqkKrxsN6cku7kD2eb_s7sRqpchoO4-FPPP_d2J0XpGF_5NZZHRnnMiJQaGZ_krE_6cOPQ=s2048" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="https://lh4.googleusercontent.com/ouERSw5xhhN_7adslpMp58k5wTeOr8xt2r0ZdeQJnYOD6d43plwpVWaHvyqsCXizBkRrIg6y-CZOCYaVfzbpcAtPsLTU23V4ldc9EbI2sq1Lc9US33BmqpZuVeeZbRyB8WPuLTzSkDsQhSBxY2gpo0c0yg=s2048" alt=""><figcaption></figcaption></figure>
+
+<details>
+
+<summary>为什么？</summary>
+
+* 快速排序不稳定，但它们只有一种排序方式。不会有多种类型的顺序。
+* 可以按其他事物排序，例如数字之和。&#x20;
+* 按位数排序。
+* 我通常的回答是：5 就是 5。不存在不同的可能 5。
+* 当使用原始值时，它们是“相同”的。4 就是 4。不稳定排序没有可观察的效果。
+* 数字实际上只有一种自然顺序，因此为什么不假定情况如此并按该方式排序呢。&#x20;
+* 相比之下，对象可以具有许多属性，例如小节和名称，因此等价项目可以被区分。
+* 如果知道只有一种方式，能否强制 Java 使用快速排序？&#x20;
+
+</details>
+
+<h3 id="sorting">排序</h3>
+<p>排序是基础问题。</p>
+<ul>
+<li>显然可用于将事物排序。</li>
+<li>也可用于解决其他任务，有时方式并不平凡。</li>
+<li>排序将查找重复项从朴素的 N^2 改进为 N log N。</li>
+<li>排序将 3SUM 从朴素的 N^3 改进为 N^2。</li>
+<li>有许多数组排序方式，每种都有其有趣的权衡和算法特性。</li>
+</ul>
+<p>今天将讨论排序问题本身的基本性质：排序有多难？</p>
+<h3 id="sorts-summary">排序总结</h3>
+<figure><img src="/files/2u6TtHGCLiRMr5v78C2h" alt=""><figcaption></figcaption></figure>
+
+<p><br></p>
+<h2 id="342-math-problems-out-of-nowhere">34.2 凭空出现的数学问题</h2>
+<h3 id="a-math-problem">一个数学问题</h3>
+<details>
+
+<summary><span class="math">N!\in \Omega((\frac{N}{2})^\frac{N}{2})</span> 吗？证明你的答案。［回忆一下，∈ Ω 可非正式地解释为 &gt;=。换言之，阶乘是否至少与 <span class="math">(\frac{N}{2})^\frac{N}{2}</span> 一样快地增长？］</summary>
+
+10!
+
+* 10 \* 9 \* 8 \* 7 \* 6 \* … \* 1
+
+55
+
+* 5 \* 5 \* 5 \* 5 \* 5
+
+对于较大的 N，$$N!>(\frac{N}{2})^\frac{N}{2}$$，因此 $$N!\in \Omega((\frac{N}{2})^\frac{N}{2})$$
+
+</details>
+
+<h3 id="another-math-problem">另一个数学问题</h3>
+<details>
+
+<summary>给定：<span class="math">N!>(\frac{N}{2})^\frac{N}{2}</span>，我们用它证明前一问题的答案。证明 <span class="math">log(N!) \in \Omega(N * logN)</span>。［回忆：log 表示未指定底数］</summary>
+
+我们有 $$N!>(\frac{N}{2})^\frac{N}{2}$$
+
+* 对两边取对数，得到 $$log(N!)>log((\frac{N}{2})^\frac{N}{2})$$。
+* 将指数移到前面，得到 $$log(N!)>\frac{N}{2}\*log((\frac{N}{2}))$$。
+* 舍去不必要的常数，得到 $$log(N!)>\Omega(N\*log(\frac{N}{2}))$$。
+* 由此得到 $$log(N!)>\Omega(N\*log(N))$$。\[因为 $$log(\frac{N}{2})$$ 在渐近意义上与 $$log(N)$$ 相同]
+
+换言之，$$log(N!)$$ 至少与 $$N\*log(N)$$ 一样快地增长。
+
+</details>
+
+<h3 id="last-math-problem">最后一个数学问题</h3>
+<details>
+
+<summary>在前一问题中，我们证明了 <span class="math">log(N!) \in \Omega(N * logN)</span>。现在证明 <span class="math">N*logN \in \Omega(log(N!))</span>。</summary>
+
+证明：
+
+* $$log(N!)=log(N)+log(N-1)+...+log(1)$$
+* $$N\*logN=log(N)+log(N)+...+log(N)$$
+* 因此 $$N\*logN \in \Omega(log(N!))$$
+
+</details>
+
+<h3 id="omega-and-theta">Ω 与 Θ</h3>
+<details>
+
+<summary>给定 <span class="math">N*logN \in \Omega(log(N!))</span> 和 <span class="math">log(N!) \in \Omega(N * logN)</span>。以下哪些可以说？<br><br>A. <span class="math">N*logN \in \Theta(log(N!))</span><br>B. <span class="math">log(N!) \in \Theta(N * logN)</span><br>C. A 和 B 都是<br>D. 两者皆非</summary>
+
+答案：C。A 和 B 都是
+
+</details>
+
+<h3 id="summary">总结</h3>
+<p>我们已经证明 $$N*logN \in \Theta(log(N!))$$。</p>
+<ul>
+<li>换言之，这两个函数以相同的渐近速率增长。&#x20;</li>
+</ul>
+<p>至于为什么要做这个，我们很快会看到……</p>
+<h2 id="343-theoretical-bounds-on-sorting">34.3 排序的理论界</h2>
+<p>到目前为止，我们学习的最快排序的最坏情况时间为 $$\Theta(N*logN)$$。这引出了问题：能否得到一个具有更好渐近分析的排序算法？&#x20;</p>
+<p>假设有名为 TUCS 的“终极比较排序算法”，它是可能最快的比较排序。我们还不知道这个尚未被发现的算法的细节，因为它还未被发现。再设 $$R(N)$$ 是 TUCS 的最坏情况运行时间，并挑战自己找出 $$R(N)$$ 最好的 $$\Theta$$ 和 $$O$$ 界。（这可能略显奇怪，因为实际上不知道它的细节，但我们可以找出 $$R(N)$$。）</p>
+<p>作为起点，可令 $$R(N)$$ 的 $$O$$ 界为 $$O(N*logN)$$。为什么？如果它是最快排序算法，至少必须与已有算法一样好！因此至少必须与归并排序的最坏情况一样好，否则称此算法为 TUCS 就会产生矛盾。&#x20;</p>
+<p>那么 $$R(N)$$ 的 $$\Omega$$ 界的起点呢？既然不太知道其细节，可先给它可能最好的运行时间 $$\Omega(1)$$。但能否把它收紧？&#x20;</p>
+<p><img alt="" src="/files/PciLIOZgkUqT5ofnqe0U" />\
+\
+事实证明可以，因为如果算法对所有 N 个元素排序，它必定在排序过程中的某个时刻遍历了所有 N 个元素。因此，可以得到更紧的 $$\Omega(N)$$ 界。但能让它更紧吗？答案是可以，但为了理解其论证，必须考虑以下游戏。&#x20;</p>
+<p><img alt="" src="/files/stfDgu5aOyDEnemaqAjR" /></p>
+<h4 id="a-game-of-cat-and-mouse-and-dog">猫、老鼠（和狗）游戏</h4>
+<p>假设将猫 Tom、老鼠 Jerry 和狗 Spike 放入标有 A、B、C 的不透明隔音盒子。我们想用天平弄清谁是谁。</p>
+<p><img alt="" src="https://lh3.googleusercontent.com/KkM-v6NCPT33GePoBDJ9JgLyKPtfEMPlIU9H0prq3-AX2qTd4_BiKjCw4BCZ82Q1zTeaGPcJK15w2neC5PVAI2EAQjFBdj4bV7qZTz-uPUOg6o9IvyOsSFuu4AfEQFnAAKpc1eU4DIbMjWZUY5ZIMhHA8Q=s2048" /></p>
+<p>假设知道盒子 A 比盒子 B 轻，盒子 B 比盒子 C 轻。能分辨谁是谁吗？&#x20;</p>
+<p>答案是可以！&#x20;</p>
+<figure><img src="/files/TzIdCMcEPDiT43yrZFir" alt=""><figcaption></figcaption></figure>
+
+<p>只考虑这两个不等式就能找到排序顺序。如果盒子 A 比盒子 B 重，而盒子 B 比盒子 C 重呢？还能分辨谁是谁吗？</p>
+<figure><img src="/files/uzIKF9GnHoSDbgny6LMf" alt=""><figcaption></figcaption></figure>
+
+<p>答案仍然是可以！到目前为止，仅用两个不等式就能解决此游戏！继续尝试第三种情形。如果盒子 A 比盒子 B 轻，但盒子 B 比盒子 C 重，能知道谁是谁吗？</p>
+<figure><img src="/files/RVk8dCr9AHnjmNgMoM9g" alt=""><figcaption></figcaption></figure>
+
+<p>答案是不可以。会有两种可能的顺序：</p>
+<ul>
+<li>a：老鼠，c：猫，b：狗（排序顺序：acb）</li>
+<li>c：老鼠，a：猫，b：狗（排序顺序：cab）</li>
+</ul>
+<p>因此，虽然我们连续成功地只用两个不等式解决游戏，但要解决游戏的所有可能性需要第三个不等式。若添加不等式 a &lt; c，问题就消失且变得可解。&#x20;</p>
+<figure><img src="/files/ZKF0G8Dzy141mjzsfEVF" alt=""><figcaption></figcaption></figure>
+
+<p>既然已创建此表，可以创建一棵树来帮助解决此猫、老鼠（和狗）的排序游戏。</p>
+<figure><img src="/files/0cCqhKFVYcK1xhNZpkh3" alt=""><figcaption></figcaption></figure>
+
+<p>但如何将其推广到所有排序？知道此树中的每个叶子都是盒子应如何排序的一个唯一可能答案。因此盒子可排序的方式数应是树中叶子数。这又引出问题：N 个盒子可以有多少种排序方式？答案是 $$N!$$ 种，因为给定元素集合有 $$N!$$ 个排列。</p>
+<p>那么为了知道如何排序盒子，需要问多少问题？需要找出到达叶中答案必须经过的层数。由于它是二叉树，达到叶的最少层数为 $$lg(N!)$$ 层。（注意 $$lg$$ 表示以 2 为底的对数。）</p>
+<p>因此，使用此游戏发现必须至少问 $$lg(N!)$$ 个关于不等式的问题，才能找到恰当的排序方式。于是 $$R(N)$$ 的下界为 $$\Omega(lg(N!))$$。</p>
+<h2 id="344-summary">34.4 总结</h2>
+<p><strong>凭空出现的数学问题 1。</strong>我们证明了 $$N! \in \Omega(\frac{N}{2}^{\frac{N}{2}})$$。</p>
+<p><strong>凭空出现的数学问题 2。</strong>我们证明了 $$\log(N!) \in \Omega(N \log N)$$，以及 $$N \log N \in \Omega(\log(N!))$$。因此 $$\log(N!) \in \Theta(N \log N)$$。</p>
+<p><strong>寻找排序下界。</strong>我们找到了一些在 $$\Theta(N \log N)$$ 时间内完成执行的排序。这引出明显问题：能否做得更好？令 TUCS（代表“终极比较排序”）为比较项目并将其排序的最佳可能算法。知道 TUCS 的最坏情况运行时间为 $$O(N \log N)$$，因为已有多个最坏情况运行时间为 $$\Theta(N \log N)$$ 的算法；TUCS 的最坏情况运行时间为 $$\Omega(N)$$，因为至少必须查看每个项目。在没有进一步讨论的情况下，这一分析目前表明可能做得优于 $$\Theta(N \log N)$$ 最坏情况时间。</p>
+<p><strong>建立排序下界。</strong>作为一个奇思妙想的练习，我们玩了名为小狗—猫—狗的游戏，须识别三个盒子中哪一个包含小狗、猫或狗。由于有 3! = 6 个排列，至少需要 $$ceil(\lg(6)) = 3$$ 个问题来确定答案。换言之，若玩有 6 个可能答案的二十问游戏，至少必须问 3 个问题，才能确定答案正确。由于通过比较排序是解决小狗—猫—狗的一种方式，小狗—猫—狗的比较次数的任何下界也适用于排序。给定 $$N$$ 个项目，有 $$N!$$ 个排列，意味着需要 $$lg(N!)$$ 个问题赢得小狗—猫—狗游戏；延伸而言，至少需要 $$lg(N!)$$ 个是／否问题来排序 $$N$$ 个项目。由于 $$log(N!)=\Theta(N \log N)$$，可以说，使用是／否问题的假想最佳排序算法需要 $$\Omega(N \log N)$$ 个是／否问题。因此，不存在最坏情况下具有优于 $$\Theta(N \log N)$$ 次比较的增长阶的基于比较的算法。</p>
+<h2 id="345-exercises">34.5 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>就 Big Theta 而言，下列哪个（些）函数具有最慢的增长阶？
+   * [ ] $$N \log N$$
+   * [ ] &#x20;$$\log N!$$
+   * [ ] $$N^2$$
+   * [ ] $$N! \log N!$$</li>
+<li>根据讲课中使用的论证，为解决 12 个项目的小狗、猫、狗问题，理论上最少需要做多少次比较？请将答案向上取整到最近整数。</li>
+<li>下列哪些陈述为真？
+   * [ ] 最优排序算法最多耗时 $$\Theta(N \log N)$$。
+   * [ ] 不可能找到所需比较次数少于 $$\Theta(N \log N)$$ 的基于比较的排序算法。
+   * [ ] 不可能找到所需时间少于 $$\Theta(N \log N)$$ 的基于比较的排序算法。
+   * [ ] 不可能找到所需时间少于 $$\Theta(N \log N)$$ 的排序算法。</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+在讲课中，我们证明了 $$\log N! \in \Theta(N \log N)$$。因此，$$N \log N$$ 和 $$\log N!$$ 具有相同的增长阶，且比 $$N^2$$ 或 $$N! \log N!$$ 增长更慢。
+
+* [x] $$N \log N$$
+* [x] $$\log N!$$
+* [ ] $$N^2$$
+* [ ] $$N! \log N!$$
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+$$ceil(\log\_2 12!) = 29$$，基于我们在讲课中看到的公式。
+
+</details>
+
+<details>
+
+<summary>问题 3</summary>
+
+* [x] **最优排序算法最多耗时** $$\Theta(N \log N)$$ **时间。**我们知道若干种排序（例如归并排序）在最坏情况下耗时 $$\Theta(N \log N)$$。因此，假想的“最佳”排序算法不可能比这更差。
+* [x] **不可能找到所需比较次数少于** $$\Theta(N \log N)$$ **的基于比较的排序算法。**这是讲课中证明的比较排序界。
+* [x] **不可能找到所需时间少于** $$\Theta(N \log N)$$ **的基于比较的排序算法。**每次比较至少必须花费常数时间，因此基于比较的排序的时间复杂度具有与比较次数相同的下界。
+* [ ] **不可能找到所需时间少于** $$\Theta(N \log N)$$ **的排序算法。**讲课中证明的下界仅适用于基于比较的排序。我们将在之后的讲课中看到如何使用非比较排序进一步降低此运行时间。
+
+</details>
+
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>假设向 <code>Arrays.sort</code> 添加一个接受字符串数组的新方法。<code>Arrays.sort(String[] x)</code> 应使用什么算法？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+快速排序。我们不需要稳定性，因为字符串只有在完全相同时才通过 `.equals` 相等。因此，快速排序是最佳算法，因为从经验上看它最快。
+
+</details>
+<div class="nav">
+  <a href="chapters/33_33.-software-engineering-iii.html"><span class="label">上一章</span>33. 软件工程 III</a>
+  <a class="next" href="chapters/35_35.-radix-sorts.html"><span class="label">下一章</span>35. 基数排序</a>
+</div>
+</main>
+</div>
+</body>
+</html>

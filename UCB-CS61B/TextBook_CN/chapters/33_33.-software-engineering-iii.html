@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>33. 软件工程 III · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html" class="active">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="33-software-engineering-iii">33. 软件工程 III</h1>
+<h2 id="331-candy-crush-snapchat-and-friends">33.1 Candy Crush、SnapChat 及其他</h2>
+<p>从软件工程和复杂性管理的理论分析转向，本软件工程系列的最后一节将更多讨论软件如何在我们的一生中已经并将继续重塑社会。</p>
+<h3 id="a-case-study-series">案例研究系列</h3>
+<h4 id="case-study-1-candy-crush">案例研究 1：Candy Crush</h4>
+<p>手机游戏 Candy Crush 会追踪你连续游玩的天数。具体具有以下功能：</p>
+<ul>
+<li>每连续一天都会得到奖励。</li>
+<li>进度追踪功能：&#x20;</li>
+<li>进度指示器</li>
+<li>当天最多 2 小时的特殊物品，使游戏更有趣。</li>
+</ul>
+<p><img alt="" src="/files/QF2EljxRPv8TvqtNiUUh" /><br></p>
+<p>更重要的是：如果错过一天，计数器会重置。</p>
+<h5 id="why-does-this-feature-exist-in-candy-crush">为什么 Candy Crush 中有此功能？</h5>
+<p>具体地说，建立一个与奖励系统绑定的进度追踪器，在错过一天时立即惩罚你？显然，这个功能鼓励你每天使用该应用。&#x20;</p>
+<h4 id="case-study-2-snapchat">案例研究 2：Snapchat</h4>
+<p>尽管这是一个稍显过时的例子（人们集体投票认为它“不时髦”，与 Taylor Swift 不同），Snapchat 加入了与 Candy Crush 非常类似的功能，让用户持续参与并每天参与。</p>
+<p>具体地说，它的“连胜”功能让许多人长时间沉迷，看到数字“509”后，你会忍不住给一个从不交谈的高中同学发送另一张随机角度拍摄、模糊得除了横贯屏幕的粗大红色“S”什么也看不清的照片（真实故事）。</p>
+<p><img alt="" src="/files/1tnJg7dyTB4kBJqdY2hI" /></p>
+<p>经典。</p>
+<h4 id="case-study-3-friends">案例研究 3：朋友……？</h4>
+<p>还有哪些生成参与度的功能？大型社交媒体科技公司肯定给出了有力答案。</p>
+<p>根据课堂讨论，此类功能包括：</p>
+<ul>
+<li>LinkedIn：你出现于多少次搜索中。</li>
+<li>总体而言的通知。</li>
+<li>故事诱使你看完所有内容。</li>
+<li>无限滚动。（最邪恶）</li>
+<li>YouTube，尤其 TikTok 上的推荐算法。</li>
+<li>PlayStation 奖杯。</li>
+</ul>
+<p>那么，一个自然的问题是，<strong>这些技术或功能对我们的生活有哪些积极和消极影响？</strong></p>
+<h3 id="impacts-net-positive">影响：净正面吗？</h3>
+<p>每枚硬币都有反面，臭名昭著、令人上瘾的技术也是如此。&#x20;</p>
+<p>例如回到社交媒体案例。人们讨论过的某些社交媒体功能的<em>消极</em>影响包括：</p>
+<ul>
+<li>成瘾&#x20;</li>
+<li>不与人交谈，而是用垃圾食品式社交满足社交需求。</li>
+<li>更少面对面互动。</li>
+<li>有毒的比较。</li>
+<li>使你易受操纵。</li>
+<li>错失恐惧（FOMO）。</li>
+<li>虚假信息广泛传播。</li>
+</ul>
+<p>然而，这个独特的现代香槟问题也有一些<em>积极</em>方面：</p>
+<ul>
+<li>社交，以克服地理、有时甚至文化约束的方式与人连接。&#x20;</li>
+<li>了解正在发生的事情。</li>
+<li>帮助你持续了解重要话题和问题。&#x20;</li>
+<li>看到广泛多样的观点以及可爱的狗。</li>
+</ul>
+<h5 id="example-is-tiktok-a-net-positive-to-the-world">示例：TikTok 对世界是净正面的吗？</h5>
+<p>根据讲座中的自由开放讨论，以下是一些总体想法：&#x20;</p>
+<ul>
+<li>是：健康积极的视频！（有些）</li>
+<li>否：需要做些计算，但人们花在 TikTok 上的时间可以用于更有用的事。</li>
+<li>是：人们可以创建信息，更容易传播与既有权力结构相反的信息。</li>
+<li>否：人们可以传播错误信息／不准确信息。&#x20;</li>
+<li>否：注意力持续时间在缩短。</li>
+<li>否：公司收集海量信息，隐私很差。</li>
+<li>强烈赞同：TikTok 为从 Berkeley 获得 CS 学位的毕业生创造了大量工作（RIP Meta、FTX、Twitter……）。</li>
+</ul>
+<p>这些平台或技术是否给世界带来净正面影响，现在及未来都仍有争议。这里的重要信息是反思这些技术的社会影响，尤其从二分视角反思的重要性。&#x20;</p>
+<h2 id="332-the-ledger-of-harms">33.2 伤害账本</h2>
+<p>上一节讨论的担忧并未被行业领袖忽视。事实上，恰恰相反：许多人公开表达了对这些如今渗透我们生活、并不那么新颖的技术的担忧。</p>
+<ul>
+<li>“我认为我们创造的工具正在撕裂社会运作方式的社会结构。” - <a href="https://www.theverge.com/2017/12/11/16761016/former-facebook-exec-ripping-apart-society">Chamath Palihapitiya</a>（Facebook 早期高管）</li>
+<li>“只有上帝知道它［Facebook］正在对我们孩子的大脑做什么。” - <a href="https://www.theverge.com/2017/11/9/16627724/sean-parker-facebook-childrens-brains-feedback-loop">Sean Parker</a>（Napster 的那个人）</li>
+<li>“十年前我们最兴奋的技术，如今几乎牵涉到当今的每一场灾难。” - <a href="https://www.nytimes.com/2017/10/11/insider/tech-column-dread.html">Farhad Manjoo</a>（科技记者）</li>
+<li>“这是我们的生命。这是我们宝贵、有限、终将消逝的小生命。想到我们在分心中度过它们，没有完成试图完成的事情，实在令人痛苦。太疯狂了。” - <a href="https://www.theverge.com/2018/3/28/17172404/justin-rosenstein-asana-social-media-facebook-timeline-gantt">Justin Rosenstein</a>，Like 按钮的创造者和 Asana 创始人</li>
+<li>“Facebook 迎合你的爬虫脑——主要是恐惧和愤怒，”他说。“而且有了智能手机，他们占据了你的每一个清醒时刻。”” -<a href="https://www.nytimes.com/2018/02/04/technology/early-facebook-google-employees-fight-tech.html">Roger McNamee</a>（许多科技公司的早期投资者，很有意思的人）</li>
+</ul>
+<h3 id="the-ledger-of-harms">伤害账本</h3>
+<p>问题早已被识别。那么解决方案呢？&#x20;</p>
+<p><a href="https://humanetech.com/">人道技术中心</a>由现任和前任科技工作者创办，旨在提高认识并尝试对抗互联网技术平台的有害副作用——为这些问题开发解决方案。&#x20;</p>
+<p>2018 年，他们创建了<a href="https://ledger.humanetech.com/">伤害账本</a>，以“收集那些不会出现在公司的资产负债表上、却会出现在社会资产负债表上的社交媒体和移动技术负面影响”。&#x20;</p>
+<p>该账本包括以下类别：&#x20;</p>
+<ul>
+<li>下一代：发育迟缓、自杀、身体／心理／社会变化。</li>
+<li>理解世界：错误信息、阴谋论、假新闻。</li>
+<li>注意力和认知：失去不受干扰地专注的能力。</li>
+<li>身体和心理健康：压力、孤独、成瘾、风险行为。</li>
+<li>社会关系：更少共情、更多困惑和误解。</li>
+<li>政治和选举：宣传、扭曲的对话、被破坏的民主程序。</li>
+<li>系统性压迫：放大歧视。</li>
+<li>己所不欲：科技员工限制自己家中的技术使用。</li>
+</ul>
+<p>对于每个类别，他们提供了潜在伤害的研究和引用。</p>
+<p>本节剩余部分将列出一些类别中的引文供阅读。</p>
+<h4 id="making-sense-of-the-world">理解世界</h4>
+<ul>
+<li>“Facebook 2016 年的一份内部演示文稿指出，所有极端主义团体加入中有 64% 源于我们的推荐工具……我们的推荐系统加剧了问题”。然而，根据《华尔街日报》2020 年的一项调查，反制这一情况的反复尝试均被 Facebook 高管反复忽视、淡化或故意终止。”</li>
+<li>“假新闻的传播速度是真新闻的六倍。研究人员认为，这是因为假新闻比真实信息更能吸引注意力：假新闻通常情感内容更高并包含意外信息，这必然意味着它们会被更频繁地分享和转发。”</li>
+<li>“根据 Carnegie Mellon University 的研究，45% 关于冠状病毒的推文来自传播虚假信息的机器人。”</li>
+<li>“接触阴谋论视频 2 分钟会降低人们的亲社会态度（例如帮助他人的意愿），也会降低他们对既定科学事实的信念。”</li>
+</ul>
+<h4 id="attention">注意力</h4>
+<ul>
+<li>“智能手机的存在，即使在关闭状态下，也会消耗处于工作记忆容量和流体智力核心的注意力资源，从而降低认知能力。******”</li>
+<li>“72% 的青少年和 48% 的家长觉得有必要立即回复短信、社交网络消息和其他通知。”</li>
+<li>“每天 1 小时是大多数美国人处理干扰、重新集中注意力并回到正轨所花的时间，一年总计整整 5 周。”</li>
+</ul>
+<h4 id="mental-health">心理健康</h4>
+<ul>
+<li>“30% 的 18–44 岁人群若在过去 2 小时内未查看 Facebook，会感到焦虑［2020 年］。”&#x20;</li>
+<li>“远离 Facebook 1 个月会显著改善情绪幸福感。在一项涉及 1,600 多名美国成年人的实验研究中（他们平时每天使用 Facebook 最多一小时），停用 Facebook 账户导致情绪幸福感显著提升（包括孤独感降低、幸福感增加），政治极化也显著降低。”</li>
+<li>“仅 3 年内，因想在社交媒体上看起来好看而接受整容手术的患者数量使整形外科医生数量增加了四倍（从 2016 年的 13% 到 2019 年的 55%）。”</li>
+</ul>
+<h4 id="relationships">关系</h4>
+<ul>
+<li>“即使智能手机仅仅存在，也会破坏两人之间的联系，对亲密度、连接和对话质量产生负面影响。”</li>
+<li>“人们高估了自己通过文字沟通正确解读讽刺、幽默或真诚的能力，这意味着人们倾向于相信自己能比实际更有效地通过电子邮件沟通。”</li>
+<li>“50% 的美国人报告称，当他们试图与伴侣交谈时，伴侣经常或有时会被设备分散注意力。</li>
+<li>“89% 的手机用户承认，在最近一次社交聚会期间使用过手机。”</li>
+</ul>
+<h4 id="politics-and-democracy">政治与民主</h4>
+<ul>
+<li>“在 2016 年美国大选的最后 3 个月中，Facebook 上分享的虚假政治标题多于真实政治标题。”</li>
+<li>“接触一则虚假政治新闻可以重塑记忆：在一项向 3,000 多名选民展示虚假故事的研究中，许多选民后来不仅将虚假故事‘记得’如同真实事件，还‘记得’这些事件发生的时间和方式等额外丰富细节。”</li>
+<li>“研究人员分析了 YouTube 在 2019 年超过 200 万条推荐和 7,200 万条评论，证明观众会持续从观看温和视频转向极端主义视频；”［Josh 注：现在好多了。YouTube 干得好！］</li>
+</ul>
+<h4 id="systemic-oppression">系统性压迫</h4>
+<ul>
+<li>“俄罗斯 IRA 散布虚假信息，旨在激起人们对 Black Lives Matter 的愤怒并加深美国社会分裂。研究表明，IRA 的一项主要策略是使用社交媒体平台针对支持警察或退伍军人的保守团体，并专门向他们投放有关 BLM 的错误信息。”</li>
+<li>“TikTok 拥有超过 8 亿用户，将自己宣传为自我表达和无限创意之地，但其内部文件揭示了一项政策：降低不符合性别、种族、阶级、性取向或身体健全规范理想的用户内容的级别，要求审核员审查具有‘异常体型’、‘皱纹太多’或环境显示贫困迹象（如‘墙壁裂缝’或‘旧装饰’）的用户。”</li>
+</ul>
+<h4 id="children">儿童</h4>
+<ul>
+<li>“2–4 岁儿童每天花在移动设备上的平均时间为 58 分钟。”</li>
+<li>“一项从 2 岁到 5 岁追踪 200 多名儿童的纵向研究表明，屏幕时间更长的儿童在包括语言、解决问题和社会互动在内的一系列重要指标上表现出更大的发育迟缓。分析显示，屏幕时间水平与 12–14 个月后的特定发育迟缓水平显著相关。”</li>
+</ul>
+<h2 id="333-your-life">33.3 你的人生</h2>
+<h4 id="the-power-of-software">软件的力量</h4>
+<p>与其他工程学科不同，软件实际上不受物理定律约束。</p>
+<ul>
+<li>编程是一种近乎纯粹的创造性行为！</li>
+</ul>
+<p>构建系统时面临的最大限制是能够理解正在构建的东西！</p>
+<h4 id="the-limiting-reagent">限制性试剂</h4>
+<p>你是稀缺资源。</p>
+<p>每位员工的收入：</p>
+<p><img alt="" src="/files/DGnb9gc6OXYdW5GWoWNu" /></p>
+<p>每位员工的利润：</p>
+<p><img alt="" src="/files/RvlbV7OvQW3NypCznnLz" /></p>
+<p>来源：<a href="https://www.wolframalpha.com/input/?i=revenue+per+employee+facebook+vs+alphabet+vs+amazon+vs+microsoft+vs+apple">链接</a>、<a href="https://www.wolframalpha.com/input/?i=profits+per+employee+facebook+vs+alphabet+vs+amazon+vs+microsoft+vs+apple">链接</a></p>
+<p>你正在培养的技能将受到公司、非营利组织、政府机构、教育机构等的高度需求。</p>
+<ul>
+<li>如何度过职业生涯的选择权属于你。</li>
+</ul>
+<h4 id="some-cs61b-data-spring-2019-vs-spring-2021">一些 CS61B 数据（2019 年春季与 2021 年春季）</h4>
+<p>2021 年春季：</p>
+<figure><img src="https://lh6.googleusercontent.com/F6YHSAwZH0DsakcD41Da2hdSJr3RSpbaanpG5h-xFUOHBU8-7hu7HOAf3xulNAFPjoqAyavr1NbCwgOJ3LSDblur0PMn-ZTFehaFpyKT8kL1e4yMQIZ3cLPVJvREPzDEyOx3I1rx-YG8wMS7LIbDxYSYhw=s2048" alt=""><figcaption></figcaption></figure>
+
+<p>2019 年春季：</p>
+<figure><img src="https://lh4.googleusercontent.com/6S3iPyMdD2mOuqWRBsN97v4iNq4UkRo_nzmUHSZfadjEEk2CVBh1vsdANObMBMIw3JDC7ksCHb7_NFJVFUin6XS1AtNagfUOLDevPBxs-mMKEbY0RtBtQWnbDU8F6f8Usela_tO1FLt9yFqtOM0NG8uc3g=s2048" alt=""><figcaption></figcaption></figure>
+
+<h4 id="steering-the-course">掌舵航向</h4>
+<p>你们中相当多人可能会在一生中的某个时期最终在某类科技公司工作。</p>
+<p>在我看来，在盈利驱动的科技公司工作并没有什么错。</p>
+<ul>
+<li>请认识到，即使作为普通员工，也有促成改变的力量，尤其如果以股票获得报酬（因为那时是部分所有者）。</li>
+</ul>
+<p>让我们看一些示例。</p>
+<h5 id="example-1-google-and-the-censored-chinese-search-engine">示例 1：Google 与受审查的中国搜索引擎</h5>
+<p>2006 年至 2010 年，Google 在中国运营经审查的 Google 版本。</p>
+<ul>
+<li>2010 年，因中国政府对 Google 服务用户发动网络攻击而撤出：“这些攻击及其揭露的监控——再加上过去一年中进一步限制网络言论自由的企图——使我们得出结论，应重新审视在中国开展业务的可行性。我们已决定不再愿意继续审查 Google.cn 上的搜索结果。”</li>
+</ul>
+<p>2018 年 10 月，<a href="https://theintercept.com/2018/08/01/google-china-search-engine-censorship/">The Intercept</a> 发表的泄露文件披露了 Google 重返中国市场的秘密项目。</p>
+<ul>
+<li>这个新搜索引擎将受到审查，并可能让政府官员追踪进行不受欢迎查询的中国居民。</li>
+</ul>
+<p>一些员工的回应：</p>
+<ul>
+<li>泄露事件后，公司内部对该项目相关文件的访问权限被收紧：“每个人对文件的访问权限都被关闭，并正按［逐份］文件重新开启，”一名消息人士表示。“领导层完全保持沉默，这让很多人感到不安和害怕。……我们的内部梗图网站和 Google Plus 上全是讨论，人们非.常.愤.怒。”［<a href="https://theintercept.com/2018/08/03/google-search-engine-china-censorship-backlash/">链接</a>］</li>
+<li>超过 1400 名员工签署了一封要求更高透明度的信，至少五名员工辞职以示抗议［<a href="https://theintercept.com/2018/09/13/google-china-search-engine-employee-resigns/">链接</a>］。</li>
+</ul>
+<p>Jack Poulson（辞职的高级科学家）：（<a href="https://theintercept.com/2018/09/13/google-china-search-engine-employee-resigns/">链接</a>）</p>
+<ul>
+<li>“这会带来严重的全球后果……Google 的伦理红线是什么？我们已经写下了一些，但现在似乎正在越过它们。”</li>
+<li>Poulson 表示，他“非常同意 Sergey 在 2010 年提出的观点。这正是我加入的公司，也是当时发表那份声明的公司。”他说，如果反审查立场正在改变，那么他将无法再“作为公司的股东和公民而成为共谋者。”</li>
+</ul>
+<p>最终，作为对员工强烈抗议的回应，该项目被取消［<a href="https://theintercept.com/2018/12/17/google-china-censored-search-engine-2/">链接</a>］。</p>
+<h5 id="example-2-amazon-and-climate-change-link">示例 2：Amazon 与气候变化［<a href="https://www.nytimes.com/2019/04/10/technology/amazon-climate-change-letter.html">链接</a>］</h5>
+<p>2020 年，Amazon 超过 6,772 名员工公开签署了<a href="https://medium.com/@amazonemployeesclimatejustice/public-letter-to-jeff-bezos-and-the-amazon-board-of-directors-82a8405f5e38">一封信</a>，要求 Amazon 更好地应对气候变化。</p>
+<ul>
+<li>具体而言，他们希望公司采纳一项股东决议（<a href="https://www.scribd.com/document/405804472/Amazon-Climate-Plan-Shareholder-Resolution">链接</a>），研究公司如何适应气候变化并减少自身对气候变化的贡献。</li>
+<li>“Amazon 不只是气候变化的受害者——其运营也显著促成了这一问题……煤炭仍为 Amazon 数据中心供电。柴油、汽油和航空燃油仍为包裹配送提供动力。”</li>
+<li>“Amazon 有资源和规模来激发世界的想象力，并重新定义应对气候危机时什么是可能和必要的。”</li>
+</ul>
+<p>“与其他股东一样，他们可以提交一项敦促特定公司变革的决议，由投资者在公司年度会议上投票。”</p>
+<h4 id="time">时间</h4>
+<p>你在这颗星球上有若干个十年。</p>
+<p>每周有 168 小时。</p>
+<ul>
+<li>约 40 小时工作。</li>
+<li>约 56 小时睡眠。（据说你们大多数人大学毕业后会比现在拥有更多空闲时间）</li>
+<li>约 72 小时用于其他一切。</li>
+</ul>
+<p>无论在职业还是个人生活中，都要明智地使用时间。</p>
+<h2 id="334-summary">33.4 总结</h2>
+<p>在这次有趣的讲座中，我们稍微偏离了 CS61B 核心考试材料，讨论了学生利用在 CS 61B 及之后获得的技能能对社会和自身生活产生何种影响的高层概览。</p>
+<p>我们涵盖了产业背景下经济领域的特定社会影响，以及人类在全球文明中如何利用能通过编程技能创建的数字产品彼此互动所产生的社会影响。最重要的是，我们深入探讨了编程技能可能给社会带来的<em>伤害</em>——从可能改变年轻人心理基础，到政治重构和政府领导人的选举。&#x20;</p>
+<p>能力越大，责任越大；在为人类创造软件时，思考深刻、包罗万象的伦理问题比以往任何时候都更重要。&#x20;</p>
+<p>随着对软件工程师的需求以及为全球市场创建软件解决方案带来的财务影响，作为社会工作者的你所增加的价值巨大且丰厚。然而，重要的是考虑工作以外的因素，创造称为人生的多面事物。我们在生命中的每周只工作一定时数——因此极其重要的是确保工作（以及学习 CS 以成为软件工程师等）只是我们视为完整人生的一小部分。享受这段旅程！</p>
+<h2 id="335-exercises">33.5 练习</h2>
+<p>注：本章没有练习。</p>
+<p>对于期末考试，无需专门学习本讲座。与软件工程相关的任何问题将更多基于项目经验，而非特定术语和讲座材料。</p>
+<div class="nav">
+  <a href="chapters/32_32.-more-quick-sort-sorting-summary.html"><span class="label">上一章</span>32. 更多快速排序、排序总结</a>
+  <a class="next" href="chapters/34_34.-sorting-and-algorithmic-bounds.html"><span class="label">下一章</span>34. 排序与算法界</a>
+</div>
+</main>
+</div>
+</body>
+</html>

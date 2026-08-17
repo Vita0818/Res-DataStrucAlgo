@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>27. 软件工程 I · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html" class="active">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="27-software-engineering-i">27. 软件工程 I</h1>
+<h2 id="271-introduction-to-software-engineering">27.1 软件工程简介</h2>
+<h4 id="scale">规模</h4>
+<p>CS 61A 是一门侧重程序正确性的入门课程。然而，CS 61B 侧重于<em>工程化</em>软件项目。这些项目规模更大，且现在要求在有效选项之间通过权衡作出决定。例如，在 LinkedList 与 ArrayList 之间选择，是对运行时间和实现决策的权衡。</p>
+<p>从事小规模项目不同于更强调设计的大规模项目。这些任务往往含糊不清。在现实世界中，没有规格说明、没有提示来引导你完成项目；也没有一个提交代码后就能一劳永逸的结束日期。</p>
+<p>本讲先介绍一些浅显理论，再给出一些现实世界的示例来说明这些概念。项目 3（Build Your Own World）会让你亲自迎接大型项目的挑战。</p>
+<h4 id="further-reading">延伸阅读</h4>
+<p>如果你对此主题非常感兴趣，请阅读 John Ousterhout 的<strong>《软件设计的哲学》（A Philosophy of Software Design）平装本</strong>。</p>
+<h2 id="272-complexity">27.2 复杂性</h2>
+<h4 id="restrictions-of-engineering">工程的限制</h4>
+<p>在其他工程学科中，我们受自然规律约束。对象在移动速度、可达到的密度和数量上都有限制。</p>
+<ul>
+<li>化学工程师关注温度。</li>
+<li>材料科学家关注材料的脆性。</li>
+<li>土木工程师关注混凝土强度。</li>
+</ul>
+<p>然而，在计算机科学中，我们已经解决了大部分这些约束——将我们送上月球的 Apollo 任务的总算力低于你的手机算力。</p>
+<h4 id="the-power-of-software">软件的力量</h4>
+<p>计算机随着时间演进，从大型计算器变为精密机器，再变为多用途且强大的设备。例如，视频游戏过去必须针对操作系统的限制进行定制，而现在可以在框架和抽象中构建。</p>
+<p>由此可见，限制不再是计算能力的限制；而是规划和设计所构建事物的方式。进一步说：</p>
+<ul>
+<li>单个程序员已无法有效管理大型项目的整个软件系统。</li>
+<li>例如，Spotify <a href="https://engineering.atspotify.com/2023/04/spotifys-shift-to-a-fleet-first-mindset-part-1/">拥有超过十亿行代码，其中六千万行用于生产环境</a>。</li>
+<li>任何一名程序员都应只需理解代码库的一小部分。</li>
+</ul>
+<h4 id="a-definition-of-complexity">复杂性的定义</h4>
+<p>“<em>与软件系统结构相关、使理解和修改它变得困难的任何事物</em>”——John Ousterhout，《软件设计的哲学》</p>
+<p>随着程序拥有更多特性和功能，其复杂性呈指数增长。考虑 Spotify 添加队列功能：它必须能工作，但还需与播放/暂停、搜索、跳过等所有已实现功能配合工作。&#x20;</p>
+<p>复杂系统不是目标；目标是保持软件简单。复杂系统：</p>
+<ul>
+<li>需要更长时间理解代码如何工作。</li>
+<li>更难有把握地修复 bug。</li>
+<li>更难找到需要修改之处。</li>
+<li>未知的未知：不清楚做出修改需要了解什么。</li>
+<li>在大型代码库中极为常见。</li>
+</ul>
+<h4 id="managing-complexity">管理复杂性</h4>
+<p>复杂性有两种：</p>
+<ul>
+<li>不可避免（本质）的复杂性。</li>
+<li>要实现某些功能，该功能带有一定程度的固有复杂性。</li>
+<li>可避免的复杂性。</li>
+<li>可通过自身选择处理的复杂性。</li>
+</ul>
+<p>针对可避免的复杂性，可以：</p>
+<ul>
+<li>使代码更简单、更明显。</li>
+<li>在项目 1 中使用哨兵节点，使避免处理边界情况变得显著容易。</li>
+<li>模块作为抽象手段：基于某种规范而无需理解其工作方式即可使用一个部分的能力。</li>
+<li>接口是一个例子——实验中的 HashMap、BSTMap 都是 Map，可在不理解底层实现的情况下对某些键值对使用 <code>get</code> 和 <code>put</code>。</li>
+</ul>
+<h2 id="273-strategic-vs-tactical-programming">27.3 战略式编程与战术式编程</h2>
+<h4 id="tactical-programming">战术式编程</h4>
+<p>目标是快速让某物运行，常使用权宜之计。想想那些包含许多 if 语句以处理许多独立情况、通过自动评分器测试的代码，它们难以更新和解释。</p>
+<p>原型、概念验证常借助战术式编程来表明某物在理论上可行。</p>
+<p>不过：</p>
+<ul>
+<li>没有花时间进行整体设计。</li>
+<li>代码复杂。</li>
+<li>重构耗时，并可能意味着重新开始。</li>
+<li>若没有为项目 2 的运行时间要求作规划，就必须重做构造函数和整个项目。</li>
+<li>由于缺少时间，概念验证有时会部署到现实世界中。</li>
+</ul>
+<h4 id="strategic-programming">战略式编程</h4>
+<p>目标是编写优雅运行的代码——以规划时间为代价，减少编码时间。这强调长期策略。</p>
+<p>代码应当：</p>
+<ul>
+<li>可维护，以便修复 bug。</li>
+<li>易于理解。</li>
+<li>面向未来，以便添加新功能。</li>
+<li>61B 项目有截止日期；之后可以将其丢弃。</li>
+</ul>
+<p>如果策略不充分，在继续工作之前重新开始设计。</p>
+<p>辅助方法策略是在整个项目中利用的关键，尤其是已编写全面测试以确保这些方法正确时。</p>
+<h2 id="274-real-world-examples">27.4 现实世界示例</h2>
+<p>对于本节，<em>强烈</em>建议观看讲课视频部分。以下是内容摘要；观看视觉材料能获得更多洞见。</p>
+<h4 id="retool">Retool</h4>
+<p>构建一个以可重复方式实现许多不同类型事物的系统，自然会导向为信息设计通用规范，然后按需生成页面。</p>
+<p>此概念延伸到测试——尤其重要，因为现实世界没有自动评分器，也没有超出自行编写测试之外的正确性定义。</p>
+<h4 id="commit-history-traversal">提交历史遍历</h4>
+<p>使用你已经在 61B 中了解的知识——表示图、进行 BFS——就可以解决现实世界的行业问题！这是一个通过调整图的表示方式，然后在选择特定数据结构以优化运行时间和易用性时进行 BFS，来查找哪些部署包含某项变更的示例。</p>
+<h2 id="275-summary-exercises">27.5 总结、练习</h2>
+<h4 id="summary">总结</h4>
+<p>好代码不只是能工作的代码。</p>
+<p>代码（和复杂性）随功能扩展。</p>
+<p>在你的类中实践良好的设计原则！</p>
+<p>现实世界很模糊；必须定义问题，并在选项权衡下选择解决方案。</p>
+<h4 id="exercises">练习</h4>
+<p>请注意，由于本章更多涉及设计原则而非实际内容，练习仅检验对讲课材料的事实性理解。我们鼓励你在自己的项目中工作时反思讨论过的软件工程原则。</p>
+<ol>
+<li>管理复杂性的两种方式是什么？</li>
+<li>战略式编程与战术式编程有什么区别？哪一种更适合管理复杂性？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+**使代码更简单、更明显**。消除特殊情况并避免重复。让代码尽可能通用和简洁。
+
+**将代码封装为模块。**每个模块都应有特定目的。程序员和用户随后可在设计中使用其他模块，而无需理解这些模块如何工作。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+战术式编程侧重于让某物运行，而非整体设计。&#x20;
+
+相反，战略式编程涉及提前规划，并从多个可能实现中选择尽可能整洁的解决方案。战略式编程要求思考未来可能的变化，并强调代码质量。
+
+对于管理复杂性，战略式编程更有效。战术式编程随着时间推移通过小修补引入复杂性，而战略式编程旨在通过改变底层设计来消除这些复杂性。
+
+</details>
+<div class="nav">
+  <a href="chapters/26_26.-prefix-operations-and-tries.html"><span class="label">上一章</span>26. 前缀操作与 Trie</a>
+  <a class="next" href="chapters/28_28.-reductions-and-decomposition.html"><span class="label">下一章</span>28. 归约与分解</a>
+</div>
+</main>
+</div>
+</body>
+</html>

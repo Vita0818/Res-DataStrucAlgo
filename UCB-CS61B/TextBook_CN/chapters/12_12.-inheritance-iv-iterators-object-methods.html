@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12. 继承 IV：迭代器、Object 方法 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html" class="active">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="12-inheritance-iv-iterators-object-methods">12. 继承 IV：迭代器、Object 方法</h1>
+<p>本节涵盖 List 和 Set、如何抛出提供信息的异常、迭代以及对象方法。其内容对应第 11 讲。</p>
+<h2 id="121-lists-and-sets-in-java">12.1 Java 中的 List 和 Set</h2>
+<p>在本节中，我们将学习如何使用 Java 内置的 <code>List</code> 和 <code>Set</code> 数据结构，以及构建自己的 <code>ArraySet</code>。</p>
+<h3 id="getting-started">入门</h3>
+<p>在本课程中，我们已经构建了两种列表：<code>AList</code> 和 <code>SLList</code>。还构建了接口 <code>List61B</code>，以强制 <code>AList</code> 和 <code>SLList</code> 实现特定的列表方法。</p>
+<p>可以按如下方式使用 <code>List61B</code> 类型：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">List61B</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">L</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">AList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">L</span><span class="p">.</span><span class="na">addLast</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+<span class="n">L</span><span class="p">.</span><span class="na">addLast</span><span class="p">(</span><span class="mi">10</span><span class="p">);</span>
+<span class="n">L</span><span class="p">.</span><span class="na">addLast</span><span class="p">(</span><span class="mi">15</span><span class="p">);</span>
+<span class="n">L</span><span class="p">.</span><span class="na">print</span><span class="p">();</span>
+</code></pre></div>
+
+<h3 id="lists-in-real-java-code">实际 Java 代码中的列表</h3>
+<p>我们从头构建了列表，但 Java 提供了内置 <code>List</code> 接口及若干实现，例如 <code>ArrayList</code>。请记住，由于 <code>List</code> 是接口，我们无法实例化它！必须实例化它的某个实现。</p>
+<p>为了访问它，可以使用类／接口的全名（“规范名称”）：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">L</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+</code></pre></div>
+
+<p>不过，这有些冗长。可以改为导入 Java 库：</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Example</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">L</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">        </span><span class="n">L</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+<span class="w">        </span><span class="n">L</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">10</span><span class="p">);</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">L</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="sets">集合</h3>
+<p>集合是由唯一元素构成的集合——每个元素只能有一个副本。与 List 不同，它也没有顺序的概念：不能索引集合，也无法控制各元素在集合中的插入位置。</p>
+<h4 id="java-sets">Java 集合</h4>
+<p>Java 具有 <code>Set</code> 接口及其实现，例如 <code>HashSet</code>。如果不想使用全名，请记得导入它们！</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashSet</span><span class="p">;</span>
+</code></pre></div>
+
+<p>使用示例：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">s</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">&quot;Tokyo&quot;</span><span class="p">);</span>
+<span class="n">s</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">&quot;Lagos&quot;</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="s">&quot;Tokyo&quot;</span><span class="p">));</span><span class="w"> </span><span class="c1">// true</span>
+</code></pre></div>
+
+<h4 id="python-equivalent">Python 中的等价项</h4>
+<p>在 Python 中，我们只需调用 <code>set()</code>。为了检查 <code>contains</code>，不使用方法而是使用关键字 <code>in</code>。示例如下：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">s</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+<span class="n">s</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">&quot;Tokyo&quot;</span><span class="p">)</span>
+<span class="n">s</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">&quot;Lagos&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Tokyo&quot;</span> <span class="ow">in</span> <span class="n">s</span><span class="p">)</span> <span class="o">//</span> <span class="kc">True</span>
+</code></pre></div>
+
+<h3 id="diy-arrayset">DIY：ArraySet</h3>
+<p>我们的目标是制作自己的集合 <code>ArraySet</code>，并具有以下方法：</p>
+<ul>
+<li><code>add(value)</code>：如果值尚不存在，则将其添加到集合。</li>
+<li><code>contains(value)</code>：检查 ArraySet 是否包含该键。</li>
+<li><code>size()</code>：返回值的数量。</li>
+</ul>
+<h2 id="122-exceptions">12.2 异常</h2>
+<p>在本节中，我们将学习如何抛出异常，以有效处理代码中可能出现的错误。</p>
+<p>上一节的 <code>ArraySet</code> 实现有一个小错误。当我们向 ArraySet 添加 <code>null</code> 时，会得到 NullPointerException。</p>
+<p>问题出在 <code>contains</code> 方法中检查 <code>items[i].equals(x)</code> 的位置。如果 <code>items[i]</code> 处的值为 null，那么调用的是 <code>null.equals(x)</code> -&gt; NullPointerException。</p>
+<p>异常会使正常控制流停止。事实上，可以选择抛出自己的异常。你可能在 Python 中通过 <code>raise</code> 关键字见过这种做法。在 Java 中，异常是对象，我们使用以下格式抛出异常：</p>
+<p><code>throw new ExceptionObject(parameter1, ...)</code></p>
+<p>让我们在用户尝试向 <code>ArraySet</code> 添加 null 时抛出异常。我们将抛出 <code>IllegalArgumentException</code>，它接受一个参数（<code>String</code> 消息）。</p>
+<p>更新后的 <code>add</code> 方法：</p>
+<div class="codehilite"><pre><span></span><code><span class="cm">/* 将指定值与此映射中的指定键关联。</span>
+<span class="cm">   如果键为 null，则抛出 IllegalArgumentException。 */</span>
+<span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">&quot;can&#39;t add null&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">contains</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">items</span><span class="o">[</span><span class="n">size</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="w">    </span><span class="n">size</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>无论哪种方式都会得到异常——为什么这样更好？</p>
+<ol>
+<li>我们掌控代码：有意识地决定在哪个点停止程序流程。</li>
+<li>为使用我们代码的人提供更有用的 Exception 类型和有帮助的错误消息。</li>
+</ol>
+<p>不过，如果程序完全不崩溃会更好。在这种情况下可以做不同的事情。下面列出一些：</p>
+<p><strong>方法 1</strong>：如果传入 <code>add</code> 的是 <code>null</code>，不要将其添加到数组中。</p>
+<p><strong>方法 2</strong>：修改 <code>contains</code> 方法以处理 <code>items[i] == null</code> 的情况。</p>
+<p>无论选择什么，让用户知道应有何预期都很重要。这就是文档（如有关方法的注释）非常重要的原因。</p>
+<h2 id="123-iteration">12.3 迭代</h2>
+<p>可以对 Java 的 <code>HashSet</code> 使用简洁的增强 for 循环。</p>
+<div class="codehilite"><pre><span></span><code><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">s</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">&quot;Tokyo&quot;</span><span class="p">);</span>
+<span class="n">s</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">&quot;Lagos&quot;</span><span class="p">);</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">city</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>不过，如果尝试对 <code>ArraySet</code> 做同样的事，就会出错。如何启用此功能？</p>
+<h3 id="enhanced-for-loop">增强 for 循环</h3>
+<p>让我们先理解使用增强 for 循环时发生了什么。可以将增强 for 循环“翻译”为一种难看的手动方式。</p>
+<div class="codehilite"><pre><span></span><code><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="p">...</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>上方代码可转换为：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="p">...</span>
+<span class="n">Iterator</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">seer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="na">iterator</span><span class="p">();</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">seer</span><span class="p">.</span><span class="na">hasNext</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">seer</span><span class="p">.</span><span class="na">next</span><span class="p">();</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>让我们去除其中的魔法，以便构建支持此功能的自己的类。</p>
+<p>这里的关键是称为<em>迭代器</em>的对象。</p>
+<p>在示例中，可在 List.java 中定义返回迭代器对象的 <code>iterator()</code> 方法。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">E</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">iterator</span><span class="p">();</span>
+</code></pre></div>
+
+<p>现在，可以使用该对象循环遍历列表中的所有条目：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">friends</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="p">...</span>
+<span class="n">Iterator</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">seer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">friends</span><span class="p">.</span><span class="na">iterator</span><span class="p">();</span>
+
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">seer</span><span class="p">.</span><span class="na">hasNext</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">seer</span><span class="p">.</span><span class="na">next</span><span class="p">());</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>此代码的行为与上方 foreach 循环版本完全相同。</p>
+<p>迭代器方法中有三个关键步骤：</p>
+<p>首先，通过 <code>Iterator&lt;Integer&gt; seer = friends.iterator();</code> 获取新的迭代器对象。</p>
+<p>接着，使用 while 循环遍历列表。通过 <code>seer.hasNext()</code> 检查是否仍有项目剩余；如果有未见项目则返回 true，如果所有项目均已处理则返回 false。</p>
+<p>最后，<code>seer.next()</code> 同时做两件事。它返回列表的下一个元素，此处将其打印出来。它也使迭代器前进一个项目。这样，迭代器只会检查每个项目一次。</p>
+<h3 id="implementing-iterators">实现迭代器</h3>
+<p>在本节中，我们将讨论如何构建支持迭代的类。</p>
+<p>先思考一下，为了成功编译以下迭代器示例，编译器需要知道什么：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">friends</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="n">Iterator</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">seer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">friends</span><span class="p">.</span><span class="na">iterator</span><span class="p">();</span>
+
+<span class="k">while</span><span class="p">(</span><span class="n">seer</span><span class="p">.</span><span class="na">hasNext</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">seer</span><span class="p">.</span><span class="na">next</span><span class="p">());</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>可以查看调用相关方法的每个对象的静态类型。<code>friends</code> 是 List，且在其上调用 <code>iterator()</code>，因此必须问：</p>
+<ul>
+<li>List 接口是否具有 iterator() 方法？</li>
+</ul>
+<p><code>seer</code> 是 Iterator，且在其上调用 <code>hasNext()</code> 和 <code>next()</code>，因此必须问：</p>
+<ul>
+<li>Iterator 接口是否具有 next／hasNext() 方法？</li>
+</ul>
+<p>那么如何实现这些要求？</p>
+<p>List 接口扩展 Iterable 接口，从而继承抽象 iterator() 方法。（实际上，List 扩展 Collection，Collection 扩展 Iterable，但这样思考更容易入门。）</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">Iterable</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">iterator</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">List</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Iterable</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>接下来，编译器检查 Iterator 是否具有 <code>hasNext()</code> 和 <code>next()</code>。Iterator 接口显式指定了这些抽象方法：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">Iterator</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">hasNext</span><span class="p">();</span>
+<span class="w">    </span><span class="n">T</span><span class="w"> </span><span class="nf">next</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>如果有人在 <code>hasNext</code> 返回 false 时调用 <code>next</code>，会怎样？</strong></p>
+<p>此行为未定义。然而，常见约定是抛出 <code>NoSuchElementException</code>。</p>
+<p><strong><code>hasNext</code> 是否总会在 <code>next</code> 前调用？</strong></p>
+<p>不一定。使用迭代器的人确切知道序列中有多少元素时，有时便会如此。因此，不能依赖用户在 <code>next</code> 前调用 <code>hasNext</code>。不过，始终可以从 <code>next</code> 函数内部调用 <code>hasNext</code>。</p>
+<p>具体类将为接口方法实现自己的迭代行为。让我们看一个示例。</p>
+<p>我们将向 <code>ArraySet</code> 类添加通过键进行的迭代。首先，编写嵌套在 ArraySet 内部的新类 ArraySetIterator：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">private</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ArraySetIterator</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">wizPos</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">ArraySetIterator</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">wizPos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">hasNext</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">wizPos</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">next</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">T</span><span class="w"> </span><span class="n">returnItem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><span class="o">[</span><span class="n">wizPos</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="n">wizPos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">returnItem</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>此 ArraySetIterator 实现 <code>Iterator&lt;T&gt;</code>，这意味着它实现了 <code>hasNext()</code> 方法和 <code>next()</code> 方法；它使用 <code>wizPos</code> 位置作为索引来跟踪其在数组中的位置。对于不同的数据结构，可能会以不同方式实现这两个方法。</p>
+<p><strong>思考练习：</strong>你会如何为链表设计 <code>hasNext()</code> 和 <code>next()</code>？</p>
+<p>现在有了适当的方法，就可以使用 ArraySetIterator 遍历 <code>ArraySet</code>：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">ArraySet</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">aset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArraySet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">aset</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+<span class="n">aset</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">23</span><span class="p">);</span>
+<span class="n">aset</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span>
+
+<span class="n">Iterator</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">iter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">aset</span><span class="p">.</span><span class="na">iterator</span><span class="p">();</span>
+
+<span class="k">while</span><span class="p">(</span><span class="n">iter</span><span class="p">.</span><span class="na">hasNext</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">iter</span><span class="p">.</span><span class="na">next</span><span class="p">());</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>不过，我们仍希望能够支持增强 for 循环，以使调用更简洁。因此，需要让 <code>ArraySet</code> 实现 Iterable 接口。Iterable 接口的关键方法是 <code>iterator()</code>，它为该类返回一个 Iterator 对象。我们所要做的就是返回刚刚编写的 <code>ArraySetIterator</code> 实例！</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">iterator</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArraySetIterator</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>现在可以将增强 for 循环用于 <code>ArrraySet</code>！</p>
+<div class="codehilite"><pre><span></span><code><span class="n">ArraySet</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">aset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArraySet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="p">...</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">aset</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>这里我们见到了 <strong>Iterable</strong>，即让类能够被迭代并要求 <code>iterator()</code> 方法（返回 Iterator 对象）的接口；还见到了 <strong>Iterator</strong>，即定义实际进行迭代的对象所需方法的接口。可以将 Iterator 视为置于可迭代对象上、促进迭代的机器。任何 iterable 都是迭代器进行操作的对象。</p>
+<p>有了这两个组件，就可以为类制作精美的 for 循环！</p>
+<p>支持迭代的 <code>ArraySet</code> 代码如下：</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Iterator</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ArraySet</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Iterable</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">T</span><span class="o">[]</span><span class="w"> </span><span class="n">items</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">size</span><span class="p">;</span><span class="w"> </span><span class="c1">// 下一个要添加的项目将位于 size 位置</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">ArraySet</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">T</span><span class="o">[]</span><span class="p">)</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Object</span><span class="o">[</span><span class="mi">100</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/* 如果此映射包含指定键的映射，则返回 true。</span>
+<span class="cm">     */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">contains</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">size</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">items</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/* 将指定值与此映射中的指定键关联。</span>
+<span class="cm">       如果键为 null，则抛出 IllegalArgumentException。 */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">&quot;can&#39;t add null&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">contains</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">items</span><span class="o">[</span><span class="n">size</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="w">        </span><span class="n">size</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/* 返回此映射中的键值映射数量。 */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">size</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/** 返回进入 ME 的迭代器（又称 seer）。 */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">iterator</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArraySetIterator</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ArraySetIterator</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">wizPos</span><span class="p">;</span>
+
+<span class="w">        </span><span class="kd">public</span><span class="w"> </span><span class="nf">ArraySetIterator</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">wizPos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">hasNext</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">wizPos</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="kd">public</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">next</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">T</span><span class="w"> </span><span class="n">returnItem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><span class="o">[</span><span class="n">wizPos</span><span class="o">]</span><span class="p">;</span>
+<span class="w">            </span><span class="n">wizPos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">returnItem</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">ArraySet</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">aset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArraySet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">        </span><span class="n">aset</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+<span class="w">        </span><span class="n">aset</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">23</span><span class="p">);</span>
+<span class="w">        </span><span class="n">aset</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">//iteration</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">aset</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="124-object-methods">12.4 Object 方法</h2>
+<p>所有类都从总括性的 Object 类继承。继承的方法如下：</p>
+<ul>
+<li><code>String toString()</code></li>
+<li><code>boolean equals(Object obj)</code></li>
+<li><code>Class &lt;?&gt; getClass()</code></li>
+<li><code>int hashCode()</code></li>
+<li><code>protected Objectclone()</code></li>
+<li><code>protected void finalize()</code></li>
+<li><code>void notify()</code></li>
+<li><code>void notifyAll()</code></li>
+<li><code>void wait()</code></li>
+<li><code>void wait(long timeout)</code></li>
+<li><code>void wait(long timeout, int nanos)</code></li>
+</ul>
+<p>在本章中，我们将关注前两个。我们将利用继承在类中重写这两个方法，使它们以我们希望的方式运行。</p>
+<h3 id="tostring">toString()</h3>
+<p><code>toString()</code> 方法提供对象的字符串表示。<code>System.out.println()</code> 函数会隐式地在传递给它的任何对象上调用此方法，并打印返回的字符串。当运行 <code>System.out.println(dog)</code> 时，它实际执行的是：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">String</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dog</span><span class="p">.</span><span class="na">toString</span><span class="p">()</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+</code></pre></div>
+
+<p>默认 <code>Object</code> 类的 <code>toString()</code> 方法会打印对象在内存中的位置。这是一个十六进制字符串。ArrayList 和 Java 数组等类有自己重写的 <code>toString()</code> 方法版本。这就是为什么在处理 ArrayList 并为其编写测试时，错误总会以 (1, 2, 3, 4) 这样的良好格式返回列表，而不是返回内存位置。</p>
+<p>对于自己编写的类，如 <code>ArrayDeque</code>、<code>LinkedListDeque</code> 等，如果希望以可读格式看到对象的打印结果，就需要提供自己的 <code>toString()</code> 方法。</p>
+<p>让我们尝试为 <code>ArraySet</code> 类编写此方法。阅读下面的 <code>ArraySet</code> 类，并确保理解各种方法的作用。</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Iterator</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ArraySet</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Iterable</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">T</span><span class="o">[]</span><span class="w"> </span><span class="n">items</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">size</span><span class="p">;</span><span class="w"> </span><span class="c1">// the next item to be added will be at position size</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">ArraySet</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">T</span><span class="o">[]</span><span class="p">)</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Object</span><span class="o">[</span><span class="mi">100</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">contains</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">size</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">items</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">&quot;can&#39;t add null&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">contains</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">items</span><span class="o">[</span><span class="n">size</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="w">        </span><span class="n">size</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">size</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">iterator</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArraySetIterator</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ArraySetIterator</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">wizPos</span><span class="p">;</span>
+
+<span class="w">        </span><span class="kd">public</span><span class="w"> </span><span class="nf">ArraySetIterator</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">wizPos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">hasNext</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">wizPos</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="kd">public</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">next</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">T</span><span class="w"> </span><span class="n">returnItem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><span class="o">[</span><span class="n">wizPos</span><span class="o">]</span><span class="p">;</span>
+<span class="w">            </span><span class="n">wizPos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">returnItem</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">toString</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="cm">/* 嗯…… */</span>
+<span class="w">    </span><span class="p">}</span>
+
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="cm">/* 嗯…… */</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">ArraySet</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">aset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArraySet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">        </span><span class="n">aset</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+<span class="w">        </span><span class="n">aset</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">23</span><span class="p">);</span>
+<span class="w">        </span><span class="n">aset</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// 迭代</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">aset</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// toString</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">aset</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// equals</span>
+<span class="w">        </span><span class="n">ArraySet</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">aset2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArraySet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">        </span><span class="n">aset2</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+<span class="w">        </span><span class="n">aset2</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">23</span><span class="p">);</span>
+<span class="w">        </span><span class="n">aset2</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">aset</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">aset2</span><span class="p">));</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">aset</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="kc">null</span><span class="p">));</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">aset</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="s">&quot;fish&quot;</span><span class="p">));</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">aset</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">aset</span><span class="p">));</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>练习 6.4.1：</strong>编写 toString() 方法，使得打印 ArraySet 时，它将元素以逗号分隔并置于花括号内，即 {1, 2, 3, 4}。请记住，toString() 方法应返回字符串。</p>
+<p><strong>解答</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">toString</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">returnString</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;{&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">size</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">returnString</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">keys</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="n">returnString</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="s">&quot;, &quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">returnString</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="s">&quot;}&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">returnString</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>这个解答看似简单优雅，实际上却非常朴素。这是因为在 Java 中像这样使用字符串连接：<code>returnString += keys[i];</code> 时，实际并不只是追加到 <code>returnString</code>，而是在创建一个全新的字符串。这极其低效，因为创建新字符串对象也需要时间！具体而言，时间与字符串长度呈线性关系。</p>
+<p><strong>额外问题：</strong>假设将一个字符连接到字符串需要 1 秒。如果有一个大小为 5 的 ArraySet：<code>{1, 2, 3, 4, 5}</code>，运行 <code>toString()</code> 方法需要多长时间？</p>
+<p><strong>答案：</strong>将 <code>returnString</code> 设为左花括号需要一秒，因为这涉及将 <code>{</code> 添加到空字符串 <code>""</code>。添加第一个元素会创建全新的字符串，添加 } 和 1，需要 2 秒。添加第二个元素需要 3 秒，因为需要添加 <code>{</code>、<code>1</code>、<code>2</code>。该过程继续下去，因此对于整个数组集合，总时间为 <code>1 + 2 + 3 + 4 + 5 + 6 + 7。</code></p>
+<p>为解决此问题，Java 有一个名为 <code>StringBuilder</code> 的特殊类。它创建一个可变字符串对象，因此可以继续追加到同一个字符串对象，而不是每次创建新对象。</p>
+<p><strong>练习 6.4.2：</strong>使用 StringBuilder 重写 toString() 方法。</p>
+<p><strong>解答</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">toString</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">StringBuilder</span><span class="w"> </span><span class="n">returnSB</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StringBuilder</span><span class="p">(</span><span class="s">&quot;{&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">returnSB</span><span class="p">.</span><span class="na">append</span><span class="p">(</span><span class="n">items</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="na">toString</span><span class="p">());</span>
+<span class="w">            </span><span class="n">returnSB</span><span class="p">.</span><span class="na">append</span><span class="p">(</span><span class="s">&quot;, &quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">returnSB</span><span class="p">.</span><span class="na">append</span><span class="p">(</span><span class="n">items</span><span class="o">[</span><span class="n">size</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">);</span>
+<span class="w">        </span><span class="n">returnSB</span><span class="p">.</span><span class="na">append</span><span class="p">(</span><span class="s">&quot;}&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">returnSB</span><span class="p">.</span><span class="na">toString</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+</code></pre></div>
+
+<p>现在你已成功重写 <code>toString()</code> 方法！尝试打印 ArraySet，看看你的工作成果。</p>
+<p>接下来将重写另一个重要对象方法：<code>equals()</code></p>
+<h3 id="equals">equals()</h3>
+<p><code>equals()</code> 和 <code>==</code> 在 Java 中具有不同的行为。<code>==</code> 检查两个对象在内存中是否实际是同一对象。请记住，按值传递！<code>==</code> 检查两个盒子是否持有相同事物。对于基本类型，这意味着检查值是否相等。对于对象，这意味着检查地址／指针是否相等。</p>
+<p>假设有这个 <code>Doge</code> 类：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Doge</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">   </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">;</span>
+<span class="w">   </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+
+<span class="w">   </span><span class="kd">public</span><span class="w"> </span><span class="nf">Doge</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">){</span>
+<span class="w">      </span><span class="k">this</span><span class="p">.</span><span class="na">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">age</span><span class="p">;</span>
+<span class="w">      </span><span class="k">this</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">   </span><span class="p">}</span>
+<span class="w">   </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">      </span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="w">      </span><span class="kt">int</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="w">      </span><span class="kt">int</span><span class="w"> </span><span class="n">z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="p">;</span>
+
+<span class="w">      </span><span class="n">Doge</span><span class="w"> </span><span class="n">fido</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Doge</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Fido&quot;</span><span class="p">);</span>
+<span class="w">      </span><span class="n">Doge</span><span class="w"> </span><span class="n">doggo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Doge</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Doggo&quot;</span><span class="p">);</span>
+<span class="w">      </span><span class="n">Doge</span><span class="w"> </span><span class="n">fidoTwin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Doge</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Fido&quot;</span><span class="p">);</span>
+<span class="w">      </span><span class="n">Doge</span><span class="w"> </span><span class="n">fidoRealTwin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fido</span><span class="p">;</span>
+<span class="w">   </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>练习 6.4.3：</strong>如果运行以下表达式，Java 会返回什么？</p>
+<ul>
+<li><code>x == y</code></li>
+<li><code>x == z</code></li>
+<li><code>fido == doggo</code></li>
+<li><code>fido == fidoTwin</code></li>
+<li><code>fido == fidoRealTwin</code></li>
+</ul>
+<p><strong>答案</strong></p>
+<ul>
+<li><code>True</code></li>
+<li><code>False</code></li>
+<li><code>False</code></li>
+<li><code>False</code></li>
+<li><code>True</code></li>
+</ul>
+<p><code>fido</code> 和 <code>fidoTwin</code> 不被视为 <code>==</code>，因为它们指向不同对象。不过这相当荒谬，因为它们所有属性都相同。可以看出 <code>==</code> 如何会在 Java 测试中引发问题。当为 ArrayList 编写测试并希望检查 expected 是否与函数返回的结果相同时，我们会将 expected 创建为新的 arraylist。如果在测试中使用 <code>==</code>，它将始终返回 false。这正是 <code>equals(Object o)</code> 的用途。</p>
+<h3 id="equalsobject-o"><code>equals(Object o)</code></h3>
+<p><code>equals(Object o)</code> 是 Object 类中的方法，默认情况下它像 == 一样，检查 this 的内存地址是否与 o 相同。但是，可以重写它，以我们希望的任何方式定义相等！例如，两个 ArrayList 要被视为相等，只需以相同顺序拥有相同元素。</p>
+<p><strong>练习 6.4.4：</strong>让我们为 ArraySet 类编写 equals 方法。请记住，集合是唯一元素的无序集合。因此，两个集合要被视为相等，只需检查它们是否拥有相同元素。</p>
+<p><strong>解答</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">other</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">other</span><span class="p">.</span><span class="na">getClass</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">getClass</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">ArraySet</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">ArraySet</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="n">other</span><span class="p">;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">size</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="k">this</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">o</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="n">item</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+</code></pre></div>
+
+<p>我们在方法开头添加了几个检查，以确保 <code>.equals()</code> 能处理 null 和不同类的对象。还通过当 == 方法返回 true 时立即返回 true 来优化函数。这样避免了遍历集合的额外工作。</p>
+<p><strong>Java 中 equals 的规则：</strong>重写 <code>.equals()</code> 方法有时比看起来更棘手。实现 <code>.equals()</code> 方法时要遵守的几条规则如下：</p>
+<p>1.) <code>equals</code> 必须是等价关系</p>
+<ul>
+<li><strong>自反性</strong>：<code>x.equals(x)</code> 为 true。</li>
+<li><strong>对称性</strong>：<code>x.equals(y)</code> 当且仅当 <code>y.equals(x)</code>。</li>
+<li><strong>传递性</strong>：<code>x.equals(y)</code> 和 <code>y.equals(z)</code> 蕴含 <code>x.equals(z)</code>。</li>
+</ul>
+<p>2.) 它必须接受 Object 参数，才能重写原始 <code>.equals()</code> 方法。</p>
+<p>3.) 它必须一致：如果 <code>x.equals(y)</code>，则只要 <code>x</code> 和 <code>y</code> 保持不变，<code>x</code> 必须持续等于 <code>y</code>。</p>
+<p>4.) 对于 null，它绝不为 true：<code>x.equals(null)</code> 必须为 false。</p>
+<h3 id="bonus-video">额外视频</h3>
+<p>创建更好的 <code>toString</code> 方法和 <code>ArraySet.of</code>。</p>
+<h2 id="125-chapter-summary">12.5 章节总结</h2>
+<h3 id="exceptions">异常</h3>
+<p>你很可能已经在代码中遇到过异常，如 <code>NullPointerException</code> 或 <code>IndexOutOfBoundsException</code>。现在将学习如何自行“抛出”异常。以下是我们抛出的异常示例：</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">throw</span><span class="w"> </span><span class="nv">new</span><span class="w"> </span><span class="nv">RuntimeException</span><span class="ss">(</span><span class="s2">&quot;For no reason.&quot;</span><span class="ss">)</span><span class="c1">;</span>
+</code></pre></div>
+
+<p>即使面对意外行为，这也有助于确保代码合理运行。</p>
+<h3 id="iteration">迭代</h3>
+<h4 id="difference-between-iterators-and-iterables">Iterator 与 Iterable 的区别</h4>
+<p>这两个词关系非常密切，但具有两个不同且常易混淆的含义。首先要知道，它们都是 Java 接口，需要实现不同的方法。以下是 Iterator 的简化接口：</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">public</span><span class="w"> </span><span class="nv">interface</span><span class="w"> </span><span class="nv">Iterator</span><span class="o">&lt;</span><span class="nv">T</span><span class="o">&gt;</span><span class="w"> </span>{
+<span class="w">  </span><span class="nv">boolean</span><span class="w"> </span><span class="nv">hasNext</span><span class="ss">()</span><span class="c1">;</span>
+<span class="w">  </span><span class="nv">T</span><span class="w"> </span><span class="k">next</span><span class="ss">()</span><span class="c1">;</span>
+}
+</code></pre></div>
+
+<p>以下是 Iterable 的简化接口：</p>
+<div class="codehilite"><pre><span></span><code>public interface Iterable&lt;T&gt; {
+    Iterator&lt;T&gt; iterator();
+}
+</code></pre></div>
+
+<p>请注意，若对象（例如 ArrayList 或 LinkedList）要<em>可迭代</em>，它必须包含返回<em>迭代器</em>的方法。迭代器是主动逐步遍历可迭代对象的对象。在使用这两个接口时，请记住这种关系和区别。</p>
+<h3 id="object-methods">Object 方法</h3>
+<h4 id="tostring_1">toString</h4>
+<p><code>toString()</code> 方法返回对象的字符串表示。例如，<code>System.out.println(someObject)</code> 调用 <code>someObject</code> 的 <code>toString()</code> 方法，并将它返回的字符串输出到控制台。</p>
+<p>这在调试时最有帮助，因为它让我们能更轻松地理解 Object 的当前状态。</p>
+<h4 id="vs-equals">== 与 .equals</h4>
+<p>Java 中有两个相等的概念：“==”和“.equals()”方法。关键区别是，使用 == 时检查两个对象是否具有相同的内存地址（即是否指向同一实例或对象）。另一方面，.equals() 是类可以重写的方法，可用于定义某种自定义的相等判定方式。这允许类利用它对自身的额外知识，更准确地回答有关相等的问题。</p>
+<p>例如，假设我们想检查两块石头是否相等：</p>
+<div class="codehilite"><pre><span></span><code>public class Stone{
+  int weight;
+  public Stone(int weight){
+    this.weight = weight;
+  }
+}
+Stone s = new Stone(100);
+Stone r = new Stone(100);
+</code></pre></div>
+
+<p>如果希望因为 s 和 r 具有相同重量而认为它们相等，若使用 == 检查相等性，这些 Stone 将不被视为相等，因为它们没有相同的内存地址。</p>
+<p>另一方面，如果如下重写 Stone 的 equals 方法，</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">public</span><span class="w"> </span><span class="nv">boolean</span><span class="w"> </span><span class="nv">equals</span><span class="ss">(</span><span class="nv">Object</span><span class="w"> </span><span class="nv">o</span><span class="ss">)</span>{
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nv">this</span>.<span class="nv">weight</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="ss">((</span><span class="nv">Stone</span><span class="ss">)</span><span class="w"> </span><span class="nv">o</span><span class="ss">)</span>.<span class="nv">weight</span>
+}
+</code></pre></div>
+
+<p>石头将被视为相等，因为它们具有相同的重量。</p>
+<h2 id="126-exercises">12.6 练习</h2>
+<h3 id="factual">事实性问题</h3>
+<ol>
+<li>作为 Iterable 的类需要哪些方法？</li>
+<li>关于 <code>java.util.Set</code> 和 <code>java.util.List</code> 接口，下列哪些说法正确？
+   * [ ] 如果向 <code>Set</code> 和 <code>List</code> 添加 <code>String[][]</code> 对象，集合的大小将始终小于或等于列表的大小。
+   * [ ] <code>java.util.ArrayList</code> 类是 <code>java.util.List</code> 接口的实现。
+   * [ ] <code>Set</code> 和 <code>List</code> 接口扩展 <code>Iterator</code> 接口。
+   * [ ] <code>Set</code> 和 <code>List</code> 接口扩展 <code>Iterable</code> 接口。</li>
+<li>假设有一个实现 <code>Iterator</code> 的类。它必须重写哪些方法才能编译？</li>
+</ol>
+<p><strong><code>Iterable</code> 必须具有返回 <code>Iterator</code> 的 <code>iterator()</code> 方法。</strong></p>
+<ul>
+<li><strong>如果向 <code>Set</code> 和 <code>List</code> 添加 <code>String[][]</code> 对象，集合的大小将始终小于或等于列表的大小。</strong>集合只有唯一项目，而列表可以有重复项，因此如果向两者添加相同元素，列表始终至少具有与集合相同数量的元素。</li>
+<li><strong><code>java.util.ArrayList</code> 类是 <code>java.util.List</code> 接口的实现。</strong>Java 中 <code>List</code> 接口的一个实现是 ArrayList 类。</li>
+<li><strong><code>Set</code> 和 <code>List</code> 接口扩展 <code>Iterable</code> 接口。</strong>Java 中的 Set 和 List 可用于增强 for 循环，这意味着它们是 <code>Iterable</code>。</li>
+</ul>
+<p><code>Iterator</code> 必须重写 <code>hasNext()</code>（返回布尔值，指示 <code>Iterator</code> 中是否还有更多元素）以及 <code>next()</code>（返回下一个项目）。</p>
+<h3 id="conceptual">概念性问题</h3>
+<ol>
+<li>为什么要重写 <code>.equals</code> 方法？</li>
+</ol>
+<p>从 <code>Object</code> 继承的 <code>.equals()</code> 方法仅检查两个项目是否具有相同内存地址。对于 Java 中许多用户编写的类，这是不理想的行为。</p>
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>在课程中，你构建了 <code>ArraySetIterator</code> 类。修改课程中的类，使其在构造函数中接受 <code>Comparator&lt;T&gt;</code> 和一个名为 <code>ref</code> 的泛型类型 <code>T</code> 项目。此新迭代器应只返回大于 <code>T</code> 的项目。</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="kd">private</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ArraySetIterator</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">pos</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">ArraySetIterator</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">        </span><span class="n">pos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">hasNext</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">pos</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">size</span><span class="p">;</span><span class="w"> </span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">next</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">T</span><span class="w"> </span><span class="n">returnItem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><span class="o">[</span><span class="n">pos</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="n">pos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">returnItem</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<ol start="2">
+<li>2018 年春季期中考试 2 的问题 7</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ArraySetGreaterIterator</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">pos</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">ref</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Comparator</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">comp</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">ArraySetGreaterIterator</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">ref</span><span class="p">,</span><span class="w"> </span><span class="n">Comparator</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">comp</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">ref</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ref</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">comp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">comp</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">hasNext</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">pos</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">next</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">T</span><span class="w"> </span><span class="n">returnItem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><span class="o">[</span><span class="n">pos</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">comp</span><span class="p">.</span><span class="na">compare</span><span class="p">(</span><span class="n">returnItem</span><span class="p">,</span><span class="w"> </span><span class="n">ref</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">pos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">            </span><span class="n">returnItem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><span class="o">[</span><span class="n">pos</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">returnItem</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="nav">
+  <a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html"><span class="label">上一章</span>11. 继承 III：子类型多态、Comparator、Comparable</a>
+  <a class="next" href="chapters/13_13.-asymptotics-i.html"><span class="label">下一章</span>13. 渐近分析 I</a>
+</div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>37. 软件工程 IV · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html" class="active">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="37-software-engineering-iv">37. 软件工程 IV</h1>
+<h2 id="371-the-end-is-near">37.1 临近尾声</h2>
+<p>又一节软件工程课！？没错！！我们实际上已经快要完成 61B 了。祝期末考试顺利！今天我们将花时间回顾 61B。</p>
+<p>61B 自 ∼1994 年春季开始开设。在此之前，它是 CS60C，至少可以追溯到 1988 年。&#x20;</p>
+<p>近现代有 4 种版本的 61B：</p>
+<ul>
+<li>Hilfinger：4 个极长的真实世界项目，与数据结构材料有一定关联。</li>
+<li>Hug：1 个（或 2 个）与数据结构材料有一定关联的长期真实世界项目。其余材料与讲课紧密衔接。</li>
+<li>61BL：以实验为基础的课程，重点关注数据结构，但包含一个大型真实世界项目（Gitlet）。</li>
+<li>Shewchuk / Yelick（已消亡）：重点是实现数据结构。没有大型真实世界项目。</li>
+</ul>
+<h4 id="61b-10">61B 1.0</h4>
+<p>Gitlet 首次作为 2015 年春季学期 61B 的内容开设。</p>
+<ul>
+<li>我首次独立开设这门课。</li>
+<li>项目的作者中有相当一部分是学生。&#x20;</li>
+<li>项目 0 - Bomb Checkers（我设计，由 Jimmy Lee 实现）。</li>
+<li>项目 1 - ngordnet（我设计）。</li>
+<li>项目 2 - Gitlet（Joey Moghadam）。</li>
+<li>项目 3 - Trie 的趣味实践（我设计，改编自我以前的 Princeton 作业）。</li>
+<li>Joey 还在 2015 年夏季将该项目用作他的一项作业。</li>
+</ul>
+<h4 id="61b-20">61B 2.0</h4>
+<p>CS61B 版本 2（2016、2017 年春季）</p>
+<ul>
+<li>2014 年秋季 / 2015 年春季的观察：很不喜欢学生必须在核心数据结构内容与一个和该内容无关的大型项目之间分配时间。</li>
+<li>决定让复杂的真实世界项目在数据结构内容之前截止：</li>
+<li>2016：构建一个文本编辑器。</li>
+<li>2017：创建用于操作文本数据库的软件。（这是一个很酷的项目！我真的希望你们可以亲自尝试，然后选修 CS 186！！）</li>
+</ul>
+<h4 id="feedback-helps">反馈有帮助……</h4>
+<figure><img src="https://lh3.googleusercontent.com/EYU0gslQ-pFXdqjr9voSyTbvcHUY7Ztp1DP5FmIlRDXW1T7_f2OyJObaQTxmHPs8CZLOnMm-UX5SpRpp_uzbCQvd161nJZh7jYifdMJM9Qo35KrbaHChB0wYBKbiLlt3qRjRJZCEsmb9O5EFrSJiMZlvDw=s2048" alt=""><figcaption><p>Gitlet 反馈</p></figcaption></figure>
+
+<p>CS61B 当前版本（3.6）（2022 年秋季和 2023 年春季）</p>
+<ul>
+<li>用 Ngordnet 替换 Gitlet。</li>
+<li>Ngordnet 更侧重于数据结构。</li>
+<li>2A：构建一个 TimeSeries 和一个 NgramMap。</li>
+<li>2B：构建支持额外功能所需的任何内容，包括以某种方式实现图。</li>
+</ul>
+<p>助教以大约 3 比 1 的投票结果选择保留 Ngordnet 而非 Gitlet。&#x20;</p>
+<h4 id="summary">总结</h4>
+<p>总体而言，本课程旨在帮助你学习软件工程。你们所有人在构建 HashMap 和 ArrayList 等数据结构、并用 Java 解决我希望你们觉得有趣的真实世界问题方面都做得非常出色！很多人在了解下义词并完成 Ngordnet 后，甚至会在结束本课程后报名学习 Linguistics 100。无论你现在带着这些惊人的 61B 知识去往何方，祝你好运！愿你用计算机科学解决更多问题！干杯，并祝期末考试顺利！</p>
+<p>2015 年春季 / 夏季的 Gitlet 实在太难了。</p>
+<ul>
+<li>未提供测试。</li>
+<li>未提供有关持久化的提示。</li>
+</ul>
+<div class="nav">
+  <a href="chapters/36_36.-sorting-and-data-structures-conclusion.html"><span class="label">上一章</span>36. 排序与数据结构总结</a>
+  <a class="next" href="chapters/38_38.-compression-and-complexity.html"><span class="label">下一章</span>38. 压缩与复杂性</a>
+</div>
+</main>
+</div>
+</body>
+</html>

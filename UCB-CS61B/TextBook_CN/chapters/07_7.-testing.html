@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. 测试 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html" class="active">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="7-testing">7. 测试</h1>
+<h3 id="testing-and-selection-sort">测试和选择排序</h3>
+<p>中级到高级程序员最重要的技能之一，是判断代码何时正确的能力。本章将讨论如何编写测试来评估代码正确性。同时还将讨论一种名为选择排序的排序算法。</p>
+<h4 id="a-new-way">一种新方式</h4>
+<p>编写程序时，程序可能有错误。在课堂环境中，你通过用户交互、代码分析和自动评分器测试的某种组合来获得对代码正确性的信心；最后一项在许多情况下最重要，特别是因为它决定你如何获得分数。</p>
+<p>当然，自动评分器不是魔法。它们是教师编写的代码，从根本上说与正在编写的代码并无太大不同。在现实世界中，这些测试由程序员本人编写，而非某个仁慈、类似 Josh Hug 的第三方。</p>
+<p>本章将探索如何编写自己的测试。目标是创建名为 <code>Sort</code> 的类，它提供 <code>sort(String[] x)</code> 方法，以破坏性方式对数组 <code>x</code> 中的字符串排序。</p>
+<p>作为一种全新的思考方式，我们先编写 <code>testSort()</code>，仅在完成测试后，才转而编写实际的排序代码。</p>
+<h4 id="ad-hoc-testing">临时测试</h4>
+<p>为 <code>Sort.sort</code> 编写测试相当直接，尽管很繁琐。只需创建输入、调用 <code>sort</code>，并检查方法的输出是否正确。如果输出不正确，打印出第一个不匹配项并终止测试。例如，可以创建如下测试类：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="n">TestSort</span><span class="w"> </span><span class="err">{</span>
+<span class="w">    </span><span class="cm">/** 测试 Sort 类的 sort 方法。 */</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">testSort</span><span class="p">()</span><span class="w"> </span><span class="err">{</span>
+<span class="w">        </span><span class="n">String</span><span class="err">[]</span><span class="w"> </span><span class="k">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">{</span><span class="ss">&quot;i&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;have&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;an&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;egg&quot;</span><span class="err">}</span><span class="p">;</span>
+<span class="w">        </span><span class="n">String</span><span class="err">[]</span><span class="w"> </span><span class="n">expected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">{</span><span class="ss">&quot;an&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;egg&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;have&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;i&quot;</span><span class="err">}</span><span class="p">;</span>
+<span class="w">        </span><span class="n">Sort</span><span class="p">.</span><span class="n">sort</span><span class="p">(</span><span class="k">input</span><span class="p">);</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="nc">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="k">input</span><span class="p">.</span><span class="n">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="err">!</span><span class="k">input</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="k">equals</span><span class="p">(</span><span class="n">expected</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">))</span><span class="w"> </span><span class="err">{</span>
+<span class="w">                </span><span class="k">System</span><span class="p">.</span><span class="k">out</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="ss">&quot;Mismatch in position &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="ss">&quot;, expected: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">expected</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="ss">&quot;, but got: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="k">input</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="ss">&quot;.&quot;</span><span class="p">);</span>
+<span class="w">                </span><span class="k">break</span><span class="p">;</span>
+<span class="w">            </span><span class="err">}</span>
+<span class="w">        </span><span class="err">}</span>
+<span class="w">    </span><span class="err">}</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">main</span><span class="p">(</span><span class="n">String</span><span class="err">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">        </span><span class="n">testSort</span><span class="p">();</span>
+<span class="w">    </span><span class="err">}</span>
+<span class="err">}</span>
+</code></pre></div>
+
+<p>可以通过创建下方所示的空 <code>Sort.sort</code> 方法来测试测试本身：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public class Sort {
+    /** 以破坏性方式排序字符串。 */
+    public static void sort(String[] x) {        
+    }
+}
+</code></pre></div>
+
+<p>如果用这个空的 <code>Sort.sort</code> 方法运行 <code>testSort()</code>，将得到：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>Mismatch in position 0, expected: an, but got: i.
+</code></pre></div>
+
+<p>我们得到错误信息这一事实是好事！这意味着测试在工作。非常有趣的是，我们现在为自己创建了一个小游戏，目标是修改 <code>Sort.sort</code> 的代码，使该错误信息不再出现。这有点像心理技巧，但许多程序员发现为自己创建这些小谜题几乎令人上瘾。</p>
+<p>实际上，这很像在课程中有一个自动评分器，你发现自己沉迷于让自动评分器给予爱和认可的想法。现在你能为代码创建一个评判者，只有正确完成代码才能赢得它的赞许。</p>
+<p><strong>重要提示：</strong>你可能会问：“为什么要遍历整个数组？为何不直接用 <code>==</code> 检查数组是否相等？”原因是，测试两个对象相等时，不能简单地使用 <code>==</code> 运算符。<code>==</code> 运算符比较内存盒子中的字面位；例如 <code>input == expected</code> 会测试 <code>input</code> 和 <code>expected</code> 的地址是否相同，而不是数组中值是否相同。相反，我们在 <code>testSort</code> 中使用循环，打印第一个不匹配项。也可以使用内置方法 <code>java.util.Arrays.equals</code> 代替循环。</p>
+<p>虽然上面单个测试不是很多工作，编写一套这样的<em>临时</em>测试会非常繁琐，因为这需要编写许多不同的循环和打印语句。下一节将看到 <code>org.junit</code> 库如何为我们节省大量工作。</p>
+<h4 id="junit-testing">JUnit 测试</h4>
+<p>Google Truth 库提供了许多有用的方法和能力，用于简化测试编写。例如，可以将上方简单的<em>临时</em>测试替换为：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">static</span> <span class="n">com</span><span class="o">.</span><span class="n">google</span><span class="o">.</span><span class="n">common</span><span class="o">.</span><span class="n">truth</span><span class="o">.</span><span class="n">Truth</span><span class="o">.</span><span class="n">assertThat</span><span class="p">;</span>
+<span class="n">public</span> <span class="k">class</span><span class="w"> </span><span class="nc">TestSort</span> <span class="p">{</span>
+   <span class="o">/**</span> <span class="n">测试</span> <span class="n">Sort</span> <span class="n">类的</span> <span class="n">sort</span> <span class="n">方法</span><span class="n"></span><span class="n"></span><span class="n"></span><span class="o">。</span> <span class="o">*/</span>
+   <span class="n">public</span> <span class="n">static</span> <span class="n">void</span> <span class="n">testSort</span><span class="p">()</span> <span class="p">{</span>
+       <span class="n">String</span><span class="p">[]</span> <span class="nb">input</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;cows&quot;</span><span class="p">,</span> <span class="s2">&quot;dwell&quot;</span><span class="p">,</span> <span class="s2">&quot;above&quot;</span><span class="p">,</span> <span class="s2">&quot;clouds&quot;</span><span class="p">};</span>
+       <span class="n">String</span><span class="p">[]</span> <span class="n">expected</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;above&quot;</span><span class="p">,</span> <span class="s2">&quot;clouds&quot;</span><span class="p">,</span> <span class="s2">&quot;cows&quot;</span><span class="p">,</span> <span class="s2">&quot;dwell&quot;</span><span class="p">};</span>
+       <span class="n">Sort</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="nb">input</span><span class="p">);</span>
+
+       <span class="n">assertThat</span><span class="p">(</span><span class="nb">input</span><span class="p">)</span><span class="o">.</span><span class="n">isEqualTo</span><span class="p">(</span><span class="n">expected</span><span class="p">);</span>
+   <span class="p">}</span>
+
+   <span class="n">public</span> <span class="n">static</span> <span class="n">void</span> <span class="n">main</span><span class="p">(</span><span class="n">String</span><span class="p">[]</span> <span class="n">args</span><span class="p">)</span> <span class="p">{</span>
+       <span class="n">testSort</span><span class="p">();</span>
+   <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>这段代码简单得多</strong>，且所做的事大致完全相同；也就是说，如果数组不相等，它会告诉我们第一个不匹配项。例如，如果对不执行任何操作的 <code>Sort.sort</code> 方法运行 <code>testSort()</code>，将得到：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="k">Exception</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">thread</span><span class="w"> </span><span class="ss">&quot;main&quot;</span><span class="w"> </span><span class="n">arrays</span><span class="w"> </span><span class="k">first</span><span class="w"> </span><span class="n">differed</span><span class="w"> </span><span class="k">at</span><span class="w"> </span><span class="k">element</span><span class="w"> </span><span class="o">[</span><span class="n">0</span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="nl">expected</span><span class="p">:</span><span class="o">&lt;[</span><span class="n">an</span><span class="o">]&gt;</span><span class="w"> </span><span class="n">but</span><span class="w"> </span><span class="nl">was</span><span class="p">:</span><span class="o">&lt;[</span><span class="n">i</span><span class="o">]&gt;</span>
+<span class="w">    </span><span class="k">at</span><span class="w"> </span><span class="n">org</span><span class="p">.</span><span class="n">junit</span><span class="p">.</span><span class="n">internal</span><span class="p">.</span><span class="n">ComparisonCriteria</span><span class="p">.</span><span class="n">arrayEquals</span><span class="p">(</span><span class="n">ComparisonCriteria</span><span class="p">.</span><span class="nl">java</span><span class="p">:</span><span class="mi">55</span><span class="p">)</span>
+<span class="w">    </span><span class="k">at</span><span class="w"> </span><span class="n">org</span><span class="p">.</span><span class="n">junit</span><span class="p">.</span><span class="n">Assert</span><span class="p">.</span><span class="n">internalArrayEquals</span><span class="p">(</span><span class="n">Assert</span><span class="p">.</span><span class="nl">java</span><span class="p">:</span><span class="mi">532</span><span class="p">)</span>
+<span class="w">    </span><span class="p">...</span>
+</code></pre></div>
+
+<p>虽然此输出比<em>临时</em>测试略丑，章末将看到如何使它更美观。</p>
+<h4 id="selection-sort">选择排序</h4>
+<p>在能编写 <code>Sort.sort</code> 方法之前，需要某种排序算法。可能最简单的排序算法是“选择排序”。选择排序由三步组成：</p>
+<ul>
+<li>找到最小项目。</li>
+<li>将它移到前端。</li>
+<li>对剩余 N-1 个项目执行选择排序（不触碰前端项目）。</li>
+</ul>
+<p>例如，假设有数组 <code>{6, 3, 7, 2, 8, 1}</code>。该数组最小项目是 <code>1</code>，因此将 <code>1</code> 移到前端。有两种自然方式：一种是在前端插入 <code>1</code> 并滑动所有数字，即 <code>{1, 6, 3, 7, 2, 8}</code>。但效率高得多的方式是直接将 <code>1</code> 与旧的前端（本例中为 <code>6</code>）交换，得到 <code>{1, 3, 7, 2, 8, 6}</code>。</p>
+<p>只需对剩余数字重复相同过程；即 <code>... 3, 7, 2, 8, 6}</code> 中最小项目是 <code>2</code>。交换至前端，得到 <code>{1, 2, 7, 3, 8, 6}</code>。重复直到获得已排序数组，依次得到 <code>{1, 2, 3, 7, 8, 6}</code>、<code>{1, 2, 3, 6, 8, 7}</code>，最后为 <code>{1, 2, 3, 6, 7, 8}</code>。</p>
+<p>可以使用第 2.4 节最初介绍的不变式概念，从数学上证明该排序算法对任意数组的正确性，尽管本教材不这样做。继续前，请写出自己的短数字数组并对其进行选择排序，以确保理解该思想。</p>
+<p>既然知道选择排序如何工作，可以在空白的 <code>Sort.sort</code> 方法中写几条简短注释来引导思考：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public class Sort {
+    /** 以破坏性方式排序字符串。 */
+    public static void sort(String[] x) { 
+           // 找到最小项目
+           // 将其移至前端
+           // 对其余部分进行选择排序（使用递归？）
+    }
+}
+</code></pre></div>
+
+<p>在后续各节中，我将尝试完成选择排序的实现。我会以一个学生可能处理问题的方式进行，因此<strong>途中会故意犯一些错误</strong>。这些故意的错误是好事，因为它们有助于展示测试的实用性。若你在阅读中发现错误，不必担心，最终会回过头修正它们。</p>
+<h4 id="findsmallest">findSmallest</h4>
+<p>最自然的起点是编写一个寻找列表中最小项目的方法。与 <code>Sort.sort</code> 一样，在完成方法之前先编写测试。首先，创建一个只返回任意值的虚设 <code>findSmallest</code> 方法：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public class Sort {
+    /** 以破坏性方式排序字符串。<span class="gs">*/</span>
+<span class="gs">    public static void sort(String[] x) { </span>
+<span class="gs">           // 找到最小项目</span>
+<span class="gs">           // 将其移至前端</span>
+<span class="gs">           // 对其余部分进行选择排序（使用递归？）</span>
+<span class="gs">    }</span>
+
+<span class="gs">    /*</span>* 返回 x 中最小的字符串。 */
+    public static String findSmallest(String[] x) {
+        return x[2];
+    }
+}
+</code></pre></div>
+
+<p>显然这不是正确实现，但我们选择推迟真正思考 <code>findSmallest</code> 如何工作，直到写完测试之后。使用 <code>org.junit</code> 库，向 <code>TestSort</code> 类添加这样的测试非常简单，如下所示：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="n">TestSort</span><span class="w"> </span><span class="err">{</span>
+<span class="w">   </span><span class="nv">@Test</span>
+<span class="w">   </span><span class="k">public</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">testFindSmallest</span><span class="p">()</span><span class="w"> </span><span class="err">{</span>
+<span class="w">       </span><span class="n">String</span><span class="err">[]</span><span class="w"> </span><span class="k">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">{</span><span class="ss">&quot;rawr&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;a&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;zaza&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;newway&quot;</span><span class="err">}</span><span class="p">;</span>
+<span class="w">       </span><span class="n">String</span><span class="w"> </span><span class="n">expected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ss">&quot;zaza&quot;</span><span class="p">;</span>
+<span class="w">       </span><span class="n">String</span><span class="w"> </span><span class="n">actual</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sort</span><span class="p">.</span><span class="n">findSmallest</span><span class="p">(</span><span class="k">input</span><span class="p">);</span>
+<span class="w">       </span><span class="n">assertThat</span><span class="p">(</span><span class="n">actual</span><span class="p">).</span><span class="n">isEqualTo</span><span class="p">(</span><span class="n">expected</span><span class="p">);</span>
+<span class="w">   </span><span class="err">}</span>
+<span class="err">}</span>
+</code></pre></div>
+
+<p>与 <code>TestSort.testsort</code> 一样，接着运行 <code>TestSort.testFindSmallest</code> 方法以确保它失败。运行此测试时，会看到它实际通过了，即没有消息出现。这是因为我们碰巧硬编码了正确的返回值 <code>x[2]</code>。让我们修改 <code>findSmallest</code> 方法，使其返回确定错误的内容：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="o">/**</span><span class="w"> </span><span class="n">返回</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">中最小的</span><span class="w"></span><span class="nb">字符串</span><span class="w"></span><span class="n"></span><span class="w"></span><span class="n"></span><span class="p">。</span><span class="w"> </span><span class="o">*/</span>
+<span class="n">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">findSmallest</span><span class="p">(</span><span class="n">String</span><span class="p">[]</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="p">[</span><span class="mi">3</span><span class="p">];</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>完成这一改动后，运行 <code>TestSort.testFindSmallest</code> 时会得到一个错误，这是好事：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="k">Exception</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">thread</span><span class="w"> </span><span class="ss">&quot;main&quot;</span><span class="w"> </span><span class="n">java</span><span class="p">.</span><span class="n">lang</span><span class="p">.</span><span class="nl">AssertionError</span><span class="p">:</span><span class="w"> </span><span class="nl">expected</span><span class="p">:</span><span class="o">&lt;[</span><span class="n">an</span><span class="o">]&gt;</span><span class="w"> </span><span class="n">but</span><span class="w"> </span><span class="nl">was</span><span class="p">:</span><span class="o">&lt;[</span><span class="n">null</span><span class="o">]&gt;</span>
+<span class="w">    </span><span class="k">at</span><span class="w"> </span><span class="n">org</span><span class="p">.</span><span class="n">junit</span><span class="p">.</span><span class="n">Assert</span><span class="p">.</span><span class="n">failNotEquals</span><span class="p">(</span><span class="n">Assert</span><span class="p">.</span><span class="nl">juava</span><span class="p">:</span><span class="mi">834</span><span class="p">)</span>
+<span class="w">    </span><span class="k">at</span><span class="w"> </span><span class="n">TestSort</span><span class="p">.</span><span class="n">testFindSmallest</span><span class="p">(</span><span class="n">TestSort</span><span class="p">.</span><span class="nl">java</span><span class="p">:</span><span class="mi">9</span><span class="p">)</span>
+<span class="w">    </span><span class="k">at</span><span class="w"> </span><span class="n">TestSort</span><span class="p">.</span><span class="n">main</span><span class="p">(</span><span class="n">TestSort</span><span class="p">.</span><span class="nl">java</span><span class="p">:</span><span class="mi">24</span><span class="p">)</span>
+</code></pre></div>
+
+<p>与之前一样，我们为自己设置了一个小游戏；现在目标是修改 <code>Sort.findSmallest</code> 的代码，使这个错误不再出现。这比让 <code>Sort.sort</code> 工作是更小的目标，可能更加令人上瘾。</p>
+<p>旁注：我碰巧返回正确值 <code>x[2]</code> 看似相当刻意。然而，录制此讲课视频时，我实际上确实无意间犯过这个完全相同的错误！</p>
+<p>接下来真正编写 <code>findSmallest</code>。这看上去应当相当直接。如果你是 Java 新手，最终可能写出如下代码：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="cm">/**  返回 x 中最小的字符串。 */</span>
+<span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">findSmallest</span><span class="p">(</span><span class="n">String</span><span class="err">[]</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">smallest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="o">[</span><span class="n">0</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="nc">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">smallest</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">            </span><span class="n">smallest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="err">}</span>
+<span class="w">    </span><span class="err">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">smallest</span><span class="p">;</span>
+<span class="err">}</span>
+</code></pre></div>
+
+<p>然而，这会产生编译错误“&lt; cannot be applied to 'java.lang.String'”。问题是 Java 不允许使用 &lt; 运算符比较 String。</p>
+<p>编程时若卡在这种易于描述的问题上，最好求助于搜索引擎。例如，可用 Google 搜索“less than strings Java”。这种搜索可能得到类似<a href="https://stackoverflow.com/questions/5153496/how-can-i-compare-two-strings-in-java-and-define-which-of-them-is-smaller-than-t">此帖</a>的 Stack Overflow 帖子。</p>
+<p>该帖的一个热门答案解释道：如果 <code>str1 &lt; str2</code>，<code>str1.compareTo(str2)</code> 方法返回负数；若相等则返回 0；若 <code>str1 &gt; str2</code> 则返回正数。</p>
+<p>将此纳入代码后，可能得到：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="cm">/** 返回 x 中最小的字符串。 </span>
+<span class="cm">  * @source 字符串比较获得的帮助来自 https://goo.gl/a7yBU5。 */</span>
+<span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">findSmallest</span><span class="p">(</span><span class="n">String</span><span class="err">[]</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">smallest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="o">[</span><span class="n">0</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="nc">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">        </span><span class="nc">int</span><span class="w"> </span><span class="n">cmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="n">compareTo</span><span class="p">(</span><span class="n">smallest</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cmp</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">            </span><span class="n">smallest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="err">}</span>
+<span class="w">    </span><span class="err">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">smallest</span><span class="p">;</span>
+<span class="err">}</span>
+</code></pre></div>
+
+<p>注意，我们使用 <code>@source</code> 标签来引用来源。我通过示例向将 61B 作为正式课程学习的读者展示这一点。这不是典型的现实世界做法。</p>
+<p>由于使用的是全新的语法特性，我们可能对 <code>findSmallest</code> 方法的正确性缺乏信心。幸运的是，刚刚写过那个测试。若尝试运行，会看到没有任何内容打印，这意味着代码大概正确。</p>
+<p>可通过添加更多测试用例来扩充测试并提高信心。例如，可以把 <code>testFindSmallest</code> 改为下方所示：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public static void testFindSmallest() {
+    String[] input = {&quot;i&quot;, &quot;have&quot;, &quot;an&quot;, &quot;egg&quot;};
+    String expected = &quot;an&quot;;
+
+    String actual = Sort.findSmallest(input);
+    assertThat(actual).isEqualTo(expected);     
+
+    String[] input2 = {&quot;there&quot;, &quot;are&quot;, &quot;many&quot;, &quot;pigs&quot;};
+    String expected2 = &quot;are&quot;;
+
+    String actual2 = Sort.findSmallest(input2);
+    assertThat(actual2).isEqualTo(expected2);  
+}
+</code></pre></div>
+
+<p>重新运行测试，会看到它仍然通过。我们并非绝对确定其工作正常，但比没有任何测试时确信得多。</p>
+<h4 id="swap">Swap</h4>
+<p>查看下方 <code>sort</code> 方法，需要编写的下一个辅助方法是将项目移至前端的方法，称为 <code>swap</code>。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="o">/**</span><span class="w"> </span><span class="n">以</span><span class="w"></span><span class="n">破坏性方式</span><span class="w"></span><span class="n">排序字符串</span><span class="p">。</span><span class="w"> </span><span class="o">*/</span>
+<span class="n">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">sort</span><span class="p">(</span><span class="n">String</span><span class="p">[]</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">       </span><span class="c1">// 找到最小项目</span>
+<span class="w">       </span><span class="c1">// 将其移至前端</span>
+<span class="w">       </span><span class="c1">// 对其余部分进行选择排序（使用递归？）</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>编写 <code>swap</code> 方法非常直接，你以前可能做过。一种正确实现可能如下：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">swap</span><span class="p">(</span><span class="n">String</span><span class="err">[]</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="nc">int</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">int</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="o">[</span><span class="n">a</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="n">x</span><span class="o">[</span><span class="n">a</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="o">[</span><span class="n">b</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="n">x</span><span class="o">[</span><span class="n">b</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">temp</span><span class="p">;</span>
+<span class="err">}</span>
+</code></pre></div>
+
+<p>不过目前先引入一个故意的错误，以展示测试的实用性。更天真的程序员可能写出如下内容：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">swap</span><span class="p">(</span><span class="n">String</span><span class="err">[]</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="nc">int</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">int</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="err">{</span><span class="w">    </span>
+<span class="w">    </span><span class="n">x</span><span class="o">[</span><span class="n">a</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="o">[</span><span class="n">b</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="n">x</span><span class="o">[</span><span class="n">b</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="o">[</span><span class="n">a</span><span class="o">]</span><span class="p">;</span>
+<span class="err">}</span>
+</code></pre></div>
+
+<p>借助 JUnit，为这个方法编写测试相当简单。示例测试如下。注意还修改了 main 方法，使其调用 <code>testSwap</code> 而不是 <code>testFindSmallest</code> 或 <code>testSort</code>。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public class TestSort {
+    <span class="k">...</span>    
+
+    /** 测试 Sort.swap 方法。 */
+    public static void testSwap() {
+        String[] input = {&quot;i&quot;, &quot;have&quot;, &quot;an&quot;, &quot;egg&quot;};
+        int a = 0;
+        int b = 2;
+        String[] expected = {&quot;an&quot;, &quot;have&quot;, &quot;i&quot;, &quot;egg&quot;};
+
+        Sort.swap(input, a, b);
+        assertThat(expected).isEqualTo(input);
+    }
+
+    public static void main(String[] args) {
+        testSwap();
+    }
+}
+</code></pre></div>
+
+<p>在有错误的 <code>swap</code> 上运行此测试，正如预期会产生错误。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="k">Exception</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">thread</span><span class="w"> </span><span class="ss">&quot;main&quot;</span><span class="w"> </span><span class="n">arrays</span><span class="w"> </span><span class="k">first</span><span class="w"> </span><span class="n">differed</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="k">element</span><span class="w"> </span><span class="o">[</span><span class="n">2</span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="nl">expected</span><span class="p">:</span><span class="o">&lt;[</span><span class="n">i</span><span class="o">]&gt;</span><span class="w"> </span><span class="n">but</span><span class="w"> </span><span class="nl">was</span><span class="p">:</span><span class="o">&lt;[</span><span class="n">an</span><span class="o">]&gt;</span>
+<span class="w">    </span><span class="k">at</span><span class="w"> </span><span class="n">TestSort</span><span class="p">.</span><span class="n">testSwap</span><span class="p">(</span><span class="n">TestSort</span><span class="p">.</span><span class="nl">java</span><span class="p">:</span><span class="mi">36</span><span class="p">)</span>
+</code></pre></div>
+
+<p>值得简要指出，重要的是只调用 <code>testSwap</code>，不同时调用 <code>testSort</code>。例如，若 <code>main</code> 方法如下，一旦 <code>testSort</code> 失败，整个 <code>main</code> 方法就会终止执行，<code>testSwap</code> 将永远不会运行：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public static void main(String[] args) {
+    testSort();
+    testFindSmallest();
+    testSwap();
+}
+</code></pre></div>
+
+<p>本章末将学习一种更优雅地处理多个测试的方式，避免手动指定运行哪些测试。</p>
+<p>既然有一个失败测试，可以用它帮助调试。一种方法是在 <code>swap</code> 方法内设置断点，并使用 IntelliJ 的可视化调试功能。若想了解和练习调试，请参见 <a href="https://sp19.datastructur.es/materials/lab/lab3/lab3">Lab3</a>。逐行执行代码能立即清楚看出哪里出错（观看视频或自行尝试），可通过更新代码以包含本节开头的临时变量来修复：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">swap</span><span class="p">(</span><span class="n">String</span><span class="err">[]</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="nc">int</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">int</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="o">[</span><span class="n">a</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="n">x</span><span class="o">[</span><span class="n">a</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="o">[</span><span class="n">b</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="n">x</span><span class="o">[</span><span class="n">b</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">temp</span><span class="p">;</span>
+<span class="err">}</span>
+</code></pre></div>
+
+<p>重新运行测试，看到现在通过了。</p>
+<h4 id="revising-findsmallest">修订 findSmallest</h4>
+<p>既然已完成方法的多个部分，可以开始尝试将它们连接起来创建一个 <code>Sort</code> 方法。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="o">/**</span><span class="w"> </span><span class="n">以</span><span class="w"></span><span class="n">破坏性方式</span><span class="w"></span><span class="n">排序字符串</span><span class="p">。</span><span class="w"> </span><span class="o">*/</span>
+<span class="n">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">sort</span><span class="p">(</span><span class="n">String</span><span class="p">[]</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">       </span><span class="c1">// 找到最小项目</span>
+<span class="w">       </span><span class="n">String</span><span class="w"> </span><span class="n">smallest</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">findSmallest</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+
+<span class="w">       </span><span class="c1">// 将其移至前端</span>
+<span class="w">       </span><span class="n">swap</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">smallest</span><span class="p">);</span>
+
+<span class="w">       </span><span class="c1">// 对其余部分进行选择排序（使用递归？）</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>如何使用 <code>findSmallest</code> 和 <code>swap</code> 方法很清楚，但这样做时立即发现有一点不匹配：<code>findSmallest</code> 返回 <code>String</code>，而 <code>swap</code> 期望两个索引。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="o">/**</span><span class="w"> </span><span class="n">以</span><span class="w"></span><span class="n">破坏性方式</span><span class="w"></span><span class="n">排序字符串</span><span class="p">。</span><span class="w"> </span><span class="o">*/</span>
+<span class="n">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">sort</span><span class="p">(</span><span class="n">String</span><span class="p">[]</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">       </span><span class="c1">// 找到最小项目</span>
+<span class="w">       </span><span class="n">String</span><span class="w"> </span><span class="n">smallest</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">findSmallest</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+
+<span class="w">       </span><span class="c1">// 将其移至前端</span>
+<span class="w">       </span><span class="n">swap</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">smallest</span><span class="p">);</span>
+
+<span class="w">       </span><span class="c1">// 对其余部分进行选择排序（使用递归？）</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>换言之，<code>findSmallest</code> 本应返回最小 String 的索引，而非 String 本身。犯这种愚蠢错误很正常也很容易；若发现自己做了类似事情，不必担心。对设计进行迭代是编写代码过程的一部分。</p>
+<p>幸运的是，此新设计容易更改。只需将 <code>findSmallest</code> 调整为返回 <code>int</code>，如下所示：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="nc">int</span><span class="w"> </span><span class="n">findSmallest</span><span class="p">(</span><span class="n">String</span><span class="err">[]</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">    </span><span class="nc">int</span><span class="w"> </span><span class="n">smallestIndex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="nc">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">        </span><span class="nc">int</span><span class="w"> </span><span class="n">cmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="n">compareTo</span><span class="p">(</span><span class="n">x</span><span class="o">[</span><span class="n">smallestIndex</span><span class="o">]</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cmp</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">            </span><span class="n">smallestIndex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">        </span><span class="err">}</span>
+<span class="w">    </span><span class="err">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">smallestIndex</span><span class="p">;</span>
+<span class="err">}</span>
+</code></pre></div>
+
+<p>由于这是非平凡改动，也应更新 <code>testFindSmallest</code>，并确保 <code>findSmallest</code> 仍正常工作。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public static void testFindSmallest() {
+    String[] input = {&quot;i&quot;, &quot;have&quot;, &quot;an&quot;, &quot;egg&quot;};
+    int expected = 2;
+
+    int actual = Sort.findSmallest(input);
+    assertThat(actual).isEqualTo(expected); 
+
+    String[] input2 = {&quot;there&quot;, &quot;are&quot;, &quot;many&quot;, &quot;pigs&quot;};
+    int expected2 = 1;
+
+    int actual2 = Sort.findSmallest(input);
+    assertThat(actual2).isEqualTo(expected2); 
+}
+</code></pre></div>
+
+<p>修改 <code>TestSort</code> 以运行该测试并运行 <code>TestSort.main</code> 后，看到代码通过测试。现在修订 sort，就能填入排序算法的前两步。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="o">/**</span><span class="w"> </span><span class="n">以</span><span class="w"></span><span class="n">破坏性方式</span><span class="w"></span><span class="n">排序字符串</span><span class="p">。</span><span class="w"> </span><span class="o">*/</span>
+<span class="n">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">sort</span><span class="p">(</span><span class="n">String</span><span class="p">[]</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">   </span><span class="c1">// 找到最小项目</span>
+<span class="w">   </span><span class="c1">// 将其移至前端</span>
+<span class="w">   </span><span class="c1">// 对其余部分进行选择排序（使用递归？）</span>
+<span class="w">   </span><span class="nb">int</span><span class="w"> </span><span class="n">smallestIndex</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">findSmallest</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+<span class="w">   </span><span class="n">swap</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">smallestIndex</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>剩下的只是以某种方式对剩余项目进行选择排序，或许使用递归。下一节将处理它。</p>
+<p>回顾我们完成的内容，值得注意的是先创建测试，在真正尝试用实际方法做任何事之前使用测试建立其工作的信心。这是一个极其重要的思想，若决定采用它，将很好地助你一臂之力。</p>
+<h4 id="recursive-helper-methods">递归辅助方法</h4>
+<p>开始本节时，考虑如何进行完成 <code>sort</code> 所需的递归调用：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="o">/**</span><span class="w"> </span><span class="n">以</span><span class="w"></span><span class="n">破坏性方式</span><span class="w"></span><span class="n">排序字符串</span><span class="p">。</span><span class="w"> </span><span class="o">*/</span>
+<span class="n">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">sort</span><span class="p">(</span><span class="n">String</span><span class="p">[]</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">   </span><span class="nb">int</span><span class="w"> </span><span class="n">smallestIndex</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">findSmallest</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+<span class="w">   </span><span class="n">swap</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">smallestIndex</span><span class="p">);</span>
+<span class="w">   </span><span class="c1">// 递归调用？</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>对于习惯 Python 等语言的读者，可能很想尝试使用类似切片记法的东西，例如：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="o">/**</span><span class="w"> </span><span class="n">以</span><span class="w"></span><span class="n">破坏性方式</span><span class="w"></span><span class="n">排序字符串</span><span class="p">。</span><span class="w"> </span><span class="o">*/</span>
+<span class="n">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">sort</span><span class="p">(</span><span class="n">String</span><span class="p">[]</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">   </span><span class="nb">int</span><span class="w"> </span><span class="n">smallestIndex</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">findSmallest</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+<span class="w">   </span><span class="n">swap</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">smallestIndex</span><span class="p">);</span>
+<span class="w">   </span><span class="n">sort</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>然而，Java 中不存在指向子数组的引用；也就是说，不能只传递数组下一个项目的地址。</p>
+<p>只需考虑较大数组的一个子集这一问题非常常见。典型解决方案是创建带有额外参数（一个或多个）的私有辅助方法，用以界定要考虑数组的哪个部分。例如，可以编写同样名为 <code>sort</code> 的私有辅助方法，仅考虑从项目 <code>start</code> 开始的项目。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="o">/**</span><span class="w"> </span><span class="n">以</span><span class="w"></span><span class="n">破坏性方式</span><span class="w"></span><span class="n">从</span><span class="w"></span><span class="n">项目</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="n">开始</span><span class="w"></span><span class="n">排序字符串</span><span class="p">。</span><span class="w"> </span><span class="o">*/</span>
+<span class="n">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">sort</span><span class="p">(</span><span class="n">String</span><span class="p">[]</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="nb">int</span><span class="w"> </span><span class="n">start</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">    </span><span class="c1">// 待办</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>不同于公共 sort 方法，现在有了额外参数 <code>start</code>，使用递归相当直接，如下所示。下一节将测试该方法。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="o">/**</span><span class="w"> </span><span class="n">以</span><span class="w"></span><span class="n">破坏性方式</span><span class="w"></span><span class="n">从</span><span class="w"></span><span class="n">项目</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="n">开始</span><span class="w"></span><span class="n">排序字符串</span><span class="p">。</span><span class="w"> </span><span class="o">*/</span>
+<span class="n">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">sort</span><span class="p">(</span><span class="n">String</span><span class="p">[]</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="nb">int</span><span class="w"> </span><span class="n">start</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">   </span><span class="nb">int</span><span class="w"> </span><span class="n">smallestIndex</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">findSmallest</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+<span class="w">   </span><span class="n">swap</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">smallestIndex</span><span class="p">);</span>
+<span class="w">   </span><span class="n">sort</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>既然有辅助方法，需要设置正确的初始调用。若将 start 设为 0，实际上就对整个数组排序。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="o">/**</span><span class="w"> </span><span class="n">以</span><span class="w"></span><span class="n">破坏性方式</span><span class="w"></span><span class="n">排序字符串</span><span class="p">。</span><span class="w"> </span><span class="o">*/</span>
+<span class="n">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">sort</span><span class="p">(</span><span class="n">String</span><span class="p">[]</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">   </span><span class="n">sort</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>当尝试在本身并非递归的数据结构（例如数组）上使用递归时，这种方法相当常见。</p>
+<h4 id="debugging-and-completing-sort">调试并完成排序</h4>
+<p>运行 <code>testSort</code> 方法，立即遇到问题：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>Exception in thread &quot;main&quot; java.lang.ArrayIndexOutOfBoundsException: 4
+    at Sort.swap(Sort.java:16)
+</code></pre></div>
+
+<p>使用 Java 调试器，看到问题是 <code>start</code> 不知何故达到了值 4。仔细单步执行代码（见上方视频），发现问题是我们忘了在递归 <code>sort</code> 方法中包含基例。修复很直接：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="o">/**</span><span class="w"> </span><span class="n">以</span><span class="w"></span><span class="n">破坏性方式</span><span class="w"></span><span class="n">从</span><span class="w"></span><span class="n">项目</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="n">开始</span><span class="w"></span><span class="n">排序字符串</span><span class="p">。</span><span class="w"> </span><span class="o">*/</span>
+<span class="n">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">sort</span><span class="p">(</span><span class="n">String</span><span class="p">[]</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="nb">int</span><span class="w"> </span><span class="n">start</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">start</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="nb">length</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">       </span><span class="k">return</span><span class="p">;</span>
+<span class="w">   </span><span class="p">}</span>
+<span class="w">   </span><span class="nb">int</span><span class="w"> </span><span class="n">smallestIndex</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">findSmallest</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+<span class="w">   </span><span class="n">swap</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">smallestIndex</span><span class="p">);</span>
+<span class="w">   </span><span class="n">sort</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>再次重新运行此测试，得到另一个错误：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="k">Exception</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">thread</span><span class="w"> </span><span class="ss">&quot;main&quot;</span><span class="w"> </span><span class="n">arrays</span><span class="w"> </span><span class="k">first</span><span class="w"> </span><span class="n">differed</span><span class="w"> </span><span class="k">at</span><span class="w"> </span><span class="k">element</span><span class="w"> </span><span class="o">[</span><span class="n">0</span><span class="o">]</span><span class="p">;</span><span class="w"> </span>
+<span class="w">   </span><span class="n">expected</span><span class="o">&lt;[</span><span class="n">an</span><span class="o">]&gt;</span><span class="w"> </span><span class="nc">bit</span><span class="w"> </span><span class="nl">was</span><span class="p">:</span><span class="o">&lt;[</span><span class="n">have</span><span class="o">]&gt;</span>
+</code></pre></div>
+
+<p>再次通过适当使用 IntelliJ 调试器（见视频），可以确定一行结果与预期不符的代码。值得注意的是，我在比你可能使用的更高抽象层级调试代码，这是通过较多使用 <code>Step Over</code> 而非 <code>Step Into</code> 达成的。如实验 3 所讨论，在更高抽象层级调试可让你比较整个函数调用的结果与预期，从而节省大量时间和精力。</p>
+<p>具体而言，发现排序最后 3 个（总共 4 个）项目时，<code>findSmallest</code> 方法在输入 <code>{"an", "have", "i", "egg"}</code> 上被调用时，给出第 0 个项目（<code>"an"</code>）而非第 3 个项目（<code>"egg"</code>）。仔细查看 <code>findSmallest</code> 的定义，这一行为并不意外，因为 <code>findSmallest</code> 查看整个数组，而不只是从位置 <code>start</code> 开始的项目。此类设计缺陷很常见，编写测试并使用调试器是修复它们的好方式。</p>
+<p>要修复代码，修订 <code>findSmallest</code>，使其接受第二个参数 <code>start</code>，即 <code>findSmallest(String[] x, int start)</code>。这样确保只在仍未排序的最后若干项目中寻找最小项目。修订如下所示：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="nc">int</span><span class="w"> </span><span class="n">findSmallest</span><span class="p">(</span><span class="n">String</span><span class="err">[]</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="nc">int</span><span class="w"> </span><span class="k">start</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">    </span><span class="nc">int</span><span class="w"> </span><span class="n">smallestIndex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">start</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="nc">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">start</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">        </span><span class="nc">int</span><span class="w"> </span><span class="n">cmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="n">compareTo</span><span class="p">(</span><span class="n">x</span><span class="o">[</span><span class="n">smallestIndex</span><span class="o">]</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cmp</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">            </span><span class="n">smallestIndex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">        </span><span class="err">}</span>
+<span class="w">    </span><span class="err">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">smallestIndex</span><span class="p">;</span>
+<span class="err">}</span>
+</code></pre></div>
+
+<p>鉴于对其中一个构件即 <code>findSmallest</code> 做了重大改动，应确保改动正确。</p>
+<p>首先修改 <code>testFindSmallest</code>，使其使用新参数，如下所示：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public static void testFindSmallest() {
+    String[] input = {&quot;i&quot;, &quot;have&quot;, &quot;an&quot;, &quot;egg&quot;};
+    int expected = 2;
+
+    int actual = Sort.findSmallest(input, 0);
+    assertThat(actual).isEqualTo(expected);        
+
+    String[] input2 = {&quot;there&quot;, &quot;are&quot;, &quot;many&quot;, &quot;pigs&quot;};
+    int expected2 = 2;
+
+    int actual2 = Sort.findSmallest(input2, 2);
+    assertThat(actual2).isEqualTo(expected2); 
+}
+</code></pre></div>
+
+<p>随后修改 <code>TestSort.main</code>，使其运行 <code>testFindSmallest</code>。此测试通过，强烈表明对 <code>findSmallest</code> 的修订正确。</p>
+<p>接下来修改 <code>Sort.sort</code>，使其在 <code>findSmallest</code> 中使用新 <code>start</code> 参数：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="o">/**</span><span class="w"> </span><span class="n">以</span><span class="w"></span><span class="n">破坏性方式</span><span class="w"></span><span class="n">从</span><span class="w"></span><span class="n">项目</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="n">开始</span><span class="w"></span><span class="n">排序字符串</span><span class="p">。</span><span class="w"> </span><span class="o">*/</span>
+<span class="n">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">sort</span><span class="p">(</span><span class="n">String</span><span class="p">[]</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="nb">int</span><span class="w"> </span><span class="n">start</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">start</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="nb">length</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">       </span><span class="k">return</span><span class="p">;</span>
+<span class="w">   </span><span class="p">}</span>
+<span class="w">   </span><span class="nb">int</span><span class="w"> </span><span class="n">smallestIndex</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">findSmallest</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">start</span><span class="p">);</span>
+<span class="w">   </span><span class="n">swap</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">smallestIndex</span><span class="p">);</span>
+<span class="w">   </span><span class="n">sort</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>随后修改 <code>TestSort</code>，使其运行 <code>TestSort.sort</code>，瞧，方法工作了。我们完成了！现在已见到本讲开头的“新方式”，本章余下部分将对此反思。</p>
+<h4 id="reflections-on-the-development-process">开发过程反思</h4>
+<p>编写和调试程序时，你经常会在不同上下文之间切换。试图一次在脑中容纳太多内容，最坏会导致灾难，最好也只会进展缓慢。</p>
+<p>拥有一组自动化测试有助于减轻这种认知负荷。例如，我们在编写 <code>sort</code> 的中途发现 <code>findSmallest</code> 有错误。能够切换上下文来考察 <code>findSmallest</code>，使用 <code>testFindSmallest</code> 方法确立其正确，再切换回 <code>sort</code>。这与更天真的方法形成鲜明对比：反复调用 <code>sort</code>，并试图从整体算法行为判断 <code>findSmallest</code> 是否正确。</p>
+<p>打个比方，要测试降落伞拉绳是否有效，可以坐进飞机、起飞、跳出、拉动拉绳，看看降落伞是否打开。但也可以只在地面上拉它，看看会发生什么。同样，没有必要使用 <code>sort</code> 来试用 <code>findSmallest</code>。</p>
+<p>正如本章前面所述，测试还能让你对程序的基本组成部分建立信心，因此出问题时更清楚应从哪里开始找。</p>
+<p>最后，测试使重构代码更容易。假设决定重写 <code>findSmallest</code>，使之更快或更易读。可进行想要的改动并查看测试是否仍有效，以安全地完成此事。</p>
+<h4 id="more-testing-features">更多测试功能</h4>
+<p>如果在方法前添加 <code>@Test</code>，并且使函数为非静态，就会出现绿色箭头。</p>
+<ul>
+<li>testSort 旁的单个绿色箭头表示“运行此函数”。</li>
+<li>双绿色箭头表示运行此类中的所有测试。</li>
+</ul>
+<p>函数必须为非静态的原因不清楚，尽管这可能与幕后发生的事情有关。</p>
+<p>这样做的一个额外好处是，IntelliJ 现在会将修复错误和设计游戏化。你有具体的小目标，进度会在左下角汇总。每个测试都获得绿色勾选时，你就赢了。</p>
+<h4 id="testing-philosophy">测试哲学</h4>
+<p><strong>正确性工具 #1：自动评分器</strong></p>
+<p>让我们回到起点。自动评分器很可能是你接触的第一个正确性工具。我们的自动评分器实际上基于 JUnit 加上一些额外的自定义库。</p>
+<p>自动评分器有一些巨大益处。也许最重要的是，它为你验证正确性，使你免于编写所有自己的测试这一繁琐且无教育意义的任务。它还通过提供丰厚分数作为达成正确性的激励，将评估过程游戏化。如果学生花不当的大量时间追逐实际上不会影响成绩或学习的最终分数，这也会适得其反。</p>
+<p>然而，自动评分器在现实世界中不存在，依赖自动评分器可能养成坏习惯。偶尔上传代码并等待自动评分器运行会妨碍工作流。<em>自动评分器驱动开发</em>是其极端版本：学生写完所有代码，修复编译器错误，然后提交给自动评分器。收到错误后，学生可能做些改动、插入一些打印语句，再次提交。如此重复。最终，若依赖自动评分器，你既无法掌控工作流，也无法掌控代码。</p>
+<p><strong>正确性工具 #2：JUnit 测试</strong></p>
+<p>正如所见，JUnit 测试为你开启了新世界。不依赖别人编写的自动评分器，而是为程序的每个部分写测试。我们将这些部分各称为一个单元。这让你对代码的每个单元有信心——你能依赖它们。这也有助于缩短调试时间，因为可一次将注意力集中在一个代码单元上（通常是单个方法）。单元测试还迫使你明确每个代码单元应完成什么。</p>
+<p>不过，单元测试也有一些缺点。第一，编写全面测试需要时间。很容易写出不完整的单元测试，给代码带来虚假的信心。为依赖其他单元的单元编写测试也很困难（考虑 <code>LinkedListDeque</code> 中的 <code>addFirst</code> 方法）。</p>
+<p><strong><em>测试驱动开发（TDD）</em></strong></p>
+<p>TDD 是一种开发过程，在编写代码本身前先为代码编写测试。步骤如下：</p>
+<ol>
+<li>识别一项新功能。</li>
+<li>为该功能编写单元测试。</li>
+<li>运行测试。它应当失败。</li>
+<li>编写通过测试的代码。太好了！</li>
+<li>可选：重构代码使其更快、更整洁等。不过现在已有应通过的测试作为参照。</li>
+</ol>
+<p>本课程不要求测试驱动开发，它也可能不符合你的风格；但总体而言，单元测试绝对是个好主意。</p>
+<p><strong>正确性工具 #3：集成测试</strong></p>
+<p>单元测试很棒，但也应确保这些单元能够正确协同工作（<a href="https://media.giphy.com/media/3o7rbPDRHIHwbmcOBy/giphy.gif">不像这个模因</a>）。集成测试验证组件是否正确交互。事实上可用 JUnit 完成此事。可以把单元测试想象为最细粒度的层次，而集成测试比它高一个抽象层级。</p>
+<p>集成测试的挑战是，手动做很繁琐，而自动化又很困难。在高抽象层级，容易错过细微或罕见的错误。</p>
+<p>总结来说，你应<strong>绝对编写测试，但只在它们可能有用时！</strong>从 TDD 得到启发，在写代码前写测试在某些情形也很有帮助。</p>
+<div class="nav">
+  <a href="chapters/06_6.-arrays.html"><span class="label">上一章</span>6. 数组</a>
+  <a class="next" href="chapters/08_8.-arraylist.html"><span class="label">下一章</span>8. ArrayList</a>
+</div>
+</main>
+</div>
+</body>
+</html>

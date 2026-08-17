@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. 定义和使用类 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html" class="active">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="2-defining-and-using-classes">2. 定义和使用类</h1>
+<p>如果你没有 Java 经验，建议在阅读本章前完成 <a href="http://sp19.datastructur.es/materials/hw/hw0/hw0.html">HW0</a> 中的练习。它会讲解本书不会讨论的各种语法问题。</p>
+<h4 id="static-vs-non-static-methods">静态方法与非静态方法</h4>
+<p><strong>静态方法</strong></p>
+<p>Java 中的所有代码都必须是类的一部分（或类似于类的某种结构，后续会学习）。大多数代码写在方法中。让我们看一个例子：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public class Dog {
+    public static void makeNoise() {
+        System.out.println(&quot;Bark!&quot;);
+    }
+}
+</code></pre></div>
+
+<p>如果尝试运行 <code>Dog</code> 类，只会得到一条错误消息：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>java<span class="w"> </span>Dog
+Error:<span class="w"> </span>Main<span class="w"> </span>method<span class="w"> </span>not<span class="w"> </span>found<span class="w"> </span><span class="k">in</span><span class="w"> </span>class<span class="w"> </span>Dog,<span class="w"> </span>please<span class="w"> </span>define<span class="w"> </span>the<span class="w"> </span>main<span class="w"> </span>method<span class="w"> </span>as:
+<span class="w">       </span>public<span class="w"> </span>static<span class="w"> </span>void<span class="w"> </span>main<span class="o">(</span>String<span class="o">[]</span><span class="w"> </span>args<span class="o">)</span>
+</code></pre></div>
+
+<p>定义的 <code>Dog</code> 类不会执行任何操作。我们仅定义了 <code>Dog</code> <strong>能够</strong>做的事情，即发出声音。要实际运行该类，既可以像第 1.1 节中看到的那样向 <code>Dog</code> 类添加 main 方法，也可以创建一个单独的 <a href="https://www.youtube.com/watch?v=Q-LE-jJQLTM"><code>DogLauncher</code></a> 类来运行 <code>Dog</code> 类中的方法。例如，考虑以下程序：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public class DogLauncher {
+    public static void main(String[] args) {
+        Dog.makeNoise();
+    }
+}
+</code></pre></div>
+
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>java<span class="w"> </span>DogLauncher
+Bark!
+</code></pre></div>
+
+<p>使用另一个类的类有时称为该类的“客户端”，即 <code>DogLauncher</code> 是 <code>Dog</code> 的客户端。这两种技术没有哪一种更好：在某些情况下向 <code>Dog</code> 添加 main 方法可能更好，而在另一些情况下创建像 <code>DogLauncher</code> 这样的客户端类可能更好。随着在课程中获得更多练习，每种方式的相对优势会逐渐明晰。</p>
+<p><strong>实例变量与对象实例化</strong></p>
+<p>并非所有狗都一样。有些狗喜欢不停吠叫，另一些则发出洪亮的长嚎，为听到它们悦耳叫声的所有人带来欢乐。我们经常编写程序来模拟所处宇宙的特性，而 Java 的语法经过设计，可方便地实现这种模拟。</p>
+<p>一种表示犬类差异的方法是为每种类型的狗创建单独的类。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public class TinyDog {
+    public static void makeNoise() {
+        System.out.println(&quot;yip yip yip yip&quot;);
+    }
+}
+
+public class MalamuteDog {
+    public static void makeNoise() {
+        System.out.println(&quot;arooooooooooooooo!&quot;);
+    }
+}
+</code></pre></div>
+
+<p>如你之前应该见过的，类可以被实例化，实例可以保存数据。这带来一种更自然的方法：创建 <code>Dog</code> 类的实例，并让 <code>Dog</code> 方法的行为取决于特定 <code>Dog</code> 的属性。为使其更具体，考虑下面的类：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">public</span><span class="w"> </span><span class="nv">class</span><span class="w"> </span><span class="nv">Dog</span><span class="w"> </span>{
+<span class="w">    </span><span class="nv">public</span><span class="w"> </span><span class="nv">int</span><span class="w"> </span><span class="nv">weightInPounds</span><span class="c1">;</span>
+
+<span class="w">    </span><span class="nv">public</span><span class="w"> </span><span class="nv">void</span><span class="w"> </span><span class="nv">makeNoise</span><span class="ss">()</span><span class="w"> </span>{
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="ss">(</span><span class="nv">weightInPounds</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">10</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">            </span><span class="nv">System</span>.<span class="nv">out</span>.<span class="nv">println</span><span class="ss">(</span><span class="s2">&quot;yipyipyip!&quot;</span><span class="ss">)</span><span class="c1">;</span>
+<span class="w">        </span>}<span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="ss">(</span><span class="nv">weightInPounds</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">30</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">            </span><span class="nv">System</span>.<span class="nv">out</span>.<span class="nv">println</span><span class="ss">(</span><span class="s2">&quot;bark. bark.&quot;</span><span class="ss">)</span><span class="c1">;</span>
+<span class="w">        </span>}<span class="w"> </span><span class="k">else</span><span class="w"> </span>{
+<span class="w">            </span><span class="nv">System</span>.<span class="nv">out</span>.<span class="nv">println</span><span class="ss">(</span><span class="s2">&quot;woof!&quot;</span><span class="ss">)</span><span class="c1">;</span>
+<span class="w">        </span>}
+<span class="w">    </span>}<span class="w">    </span>
+}
+</code></pre></div>
+
+<p>作为使用这种 Dog 的示例，考虑：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public class DogLauncher {
+    public static void main(String[] args) {
+        Dog d;
+        d = new Dog();
+        d.weightInPounds = 20;
+        d.makeNoise();
+    }
+}
+</code></pre></div>
+
+<p>运行时，此程序会创建一个体重为 20 的 <code>Dog</code>，该 <code>Dog</code> 很快会发出悦耳的“bark. bark.”。</p>
+<p>一些关键观察和术语：</p>
+<ul>
+<li>Java 中的 <code>Object</code> 是任何类的实例。</li>
+<li><code>Dog</code> 类有自己的变量，也称为<em>实例变量</em>或<em>非静态变量</em>。与 Python 或 Matlab 等可在运行时添加新变量的语言不同，这些变量必须在类中声明。</li>
+<li>在 <code>Dog</code> 类中创建的方法不带 <code>static</code> 关键字。我们将这类方法称为<em>实例方法</em>或<em>非静态方法</em>。</li>
+<li>要调用 <code>makeNoise</code> 方法，必须先使用 <code>new</code> 关键字<em>实例化</em>一个 <code>Dog</code>，然后让某个特定 <code>Dog</code> 吠叫。换言之，我们调用 <code>d.makeNoise()</code> 而非 <code>Dog.makeNoise()</code>。</li>
+<li>对象被实例化后，可将其<em>赋值</em>给相应类型的已<em>声明</em>变量，例如 <code>d = new Dog();</code></li>
+<li>类的变量和方法也称为类的<em>成员</em>。</li>
+<li>使用<em>点号表示法</em>访问类成员。</li>
+</ul>
+<p><strong>Java 中的构造函数</strong></p>
+<p>如你之前应已见过，我们通常在面向对象语言中使用<em>构造函数</em>构造对象：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public class DogLauncher {
+    public static void main(String[] args) {
+        Dog d = new Dog(20);
+        d.makeNoise();
+    }
+}
+</code></pre></div>
+
+<p>这里的实例化带有参数，省去了手动输入可能很多条实例变量赋值所需的时间和麻烦。要启用这种语法，只需向 Dog 类添加一个“构造函数”，如下所示：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">public</span><span class="w"> </span><span class="nv">class</span><span class="w"> </span><span class="nv">Dog</span><span class="w"> </span>{
+<span class="w">    </span><span class="nv">public</span><span class="w"> </span><span class="nv">int</span><span class="w"> </span><span class="nv">weightInPounds</span><span class="c1">;</span>
+
+<span class="w">    </span><span class="nv">public</span><span class="w"> </span><span class="nv">Dog</span><span class="ss">(</span><span class="nv">int</span><span class="w"> </span><span class="nv">w</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">        </span><span class="nv">weightInPounds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">w</span><span class="c1">;</span>
+<span class="w">    </span>}
+
+<span class="w">    </span><span class="nv">public</span><span class="w"> </span><span class="nv">void</span><span class="w"> </span><span class="nv">makeNoise</span><span class="ss">()</span><span class="w"> </span>{
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="ss">(</span><span class="nv">weightInPounds</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">10</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">            </span><span class="nv">System</span>.<span class="nv">out</span>.<span class="nv">println</span><span class="ss">(</span><span class="s2">&quot;yipyipyip!&quot;</span><span class="ss">)</span><span class="c1">;</span>
+<span class="w">        </span>}<span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="ss">(</span><span class="nv">weightInPounds</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">30</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">            </span><span class="nv">System</span>.<span class="nv">out</span>.<span class="nv">println</span><span class="ss">(</span><span class="s2">&quot;bark. bark.&quot;</span><span class="ss">)</span><span class="c1">;</span>
+<span class="w">        </span>}<span class="w"> </span><span class="k">else</span><span class="w"> </span>{
+<span class="w">            </span><span class="nv">System</span>.<span class="nv">out</span>.<span class="nv">println</span><span class="ss">(</span><span class="s2">&quot;woof!&quot;</span><span class="ss">)</span><span class="c1">;</span>
+<span class="w">        </span>}<span class="w">    </span>
+<span class="w">    </span>}
+}
+</code></pre></div>
+
+<p>每当尝试使用 <code>new</code> 关键字和一个整数参数创建 <code>Dog</code> 时，签名为 <code>public Dog(int w)</code> 的构造函数都会被调用。对于熟悉 Python 的读者，构造函数与 <code>__init__</code> 方法非常相似。</p>
+<p><strong>术语总结</strong></p>
+<p><strong>数组实例化与对象数组</strong></p>
+<p>如在 HW0 中看到的，Java 中也使用 new 关键字实例化数组。例如：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public class ArrayDemo {
+    public static void main(String[] args) {
+        /* 创建一个含五个整数的数组。 */
+        int[] someArray = new int[5];
+        someArray[0] = 3;
+        someArray[1] = 4;
+    }
+}
+</code></pre></div>
+
+<p>类似地，我们可以在 Java 中创建已实例化对象的数组，例如：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public class DogArrayDemo {
+    public static void main(String[] args) {
+        /* 创建一个含两只狗的数组。<span class="gs">*/</span>
+<span class="gs">        Dog[] dogs = new Dog[2];</span>
+<span class="gs">        dogs[0] = new Dog(8);</span>
+<span class="gs">        dogs[1] = new Dog(20);</span>
+
+<span class="gs">        /*</span> 将发出尖叫声，因为 dogs[0] 的体重为 8。 */
+        dogs[0].makeNoise();
+    }
+}
+</code></pre></div>
+
+<p>请注意，new 以两种不同方式使用：一次用于创建可容纳两个 <code>Dog</code> 对象的数组，两次用于创建每个实际的 <code>Dog</code>。</p>
+<h4 id="class-methods-vs-instance-methods">类方法与实例方法</h4>
+<p>Java 允许定义两类方法：</p>
+<ul>
+<li>类方法，即静态方法。</li>
+<li>实例方法，即非静态方法。</li>
+</ul>
+<p>实例方法是只能由类的特定实例执行的操作。静态方法是由类本身执行的操作。二者在不同情况下都很有用。作为静态方法的示例，<code>Math</code> 类提供了 <code>sqrt</code> 方法。由于它是静态的，因此可以如下调用：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>x = Math.sqrt(100);
+</code></pre></div>
+
+<p>如果 <code>sqrt</code> 是实例方法，就必须使用下面笨拙的语法。幸运的是 <code>sqrt</code> 是静态方法，因此实际程序中不必这样做。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>Math m = new Math();
+x = m.sqrt(100);
+</code></pre></div>
+
+<p>有时，让一个类同时具有实例方法和静态方法是合理的。例如，假设希望能够比较两只狗。一种实现方式是添加一个用于比较 Dog 的静态方法。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">public</span><span class="w"> </span><span class="nv">static</span><span class="w"> </span><span class="nv">Dog</span><span class="w"> </span><span class="nv">maxDog</span><span class="ss">(</span><span class="nv">Dog</span><span class="w"> </span><span class="nv">d1</span>,<span class="w"> </span><span class="nv">Dog</span><span class="w"> </span><span class="nv">d2</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="ss">(</span><span class="nv">d1</span>.<span class="nv">weightInPounds</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nv">d2</span>.<span class="nv">weightInPounds</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nv">d1</span><span class="c1">;</span>
+<span class="w">    </span>}
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nv">d2</span><span class="c1">;</span>
+}
+</code></pre></div>
+
+<p>例如，可如下调用此方法：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>Dog d = new Dog(15);
+Dog d2 = new Dog(100);
+Dog.maxDog(d, d2);
+</code></pre></div>
+
+<p>请注意，因为此方法是静态方法，所以我们使用类名调用它。</p>
+<p>也可以将 <code>maxDog</code> 实现为非静态方法，例如：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">public</span><span class="w"> </span><span class="nv">Dog</span><span class="w"> </span><span class="nv">maxDog</span><span class="ss">(</span><span class="nv">Dog</span><span class="w"> </span><span class="nv">d2</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="ss">(</span><span class="nv">this</span>.<span class="nv">weightInPounds</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nv">d2</span>.<span class="nv">weightInPounds</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nv">this</span><span class="c1">;</span>
+<span class="w">    </span>}
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nv">d2</span><span class="c1">;</span>
+}
+</code></pre></div>
+
+<p>上面使用关键字 <code>this</code> 指代当前对象。例如，可如下调用此方法：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>Dog d = new Dog(15);
+Dog d2 = new Dog(100);
+d.maxDog(d2);
+</code></pre></div>
+
+<p>这里使用特定实例变量调用方法。</p>
+<p><strong>练习 1.2.1</strong>：下面的方法会做什么？如果不确定，请试一试。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">public</span><span class="w"> </span><span class="nv">static</span><span class="w"> </span><span class="nv">Dog</span><span class="w"> </span><span class="nv">maxDog</span><span class="ss">(</span><span class="nv">Dog</span><span class="w"> </span><span class="nv">d1</span>,<span class="w"> </span><span class="nv">Dog</span><span class="w"> </span><span class="nv">d2</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="ss">(</span><span class="nv">weightInPounds</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nv">d2</span>.<span class="nv">weightInPounds</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nv">this</span><span class="c1">;</span>
+<span class="w">    </span>}
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nv">d2</span><span class="c1">;</span>
+}
+</code></pre></div>
+
+<p><strong>静态变量</strong></p>
+<p>有时类具有静态变量会很有用。这些是类本身固有的属性，而非实例的属性。例如，可能记录 Dog 的学名（或双名法名称）是 "Canis familiaris"：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public class Dog {
+    public int weightInPounds;
+    public static String binomen = &quot;Canis familiaris&quot;;
+    ...
+}
+</code></pre></div>
+
+<p>应使用类名而非特定实例来访问静态变量，例如，应使用 <code>Dog.binomen</code>，而非 <code>d.binomen</code>。</p>
+<p>虽然 Java 在技术上允许使用实例名访问静态变量，但这是一种糟糕且容易混淆的风格；在我看来，这是 Java 设计者的一个错误。</p>
+<p><strong>练习 1.2.2</strong>：完成此练习：</p>
+<ul>
+<li>视频：<a href="https://youtu.be/8Gq-8mVbyFU">链接</a></li>
+<li>幻灯片：<a href="https://docs.google.com/presentation/d/10BFLHH8VaoYy7XaazwjaoTtLw3zvasX4HCssDruqw84/edit#slide=id.g6caa9a6fe_057">链接</a></li>
+<li>解答视频：<a href="https://youtu.be/Osuy8UEH03M">链接</a></li>
+</ul>
+<h4 id="public-static-void-mainstring-args">public static void main(String[] args)</h4>
+<p>根据目前所学，现在该揭开一直用于 main 方法的声明的神秘面纱了。将其拆开后，得到：</p>
+<ul>
+<li><code>public</code>：到目前为止，所有方法都以此关键字开头。</li>
+<li><code>static</code>：它是静态方法，不与任何特定实例关联。</li>
+<li><code>void</code>：它没有返回类型。</li>
+<li><code>main</code>：这是方法名。</li>
+<li><code>String[] args</code>：这是传递给 main 方法的参数。</li>
+</ul>
+<p><strong>命令行参数</strong></p>
+<p>由于 main 是由 Java 解释器本身而非另一个 Java 类调用的，因此由解释器提供这些参数。它们通常指命令行参数。例如，考虑下面的 <code>ArgsDemo</code> 程序：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>public class ArgsDemo {
+    public static void main(String[] args) {
+        System.out.println(args[0]);
+    }
+}
+</code></pre></div>
+
+<p>此程序打印第 0 个命令行参数，例如：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>java<span class="w"> </span>ArgsDemo<span class="w"> </span>these<span class="w"> </span>are<span class="w"> </span><span class="nb">command</span><span class="w"> </span>line<span class="w"> </span>arguments
+these
+</code></pre></div>
+
+<p>在上例中，<code>args</code> 将是一个字符串数组，其元素为 {"these", "are", "command", "line", "arguments"}。</p>
+<p><strong>对命令行参数求和</strong></p>
+<p><strong>练习 1.2.3</strong>：假设命令行参数都是数字，尝试编写一个对它们求和的程序。解答请参见课程视频或 GitHub 上提供的代码。</p>
+<h4 id="using-libraries">使用库</h4>
+<p>作为程序员，最重要的技能之一是知道如何查找和使用现有库。在这个美好的现代时代，借助网络寻求帮助通常可以节省大量工作和调试时间。</p>
+<p>在本课程中，欢迎这样做，但要遵守以下注意事项：</p>
+<ul>
+<li>不要使用课程未提供的库。</li>
+<li>引用你的来源。</li>
+<li>不要搜索特定作业或项目问题的解答。</li>
+</ul>
+<p>例如，搜索“convert String integer Java”是可以的；但搜索“Project 2048 Berkeley”则不可以。</p>
+<p>有关协作和学术诚信政策的更多信息，请参见课程教学大纲。</p>
+<div class="nav">
+  <a href="chapters/01_1.-introduction.html"><span class="label">上一章</span>1. 简介</a>
+  <a class="next" href="chapters/03_3.-references-recursion-and-lists.html"><span class="label">下一章</span>3. 引用、递归与列表</a>
+</div>
+</main>
+</div>
+</body>
+</html>

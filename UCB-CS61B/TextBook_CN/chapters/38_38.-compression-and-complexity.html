@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>38. 压缩与复杂性 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html" class="active">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="38-compression-and-complexity">38. 压缩与复杂性</h1>
+<h2 id="381-introduction-to-compression">38.1 压缩简介</h2>
+<p>作为压缩的入门，考虑创建和解压 zip 文件的过程。</p>
+<pre class="language-bash"><code class="lang-bash">$ zip mobydick.zip mobydick.txt 
+adding: mobydick.txt (deflated 59%)
+
+$ ls -l
+<strong>-rw-rw-r-- 1 jug jug 643207 Apr 24 10:55 mobydick.txt
+</strong>-rw-rw-r-- 1 jug jug 261375 Apr 24 10:55 mobydick.zip
+</code></pre>
+
+<p>请注意，解压前后，文件大小会改变！</p>
+<h3 id="compression-model-1-algorithms-on-bits">压缩模型 1：作用于比特的算法</h3>
+<p>在第一个压缩模型中，将压缩视为对比特序列应用<em>压缩算法</em>。要逆转压缩，则应用反向的<em>解压缩算法</em>。</p>
+<figure><img src="/files/FKqiw1XiggxMh6UEzyAa" alt=""><figcaption><p>压缩和解压缩。</p></figcaption></figure>
+
+<p>假设有一个名为 <code>example.txt</code> 的文本文件。若压缩该文本文件，会得到 <code>example.zip</code>，这是一个大小远小于原始 <code>example.txt</code> 文件的 zip 文件。这就是压缩的主要思想——一种用于减小文件大小的技术。</p>
+<p>然后，如果将 <code>example.zip</code> 解压为名为 <code>unzippedexample.txt</code> 的文件，将发现 <code>example.txt</code> 与 <code>unzippedexample.txt</code> 之间没有差异。这是<strong>无损</strong>压缩的标志，即没有信息丢失。</p>
+<h2 id="382-prefix-free-codes">38.2 前缀无歧义码</h2>
+<p>考虑 Java 中英文文本的表示。我们将文本表示为字符序列，每个字符占用 8 比特内存。</p>
+<p>一种简单的压缩方式是，每个字符使用少于 8 比特。为此，必须决定每个<strong>符号</strong>（字符）对应哪些<strong>码字</strong>（比特序列）。</p>
+<h3 id="mapping-alphanumeric-symbols">映射字母数字符号</h3>
+<h4 id="morse-code">摩尔斯电码</h4>
+<p>作为入门示例，考虑摩尔斯电码字母表。查看下方字母表，序列 – – • – – • 代表什么？它有歧义！同一符号序列可代表 MEME 或 GG，取决于选择 – – • 表示什么。</p>
+<figure><img src="/files/P03Jpfdkze2fk3yVPiZ0" alt=""><figcaption><p>摩尔斯电码中的歧义</p></figcaption></figure>
+
+<p>在实际使用中，操作员必须在码字之间暂停以表示分隔。暂停充当隐式的第三个符号，但无法将这种实时信息编码到代码中。</p>
+<h4 id="prefix-free-codes">前缀无歧义码</h4>
+<p>避免实时需求的另一种策略是使用<strong>前缀无歧义码</strong>。在前缀无歧义码中，没有任何码字是其他码字的前缀。在摩尔斯电码示例中，模式 – – • – – • 中的 – – 不会令人困惑：它究竟表示 M，还是 G 的开头。</p>
+<p>让我们将摩尔斯电码表示为通向符号的码字树。从树中可看出，几个符号的表示是其他符号的前缀。</p>
+<figure><img src="/files/fV1MCQ8GSWXkNxBTud7D" alt=""><figcaption><p>摩尔斯电码不是前缀无歧义的。</p></figcaption></figure>
+
+<p>作为（任意）前缀无歧义码的示例，考虑以下编码：</p>
+<figure><img src="/files/97wBnR1DayxG5Wzajext" alt=""><figcaption><p>一种前缀无歧义码。</p></figcaption></figure>
+
+<p>以下代码也是前缀无歧义的：</p>
+<figure><img src="/files/6BNRauDVeR3kNjmxPSum" alt=""><figcaption><p>另一种前缀无歧义码。</p></figcaption></figure>
+
+<p>请注意，某些代码对于特定字符串比其他代码更高效：在第一个表示中，<code>I ATE</code> 使用的比特少于第二种代码。不过，这高度依赖于尝试编码的字符串。</p>
+<h2 id="383-shannon-fano-codes">38.3 香农-法诺码</h2>
+<p>香农-法诺码是一种基于一组符号/字符及其概率创建前缀无歧义码的方法。主要思想是，为更常见的字符使用更短的前缀无歧义码，为较少使用的字符使用更长的码。</p>
+<p>算法是：&#x20;</p>
+<ul>
+<li>统计文本中所有字符的相对频率。</li>
+<li>分为频率大致相等的“左半部分”和“右半部分”。</li>
+<li>左半部分获得前导零，右半部分获得前导一。</li>
+<li>重复。</li>
+</ul>
+<p>最终会得到如下图所示的树：频率更高的字符路径更短，频率更低的字符路径更长。</p>
+<figure><img src="/files/R2qM7Hn2cetfgZBVyGR9" alt=""><figcaption></figcaption></figure>
+
+<p>不过，香农-法诺编码并非最优，因此不经常使用。</p>
+<h2 id="384-huffman-coding-conceptuals">38.4 霍夫曼编码概念</h2>
+<h3 id="core-idea">核心思想</h3>
+<p>霍夫曼编码采用自底向上的前缀无歧义码方法，与香农-法诺码采用的自顶向下方法相对。算法如下：</p>
+<ul>
+<li>计算相对频率。</li>
+<li>将每个符号分配给一个权重 = 相对频率的节点。</li>
+<li>取两个最小节点，将它们合并为一个权重等于权重之和的超级节点。</li>
+<li>重复，直至一切均为树的一部分。</li>
+</ul>
+<figure><img src="/files/k3DDemM0P8DQCKNI0Q65" alt=""><figcaption><p>霍夫曼编码：逐步示例（第 1 部分）</p></figcaption></figure>
+
+<figure><img src="/files/p3SCleoUMWpOB59ew5CK" alt=""><figcaption><p>霍夫曼编码：逐步示例（第 2 部分）</p></figcaption></figure>
+
+<h3 id="data-structures">数据结构</h3>
+<p>现在思考霍夫曼编码过程的编码和解码过程中会使用的数据结构。请回忆，编码将符号转换为码字，解码则相反。示例如下：</p>
+<ul>
+<li>编码将 <code>I ATE</code> 转换为 <code>0000011000100101</code>。</li>
+<li>解码将 <code>0000011000100101</code> 转换为 <code>I ATE</code>。</li>
+</ul>
+<details>
+
+<summary>对于编码（比特流到压缩比特流），会使用什么数据结构？ </summary>
+
+有两种选择！
+
+1. **HashMap/TreeMap**：创建从字符到比特序列的映射，调用 `get()` 方法查找每个字符。
+2. **数组**：数组的每个索引代表该字符，对应数组槽中存放比特序列。请回忆，每个字符就是一个整数。例如，字母 `A` 是 `65`）。&#x20;
+
+区别是什么？数组比映射更快，但若存在未使用索引，可能使用更多内存。
+
+</details>
+
+<details>
+
+<summary>对于解码（压缩比特流还原为比特流），会使用什么数据结构？</summary>
+
+实际上，只有一种好的数据结构可帮助我们找到比特流的最长前缀。
+
+**Trie**：此处可使用含数字 0 和 1 的二进制 Trie。获得比特流时，Trie 允许轻松查找最长前缀。下方图像展示 Trie 的可能形态。
+
+<img src="/files/FUUCkEaVcoPIELuUX862" alt="" data-size="original">
+
+</details>
+
+<h3 id="in-practice">实践中</h3>
+<p>既然已经讨论了霍夫曼编码是什么，下面谈谈想使用它时出现的一些实际问题。有两种主要思路可用。</p>
+<h4 id="corpus">语料库</h4>
+<ul>
+<li>对于每种输入类型（英文文本、中文文本、图像），为每个类别收集大量样本输入。使用语料库为英文、中文等创建标准代码。&#x20;</li>
+<li>语料库是作为语言样本使用的语言片段集合。下方示例指定使用 <code>ENGLISH</code> 语料库压缩 <code>mobydick.txt</code>。</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>java<span class="w"> </span>HuffmanEncodePh1<span class="w"> </span>ENGLISH<span class="w"> </span>mobydick.txt
+</code></pre></div>
+
+<p><strong>问题：</strong>次优编码，这意味着语料库并不与输入完全匹配。在此示例中，这意味着 <code>mobydick.txt</code> 可能与 <code>ENGLISH</code> 文本的一般频率不太匹配，而是可能具有作者的一些其他特性或偏好。</p>
+<h4 id="unique-code">唯一代码</h4>
+<ul>
+<li>对于每个可能的输入文件，创建仅用于该文件的唯一代码。随后，当有人收到该文件时，他们会知道如何使用随压缩文件发送的代码对其解码。&#x20;</li>
+<li>如下例所示，我们不指定语料库，并额外发送一个文件来帮助该特定文件的解码过程。</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>java<span class="w"> </span>HuffmanEncodePh2<span class="w"> </span>mobydick.txt
+</code></pre></div>
+
+<p><strong>问题</strong>：这种方法要求在压缩比特流中为码字表使用额外空间。不过，它通常比语料库思路效果更好，因此在现实世界中常用。</p>
+<p>&#x20;</p>
+<h2 id="385-compression-theory">38.5 压缩理论</h2>
+<h3 id="compression-ratios">压缩率</h3>
+<ul>
+<li>数据压缩的目标是在尽可能保留信息的同时减小数据序列大小。例如，字母 <code>e</code> 在英语词典中出现得比 <code>z</code> 更频繁，因此希望用更少比特表示 <code>e</code>。</li>
+<li><strong>压缩率</strong>衡量压缩数据大小与原始数据相差多少。&#x20;</li>
+<li><strong>霍夫曼编码</strong>是一种用较少比特表示常见符号的压缩技术，从而产生更高效的编码。&#x20;</li>
+<li><strong>游程长度编码</strong>是另一种压缩技术，用字符本身及其出现次数替换重复字符。&#x20;</li>
+<li><strong>LZW</strong> 是一种压缩技术，它在输入中搜索常见重复模式，并用较短代码替换它们。&#x20;</li>
+<li>大多数压缩技术背后的一般思想是利用序列中任何现有冗余或顺序来减小数据大小。不过，如果序列不存在冗余或顺序，压缩可能无法实现。</li>
+</ul>
+<h3 id="self-extracting-bits">自解压比特</h3>
+<ul>
+<li>自解压比特是一种将压缩比特和解压缩算法封装为<strong>单个比特序列</strong>的压缩技术。</li>
+<li>目标是通过将两个步骤合并为一个来简化压缩和解压缩过程。自解压比特可用于创建可在任何具有解释器（如 Java 解释器）系统上运行的可执行文件。</li>
+</ul>
+<figure><img src="/files/6HbVuwcGHjUTPYvfxqfz" alt=""><figcaption></figcaption></figure>
+
+<h3 id="hugplant-example">HugPlant 示例</h3>
+<ul>
+<li>要压缩如 <code>hugplant.bmp</code> 的图像文件，可将其拆分为 8 比特块，并对每个块进行霍夫曼编码。</li>
+<li>将压缩数据和解码器打包到单个自解压 <code>.java</code> 文件中，表示为 <code>byte[]</code> 数组。</li>
+<li>当 <code>byte[]</code> 数组传给解释器时，解释器执行霍夫曼解码算法，并产生原始 <code>hugplant.bmp</code> 图像文件。</li>
+<li>压缩比特流与霍夫曼解码算法的组合大小<strong>小于</strong>原始图像文件，因此存储和传输更高效。</li>
+<li>不过，压缩文件的接收者必须能够访问适当解释器，才能解码并重建原始图像。</li>
+</ul>
+<h2 id="386-lzw-compression">38.6 LZW 压缩</h2>
+<h3 id="key-idea">关键思想</h3>
+<p>LWZ 方法基于利用输入数据中的冗余和模式来实现压缩的思想。基本上，每个码字可表示多个符号。</p>
+<p>例如，想象一个符号序列 <code>ABCABCA</code>。在传统压缩中，每个符号会映射到固定长度码字，得到如 <code>010001001000100100</code> 的压缩序列。使用 LWZ 方法，码字可以基于输入数据中的模式。在这种情况下，算法可能从码字表开始。（A --&gt; 0，B --&gt; 1，C --&gt; 2）。这可能得到类似 <code>01201201</code> 的压缩序列。通过允许码字表示多个符号，LWZ 方法可实现比传统方法更高效的压缩。</p>
+<h3 id="algorithm">算法</h3>
+<ul>
+<li>算法从简单码字表开始，每个码字对应一个符号。</li>
+<li>每当使用一个码字时，通过连接前一个码字和下一个符号创建新码字。</li>
+<li>算法未规定码字表填满时发生什么，但算法有许多不同处理此问题的变体。</li>
+<li>LWZ 方法一个很好的事实是，仅从压缩比特流即可重建码字表，无需随压缩数据发送该表。</li>
+<li>LWZ 解压缩<a href="https://docs.google.com/presentation/d/1U8XO6CWfcU4QgrFOZmGjAgmaKxLc8HXk6qB1JQVlqrg/edit#slide=id.g53705ba95_0259">演示</a>。</li>
+</ul>
+<h3 id="fun-facts">趣闻</h3>
+<ul>
+<li>该算法以其发明者 Lempel、Ziv 和 Welch 命名。</li>
+<li>LWZ 算法被用作许多压缩工具的组件，包括 .gif 文件、.zip 文件等。</li>
+<li>LWZ 算法曾因试图强制收取许可费而引发争议，但专利于 2003 年到期。</li>
+</ul>
+<h2 id="387-summary">38.7 总结</h2>
+<p><strong>压缩模型 #1：作用于比特的算法。</strong>给定比特序列 B，将其通过压缩算法 C，形成新比特流 C(B)。可将 C(B) 通过相应解压缩算法以恢复 B。理想情况下，C(B) 小于 B。</p>
+<p><strong>变长码字。</strong>基本思想：使用变长码字表示符号，较短码字对应更常见符号。例如，不用 8 比特 ASCII 值表示每个英文字符，可用更短序列表示更常见值。摩尔斯电码是变长码字系统的示例。</p>
+<p><strong>前缀无歧义码。</strong>若一些码字是其他码字的前缀，就会产生歧义，如摩尔斯电码所示。前缀无歧义码是任何码字都不是其他码字前缀的代码。前缀无歧义码可以唯一解码。</p>
+<p><strong>香农-法诺编码。</strong>香农-法诺编码是生成前缀无歧义码的直观过程。首先，统计所有符号的出现次数。然后，基于频率递归地反复将字符分成两半，每一半在码字末尾附加 1 或 0。</p>
+<p><strong>霍夫曼编码。</strong>不同于可能次优的香农-法诺编码，霍夫曼编码产生可证明最优的前缀无歧义码。首先，统计所有符号的出现次数，并为每个符号创建一个“节点”。然后，将两个最低出现次数节点合并成一棵树，以新的超级节点为根，每一半在码字开头附加 1 或 0。重复，直至所有符号均为树的一部分。得到的代码是最优的。</p>
+<p><strong>霍夫曼实现。</strong>要压缩符号序列，统计频率，构建编码数组和解码 Trie，将 Trie 写入输出，然后在编码数组中查找每个符号，将适当比特序列写入输出。要解压缩，读入 Trie，然后反复使用最长前缀匹配恢复原始符号。</p>
+<p><strong>压缩背后的一般原则。</strong>霍夫曼编码的全部思想是用少量比特表示常见符号。还有其他思路，例如游程长度编码：用每个字符自身及其出现次数替换它；以及 LZW：在输入中搜索常见重复模式。更一般地说，目标是利用输入中的冗余和现有顺序。</p>
+<p><strong>通用压缩不可能。</strong>不可能创建可将任意比特流压缩 50% 的算法。否则，只需反复压缩，直至最终只剩 1 比特，这显然荒谬。第二个论证是，根据抽屉原理，对于一个例如大小为 1000 的输入比特流，只有 2^499 分之一可被压缩 50%。</p>
+<p><strong>压缩模型 #2：自解压比特。</strong>将算法和输入比特流分开处理（如模型 #1 所做）是更准确的模型，但似乎给奇怪算法留下空间，例如简单地将所需输出硬编码进算法本身。例如，可能有一个 .java 解压缩算法，其中有一个包含你喜爱的电视节目的巨大 <code>byte[]</code> 数组，如果算法获得输入 <code>010</code>，它就输出该 <code>byte[]</code> 数组。</p>
+<p>换言之，在考虑输出大小时，包含的不仅应是压缩比特，也应是用于解压缩的算法。</p>
+<p>使此概念更具体的一个技巧是，想象算法和比特本身是一个单一实体，可将其视为自解压比特序列。输入解释器时，该自解压比特序列生成特定输出序列。</p>
+<p><strong>Hugplant 示例。</strong>如果有一个类似讲课中 hugplant.bmp 的图像文件，可以将其拆分为 8 比特块，然后进行霍夫曼编码。如果把该文件交给别人，他们可能不知道如何解压，因为霍夫曼编码并非主要操作系统支持的标准压缩算法。因此，还需要提供霍夫曼解码算法。可以将其作为单独 .java 文件发送，但为概念方便且符合压缩模型 #2，设想已将压缩比特流打包为 .java 文件中的 <code>byte[]</code> 数组。传给解释器时，该比特流生成原始 hugplant.bmp，它比压缩比特流 + huffman 解释器大 4 倍。</p>
+<h2 id="388-exercises">38.8 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>假设为本问题的文本（包括空格和标点字符）构建香农-法诺码或霍夫曼码。哪些字符会有最长的代码？</li>
+<li>在 Java 中可以用哪两种方式表示字符的霍夫曼码？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+`?` 和 `.`，因为两者在上述句子中都只使用一次。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+`HashMap<Character, BitSequence>` 或 `BitSequence[]`。注意两者在 Java 中等价，因为 Character 是数字。
+
+</details>
+
+<h3 id="procedural">程序性</h3>
+<ol>
+<li>假设有一个重复 1000 次的字符串 <code>abcdefg</code>。压缩比特流中会有多少比特？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+由于所有 8 个字符频率相等，会得到作为霍夫曼编码的平衡二叉树，因此所有码字均为 3 比特长。1000 \* 8 \* 3 = 24000 比特。
+
+</details>
+
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>使用自解压比特的思想，为重复 1000 次的序列 <code>abdefg</code> 提出一种使用少于 2000 比特的编码。&#x20;</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+自解压比特的思想包括编写能够生成原始未压缩序列的代码或解释器。可使用以下代码完成：
+
+
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Sequence</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1000</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">String</span><span class="p">.</span><span class="na">format</span><span class="p">(</span><span class="s">&quot;%c&quot;</span><span class="p">,</span><span class="w"> </span><span class="sc">&#39;a&#39;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">j</span><span class="p">));</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+此代码恰好使用 239 个字符，即 1912 比特。这展示了自解压比特模型的力量：与霍夫曼码所需的 24000 比特相比。
+
+</details>
+<div class="nav">
+  <a href="chapters/37_37.-software-engineering-iv.html"><span class="label">上一章</span>37. 软件工程 IV</a>
+  <a class="next" href="chapters/39_39.-compression-complexity-p-np.html"><span class="label">下一章</span>39. 压缩、复杂性、P/NP</a>
+</div>
+</main>
+</div>
+</body>
+</html>

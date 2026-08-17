@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>36. 排序与数据结构总结 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html" class="active">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="36-sorting-and-data-structures-conclusion">36. 排序与数据结构总结</h1>
+<h2 id="361-radix-vs-comparison-sorting">36.1 基数排序与比较排序</h2>
+<h3 id="intuitive-analysis">直观分析</h3>
+<h4 id="merge-sort-runtime">归并排序运行时间</h4>
+<p>归并排序需要 Θ(N log N) 次比较。</p>
+<p>这里的关键概念是：对于长度为 W 的字符串，若每次比较花费常数时间，则归并排序运行时间为 Θ(N log N)；若每次比较花费 Θ(W) 时间，则为 Θ(WN log N)。&#x20;</p>
+<p>Θ(N log N) 的示例：字符串在首字符处均不同。&#x20;</p>
+<p>Θ(WN log N) 的示例：字符串全部相等。</p>
+<h4 id="lsd-vs-merge-sort">LSD 与归并排序</h4>
+<p>事实如下：</p>
+<p>将字母表大小视为常数，LSD 排序运行时间为 Θ(WN)。归并排序的运行时间介于 Θ(N log N) 和 Θ(WN log N) 之间。</p>
+<p>哪一个更好？取决于情况。</p>
+<h5 id="when-might-lsd-sort-be-faster">LSD 排序何时可能更快？</h5>
+<ul>
+<li>当 W 充分小于 N（等价地，N 非常非常大，或字符串数越来越大时，预期 LSD 会领先）。</li>
+<li>对于归并排序的最坏情况字符串，它们越相似，越预期 LSD 排序表现更好。&#x20;</li>
+<li>N 足够大。</li>
+<li>字符串彼此非常相似。</li>
+<li>&#x20;每次归并排序比较花费 Θ(W) 时间。</li>
+</ul>
+<figure><img src="/files/UGrMlr1kEgIxtXMSPJWz" alt=""><figcaption></figcaption></figure>
+
+<h5 id="when-might-merge-sort-be-faster">归并排序何时可能更快？</h5>
+<ul>
+<li>字符串不同，尤其在开头不同。</li>
+<li>字符串彼此高度不同。</li>
+<li>每次归并排序比较非常快。</li>
+</ul>
+<figure><img src="/files/vxib7k8PcGxOO1jwdFDQ" alt=""><figcaption></figcaption></figure>
+
+<h3 id="cost-model-analysis">成本模型分析</h3>
+<h4 id="alternate-approach-picking-a-cost-model">替代方法：选择成本模型</h4>
+<p>一种替代方法是选择成本模型。</p>
+<ul>
+<li>我们将使用检查的字符数。</li>
+<li>“检查”指：</li>
+<li>基数排序：调用 charAt 以统计每个字符的出现次数。</li>
+<li>归并排序：调用 charAt 以比较两个 String。</li>
+</ul>
+<h4 id="msd-vs-mergesort">MSD 与归并排序</h4>
+<p>假设有 100 个字符串，每个字符串有 1000 个字符。</p>
+<p>对于 MSD 基数排序，在最坏情况下（所有字符串相等），每个字符恰好检查一次。因此，总共恰好有 100,000 次字符检查。</p>
+<figure><img src="/files/ajalRZczwiXHvmTQOjwu" alt=""><figcaption></figcaption></figure>
+
+<p>对于归并排序，估计所有字符串相等时检查的字符总数。</p>
+<p>合并 100 个项，假设项相等会导致始终选择左侧：</p>
+<ul>
+<li>比较 A[0] 与 A[50]：2000 次字符检查。</li>
+<li>比较 A[1] 与 A[50]：2000 次字符检查。</li>
+<li>……比较 A[49] 与 A[50]：2000 次字符检查。</li>
+<li>检查字符总数：50 * 2000 = 100000。</li>
+<li>合并 N 个 1000 字符的字符串需要 N/2 * 2000 = 1000N 次检查。</li>
+</ul>
+<figure><img src="/files/wnVYwjuV5v3ASIYWnHqL" alt=""><figcaption></figcaption></figure>
+
+<p>总共必须检查大约 1000N log2 N 个字符。</p>
+<ul>
+<li>100000 + 50000*2 + 25000 * 4 + … = \~660,000 characters.</li>
+</ul>
+<figure><img src="/files/0yW1AFc1CRIrTmVjEycy" alt=""><figcaption></figcaption></figure>
+
+<h4 id="msd-vs-mergesort-character-examinations">MSD 与归并排序的字符检查</h4>
+<p>对于 N 个长度为 1000 的相等字符串，我们发现：</p>
+<ul>
+<li>MSD 基数排序将检查 \~1000N 个字符（N = 100 时：100,000）。</li>
+<li>归并排序将检查 \~1000Nlog2(N) 个字符（N = 100 时：660,000）。<br></li>
+</ul>
+<p>若字符检查是合适成本模型，则预期归并排序慢 log2N 倍。<br></p>
+<p>要确认是否正确，需要进行计算实验。</p>
+<h3 id="empirical-study-radix-sort-vs-comparison-sorting">实证研究：基数排序与比较排序</h3>
+<h4 id="computational-experiment-results-your-answers">计算实验结果（你的答案）</h4>
+<p>W = 100 的计算实验。</p>
+<ul>
+<li><a href="https://algs4.cs.princeton.edu/51radix/MSD.java.html">MSD</a> 和<a href="https://algs4.cs.princeton.edu/22mergesort/MergeX.java.html">归并排序</a>实现是取自我们的可选算法教材的高度优化版本。</li>
+<li>数据是否符合运行时间假设？不符合！为什么？</li>
+<li>也许 MSD 划分时，未计入分治成本。</li>
+<li>归并排序是否针对 timesort 优化进行了优化？不清楚。</li>
+<li>也许这是缓存性能，Josh 提到 MSD 具有糟糕的缓存性能。</li>
+<li>也许字符串比较不知为何不是线性时间（记住每次字符串比较都做完全相同的事。如今真实机器上的重复工作往往会被优化掉）。</li>
+<li>我们的成本模型不能代表正在发生的一切。</li>
+<li>一个特别棘手的问题：<strong>“即时”编译器。</strong></li>
+</ul>
+<figure><img src="/files/IfUYlpQa8qV47hTSVWL4" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="/files/5pr1cwHPZfnMS7tgqM7z" alt=""><figcaption></figcaption></figure>
+
+<h2 id="362-the-just-in-time-compiler">36.2 即时编译器</h2>
+<p>Java 的即时编译器在代码运行时秘密优化代码。</p>
+<ul>
+<li>你编写的代码不一定就是执行的代码！</li>
+<li>代码运行时，“解释器”会观察发生的一切。</li>
+<li>若某段代码被调用多次，解释器实际上会根据它在代码运行期间观察所学的内容研究并重新实现代码（！！）。<ul>
+<li>示例：执行结果未被使用的计算。</li>
+<li>如果好奇，请观看<a href="https://www.youtube.com/watch?v=oH4_unx8eJQ">此视频</a>。</li>
+</ul>
+</li>
+</ul>
+<figure><img src="/files/EUXUzw43hL5XkVmIJ9UC" alt=""><figcaption></figcaption></figure>
+
+<h3 id="jit-example">JIT 示例</h3>
+<p>下方代码每次创建 1000 个 LinkedList。</p>
+<ul>
+<li>重复 500 次会产生有趣结果。</li>
+</ul>
+<figure><img src="/files/DSzOHrvoYrK8U5h1iKv5" alt=""><figcaption></figcaption></figure>
+
+<ul>
+<li>第一次优化：不确定它做了什么。</li>
+<li>第二次优化：停止创建链表，因为实际上并未使用它们。</li>
+</ul>
+<figure><img src="/files/8hciTBRnTMg36Acsvd2x" alt=""><figcaption></figcaption></figure>
+
+<h3 id="so-which-is-better-msd-or-mergesort">……那么哪个更好？MSD 还是归并排序？</h3>
+<p>归并排序算法的性能高度依赖即时（JIT）编译是否存在。具体而言，启用 JIT 时，在被排序字符串相等的情形中归并排序更快，而禁用 JIT 时更慢。这表明在通常启用 JIT 的情况下，归并排序对这一特定情形总体更有效。不过，还有许多其他场景需要考虑，包括排序几乎相等的字符串、随机字符串和来自特定数据集的真实世界数据。评估归并排序对这些替代情形的有效性时，重要的是进行仔细实验和性能分析，以确定哪种排序算法最合适。lectureCode 仓库提供运行这些实验的代码，使得能更精确评估算法在各种条件下的性能。最终，现实世界应用需要在实际数据上彻底分析不同实现，以选择适合当前任务的最优算法。</p>
+<h3 id="bottom-line-algorithms-can-be-hard-to-compare">结论：算法可能难以比较</h3>
+<p>比较具有相同增长阶的算法可能很困难，因为需要进行计算实验来确定它们的相对性能。不过，现代编程环境可能对此过程引入额外挑战，因为 Java 中的即时（JIT）编译等某些优化会影响实验结果。值得注意的是，即使对算法做小优化，也能显著影响其性能。例如，Vladimir Yaroslavskiy 建议的快速排序算法改动已被证明可提供显著改进，快速排序讲课中曾简要讨论。因此，比较具有相近增长率的算法时，必须警惕可能影响性能的潜在优化和变体。</p>
+<h3 id="jit-compilers-are-always-evolving">JIT 编译器不断演进</h3>
+<p>JIT（即时）编译器是现代编译器中高度复杂且必不可少的组成部分，也是该领域活跃的研发方向。不过，被称为 C2 的旧 JIT 编译器日益难以维护和扩展，近年未实现重大改进。C2 的代码库采用特定 C++ 方言编写，使新工程师难以理解和使用。因此，代码库正被弃用，转而使用更新、更易维护的替代方案。对于对此领域感兴趣的人，CS164 提供一门编译器课程，并有机会参与持续进行的研究。值得注意的是，JIT 提升归并排序性能的原因尚未完全理解，使它成为有趣的进一步研究主题。</p>
+<h2 id="363-radix-sorting-integers">36.3 对整数进行基数排序</h2>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=k4RRi_ntQc8&amp;ab_channel=weedipikia">https://www.youtube.com/watch?v=k4RRi_ntQc8&amp;ab_channel=weedipikia</a>" %}
+Obama 知道冒泡排序！太厉害了！
+{% endembed %}</p>
+<p>{% hint style="info" %}
+顺便说一句：32 位整数是 Java 和其他编程语言中的普通整数，可涵盖 40 亿个值。这是我们在哈希第 20 章中学到的内容，也是一个 61C 概念！
+{% endhint %}</p>
+<h4 id="summary-of-video-above">上方视频总结</h4>
+<p>Barack Obama 得到一个 Google 面试问题：对一百万个 32 位整数排序，最高效的方式是什么？Obama 说他会建议不要使用冒泡排序！没错，各位！Obama 懂他的 61B :smile:。</p>
+<h4 id="whats-the-answer">答案是什么？</h4>
+<p>这个问题的答案实际上是基数排序，因为我们知道，在非常大的 N 极限下，基数排序就是最快，因为它是线性的，运行时间为 Θ(WN)，其中 W 是位数，N 是要排序的整数数。它比我们学过的任何比较排序都快得多，因为最快的运行时间似乎是 Θ(N*log(N))。</p>
+<h4 id="but-how-do-we-do-it">但如何实现？</h4>
+<p>并非每个整数都有 charAt()。如果把所有整数转换为字符串，这也是很耗时的操作。那么，如何对整数数组进行 LSD 基数排序？不使用 charAt，而是可以编写如 getDthDigit(int N, int d) 的辅助方法。示例：getDthDigit(15009, 2) = 5。</p>
+<h4 id="lsd-radix-sort-on-integers">整数上的 LSD 基数排序</h4>
+<p>请注意，不必使用十进制。可以增加基数，以减少总数的位数。这确实进入了 61C 领域，因为还没有真正讨论整数的二进制表示；但本质上，想要转换为十六进制，即用以下数字表示的基数为 16 的数：{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F}。请注意，A 是 10，F 是 15。0 - 15 是一位的 16 个可能值！要将数从十进制（基数 10）转换为十六进制（基数 16），进行如下操作：</p>
+<figure><img src="/files/yHypRCXqUA5mELqOYuQe" alt=""><figcaption><p>十进制到十六进制</p></figcaption></figure>
+
+<p>请注意，原始数在十进制中有 6 位，得到的数有 5 位！请注意，不必只使用基数 16。可以使用更大的基数 256，仅有 3 位！存在微小但惊人的优化！</p>
+<figure><img src="/files/ZNg6hBlZEBAY8QK0fWaf" alt=""><figcaption><p>十进制到二百五十六进制（基数 256）</p></figcaption></figure>
+
+<p>请不要担心记住“ducentohexaquinquagesimal”是什么。这里唯一重要的学习点是，转换为更高基数可能使 LSD 和 MSD 基数排序的位数更少，从而实现更快遍历。</p>
+<p>不过，W（每个整数的大小）和为维护计数所需数组的大小之间存在权衡。实际上最优的是基数 256！</p>
+<h2 id="364-summary">36.4 总结</h2>
+<p><strong>基数排序与比较排序。</strong>在讲课中，我们使用检查的字符数作为成本模型比较基数排序和比较排序。对于 MSD 基数排序，最坏情况是每个字符检查一次，共检查 NM 个字符。对于归并排序，MNlogN 是最坏情况检查字符数。因此，可以看出，若字符比较是合适成本模型，归并排序慢 logN 倍。不过，使用实证分析，我们看到这并不成立，原因有许多背景因素，例如缓存、优化方法、额外复制操作，以及总体上我们的成本模型未考虑正在发生的一切。</p>
+<p><strong>即时编译器。</strong>“解释器”在代码运行时研究代码，因此当一段代码多次运行时，它会根据运行期间所学内容研究并重新实现它以优化。例如，如果在循环中多次创建 LinkedList 且未使用，它最终会学会停止创建 LinkedList，因为它们从不使用。禁用即时编译器后，上一节的归并排序确实比 MSD 基数排序慢。</p>
+<p><strong>对整数进行基数排序。</strong>对整数进行基数排序时，不再有 charAt 方法。存在许多替代方案，例如使用模运算和除法编写自己的 getDigit() 方法，或将每个 Integer 转为 String。不过，不必坚持基数 10；可将数视为基数 16、256，甚至基数 65536 的数。这样可减少位数，从而减少运行时间，因为基数排序运行时间依赖字母表大小。</p>
+<h2 id="365-exercises">36.5 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>Java 文件编译时发生什么？提示：思考 <code>.java</code> 和 <code>.class</code> 文件。</li>
+<li>为什么一段代码第二次执行时会比第一次运行得更快？</li>
+<li>对整数数组排序的最优方式是什么？假设整数均匀随机分布。</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+Java 文件编译时，会从人类可读的 `.java` 源代码格式转换为 `.class` 文件格式中的字节码，后者可由 Java 虚拟机（JVM）执行。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+若某段代码被调用多次，解释器会根据代码运行时观察到的内容研究并重新实现代码。例如，若创建许多未使用的数据结构，它们可能会被从代码中优化掉。
+
+</details>
+
+<details>
+
+<summary>问题 3</summary>
+
+如讲课中所见，对于整数数组，LSD 排序优于快速排序，尤其是针对比基数 10 更好的基数进行优化时。
+
+</details>
+
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>在什么条件下 LSD 排序会比归并排序更快？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+LSD 排序比归并排序快得多有两种主要情况：字符串数量很大（N 很大），以及所有字符串彼此非常相似。
+
+当 N 非常大时，会看到 LSD 排序的渐近行为胜过归并排序的渐近行为，归并排序较慢，运行时间为 $$N \log N$$。
+
+当字符串非常相似时，归并排序中的每次比较都较慢，大致是字符串长度的线性时间。LSD 不会在每次合并时比较每个字符串中的每个字母，而是只检查每个字符串的字母一次。
+
+</details>
+<div class="nav">
+  <a href="chapters/35_35.-radix-sorts.html"><span class="label">上一章</span>35. 基数排序</a>
+  <a class="next" href="chapters/37_37.-software-engineering-iv.html"><span class="label">下一章</span>37. 软件工程 IV</a>
+</div>
+</main>
+</div>
+</body>
+</html>

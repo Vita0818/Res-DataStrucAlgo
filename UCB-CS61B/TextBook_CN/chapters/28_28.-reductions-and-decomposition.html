@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>28. 归约与分解 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html" class="active">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="28-reductions-and-decomposition">28. 归约与分解</h1>
+<h2 id="281-topological-sorts-and-dags">28.1 拓扑排序与 DAG</h2>
+<p>到目前为止，我们涵盖了大量内容：编程实践、使用 IDE、设计数据结构、渐近分析、实现大量不同抽象数据类型（例如使用 BST、Trie 或 HashTable 实现映射，使用堆实现优先队列），以及最后的图算法。</p>
+<blockquote>
+<p>为什么这些知识有用？</p>
+</blockquote>
+<p>你可能听说过，人们说 CS 61B 教授了解决科技公司标准面试题所需的大部分内容——但为什么公司寻求具备这类特定知识的候选人？</p>
+<p>一个主要原因是，许多现实世界问题可以被表述为能够用已学的数据结构和算法解决的形式。本章将使用已经学到的工具来解决一些棘手问题。</p>
+<h3 id="topological-sorting">拓扑排序 <a href="#topological-sorting" id="topological-sorting"></a></h3>
+<p>假设有一组不同的任务或活动，其中某些必须先于另一些发生。如何为任务排序，使得对于每个任务 <strong><em>v</em></strong>，在 <strong><em>v</em></strong> 之前发生的任务在排序中更早出现？</p>
+<p>首先可以将任务集合看作一张图，其中每个节点代表一项任务。一条边 <strong><em>v</em></strong>→<strong><em>w</em></strong> 表示 <strong><em>v</em></strong> 必须在 <strong><em>w</em></strong> 之前发生。现在原始问题归约为寻找一个<strong>拓扑排序</strong>。</p>
+<blockquote>
+<p><strong>拓扑排序：</strong>图顶点的一种排序，使得对于每条有向边 <strong><em>u</em></strong>→<strong><em>v</em></strong>，<strong><em>u</em></strong> 在排序中位于 <strong><em>v</em></strong> 之前。</p>
+</blockquote>
+<figure><img src="/files/5Zgsiw7Lo371HKEGjzUU" alt=""><figcaption><p>问题 1</p></figcaption></figure>
+
+<details>
+
+<summary><strong>问题 1.1：</strong>上图有哪些有效的拓扑排序？</summary>
+
+**答案：**有效排序包括：[D,B,A,E,C,F] 和 [E,D,C,B,A,F]。
+
+</details>
+
+<p>一个重要注释是，只有对某些类型的图进行拓扑排序才有意义。为此，考虑下图：</p>
+<p><br></p>
+<figure><img src="/files/3agAjOLF6r2jB5zj6BJl" alt=""><figcaption></figcaption></figure>
+
+<details>
+
+<summary>这张图的一个有效拓扑排序是什么？</summary>
+
+不存在！D 在 B 之前，但 B 又在 C、E、D 之前。由于存在环，拓扑排序没有定义。也不能对无向图进行拓扑排序，因为无向图中的每条边都会产生一个环。
+
+</details>
+
+<p><br></p>
+<figure><img src="/files/VKQqSZUk1iSeHmVsItRE" alt=""><figcaption></figcaption></figure>
+
+<p>因此，拓扑排序只适用于<strong>有向无环（没有环的）图</strong>——即<strong>DAG</strong>。</p>
+<blockquote>
+<p><strong>拓扑排序：</strong><strong>DAG</strong> 顶点的一种排序，使得对于每条有向边 <strong><em>u</em></strong>→<strong><em>v</em></strong>，<strong><em>u</em></strong> 在排序中位于 <strong><em>v</em></strong> 之前。</p>
+</blockquote>
+<p>对于任何拓扑排序，都可以重新绘制图，使所有顶点位于一条线上。因此，拓扑排序有时称为图的<strong>线性化</strong>。例如，下方将早先的示例按其中一种拓扑排序线性化。</p>
+<p><br></p>
+<figure><img src="/files/Sdtba0r0WBBhyjvvjpt1" alt=""><figcaption></figcaption></figure>
+
+<p>注意，上述 DAG 的拓扑排序必须以 D 或 E 开始，并以 F 或 C 结束。因此，D 和 E 称为<em>源</em>，F 和 C 称为<em>汇</em>。</p>
+<p>\
+<a href="#topological-sorting" title="mention">#topological-sorting</a></p>
+<p>如何找到拓扑排序？花一点时间思考已知的哪些现有图算法有助于解决此问题。</p>
+<p>拓扑排序算法：</p>
+<ul>
+<li>从图中每个顶点执行 DFS 遍历，遍历之间<strong>不</strong>清除标记。</li>
+<li>沿途记录 DFS 后序。</li>
+<li>拓扑顺序是后序的反序。</li>
+</ul>
+<p><strong>为什么有效：</strong>每个顶点 <strong><em>v</em></strong> 仅在考虑了 <strong><em>v</em></strong> 的<strong>所有</strong>后代后才被添加到后序列表末尾。因此，当任意 <strong><em>v</em></strong> 被添加到后序列表时，其所有后代已在列表中。因此反转该列表会得到一个拓扑排序。</p>
+<p>由于只是使用 DFS，运行时间为 <strong>O(V+E)</strong>，其中 <strong>V</strong> 和 <strong>E</strong> 分别是图中节点与边的数量。</p>
+<h5 id="pseudocode">伪代码 <a href="#pseudocode" id="pseudocode"></a></h5>
+<div class="codehilite"><pre><span></span><code><span class="n">topological</span><span class="p">(</span><span class="n">DAG</span><span class="p">)</span><span class="err">:</span>
+<span class="w">    </span><span class="k">initialize</span><span class="w"> </span><span class="n">marked</span><span class="w"> </span><span class="k">array</span>
+<span class="w">    </span><span class="k">initialize</span><span class="w"> </span><span class="n">postOrder</span><span class="w"> </span><span class="n">list</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="ow">all</span><span class="w"> </span><span class="n">vertices</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nl">DAG</span><span class="p">:</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">vertex</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="nl">marked</span><span class="p">:</span>
+<span class="w">            </span><span class="n">dfs</span><span class="p">(</span><span class="n">vertex</span><span class="p">,</span><span class="w"> </span><span class="n">marked</span><span class="p">,</span><span class="w"> </span><span class="n">postOrder</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">postOrder</span><span class="w"> </span><span class="n">reversed</span>
+
+<span class="n">dfs</span><span class="p">(</span><span class="n">vertex</span><span class="p">,</span><span class="w"> </span><span class="n">marked</span><span class="p">,</span><span class="w"> </span><span class="n">postOrder</span><span class="p">)</span><span class="err">:</span>
+<span class="w">    </span><span class="n">marked</span><span class="o">[</span><span class="n">vertex</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">neighbor</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nl">vertex</span><span class="p">:</span>
+<span class="w">        </span><span class="n">dfs</span><span class="p">(</span><span class="n">neighbor</span><span class="p">,</span><span class="w"> </span><span class="n">marked</span><span class="p">,</span><span class="w"> </span><span class="n">postOrder</span><span class="p">)</span>
+<span class="w">    </span><span class="n">postOrder</span><span class="p">.</span><span class="k">add</span><span class="p">(</span><span class="n">vertex</span><span class="p">)</span>
+</code></pre></div>
+
+<details>
+
+<summary><strong>（超出范围）额外问题：</strong>如何使用 BFS 实现拓扑排序？<em>提示 1：肯定需要存储一些额外信息。</em><em>提示 2：考虑跟踪每个顶点的入度。</em></summary>
+
+**解答：**
+
+1. 计算所有顶点的入度。
+2. 选择任意一个入度为 0 的顶点 v。
+3. 将 v 加入拓扑排序列表。移除顶点 v 及其所有出边。将顶点 v 的所有邻居的入度减 1。
+4. 重复步骤 2 和 3，直到移除所有顶点。
+
+如何高效完成步骤 2？可以使用顶点最小优先队列，优先级等于入度。
+
+</details>
+
+<h4 id="review">回顾 <a href="#review" id="review"></a></h4>
+<ul>
+<li>拓扑排序是将<strong>有向无环图（DAG）</strong>线性化的一种方式。</li>
+<li>可以使用<strong>DFS</strong>（或<strong>BFS</strong>）在 <strong>O(V+E)</strong> 时间内找到任何 DAG 的拓扑排序。</li>
+</ul>
+<h2 id="282-shortest-paths-on-dags">28.2 DAG 上的最短路径</h2>
+<p>回忆上一节，<strong>DAG</strong> 是<strong>有向无环图</strong>。如果要在 DAG 上找到最短路径，可以使用<a href="/cs61b-textbook/24.-shortest-paths/24.2-dijkstras-algorithm.md">Dijkstra 算法</a>。然而，对于 DAG，有一种简单的最短路径算法也可处理负边权重！</p>
+<h4 id="dijkstras-negative-edge-weight-failure">Dijkstra 的负边权重失败</h4>
+<p>回忆一下，如果存在负边，Dijkstra 可能失败，因为它依赖于如下假设：一旦访问一条边，就已找到到该边的最短路径。但若在看不见的前方可能有负边权重，此假设便失效。考虑以下示例：</p>
+<p><br></p>
+<figure><img src="/files/tOM7Vxw7pUHGT7sxt6FL" alt=""><figcaption></figcaption></figure>
+
+<p>从 A 开始，Dijkstra 会先访问 C，再访问 B（甚至从未考虑边 <strong><em>B→C</em></strong>）</p>
+<p>当然，负边权重并不意味着 Dijkstra 必定失败。Dijkstra 在下列示例中成功：</p>
+<figure><img src="/files/oWeABjHujQoco0PBc40d" alt=""><figcaption></figcaption></figure>
+
+<blockquote>
+<p>¹. 这在技术上取决于 Dijkstra 的实现。如果确保松弛步骤只考虑仍在队列中的邻居（尚未被访问），那么确实永远不会考虑 <strong><em>B→C</em></strong>。如果没有该检查，那么在技术上，当从队列中弹出最后一个节点（B）时，会考虑 B 的邻居并更新 C，这会针对该特定示例给出正确答案。然而，在这种情况下，可以说图破坏了 Dijkstra 不变量，因此 Dijkstra“失败”了。请注意 Dijkstra 不变量：<em>一旦节点从队列中删除（访问），就已找到了到该节点的最短路径。</em><a href="https://joshhug.gitbooks.io/hug61b/content/chap21/chap212.html#reffn_1"> ↩</a></p>
+</blockquote>
+<h4 id="shortest-path-algorithm-for-dags">DAG 的最短路径算法</h4>
+<p>按拓扑顺序访问顶点：</p>
+<ul>
+<li>每次访问时，松弛所有出边</li>
+</ul>
+<p>回忆对权重为 w 的边 <strong><em>u→v</em></strong> 进行松弛的定义：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="n">distTo</span><span class="o">[</span><span class="n">u</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">distTo</span><span class="o">[</span><span class="n">v</span><span class="o">]</span><span class="err">:</span>
+<span class="w">    </span><span class="n">distTo</span><span class="o">[</span><span class="n">v</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">distTo</span><span class="o">[</span><span class="n">u</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">w</span>
+<span class="w">    </span><span class="n">edgeTo</span><span class="o">[</span><span class="n">v</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">u</span>
+</code></pre></div>
+
+<p>由于按拓扑顺序访问顶点，只有在考虑完有关顶点的所有可能信息时才访问它。这意味着，如果到 v 的路径上存在负边权重，那么到达 v 时它们已经被考虑！</p>
+<p>找到拓扑排序需要 O(V+E) 时间，而从每个顶点松弛总共也需要 O(V+E) 时间。因此，总体运行时间为 O(V+E)。回忆一下，由于最小堆操作，Dijkstra 需要 O((V+E)logV) 时间。</p>
+<p>如果要在非 DAG 且也可能有负边的图上解决最短路径问题呢？Dijkstra 的扩展<a href="https://en.wikipedia.org/wiki/Bellman%E2%80%93Ford_algorithm">Bellman Ford</a> 可满足需求，尽管它超出本课程范围。</p>
+<h2 id="283-longest-path">28.3 最长路径</h2>
+<h3 id="in-general">一般情况 <a href="#in-general" id="in-general"></a></h3>
+<p>考虑寻找从起始顶点到每个其他顶点的最长路径的问题。路径必须是简单路径（不含环）。</p>
+<p>事实证明，已知的最佳算法是指数级的（不切实际地低效）。</p>
+<p>对所有边权重取负并寻找最短路径会带来棘手局面，因为这时可能有负环，并可以无限地绕着它们循环。</p>
+<h3 id="longest-paths-on-dags">DAG 上的最长路径 <a href="#longest-paths-on-dags" id="longest-paths-on-dags"></a></h3>
+<p>但如果处理的是 DAG 呢？在这种情况下，没有环，因此可以按上述建议操作：</p>
+<ol>
+<li>形成图的新副本，称为 G'，其中所有边权重均取负（翻转符号）。</li>
+<li>在 G' 上运行 DAG 最短路径，得到结果 X</li>
+<li>翻转 X.distTo 中所有值的符号。X.edgeTo 已经正确。</li>
+</ol>
+<p>或者，可以修改上一节的 DAG 最短路径算法，使松弛边时选择较大的 distTo。尽管这在实践中更合理，但思考第一种方法的好处是，可以将现有算法作为“<a href="https://en.wikipedia.org/wiki/Black_box">黑盒</a>”来解决新问题。下一节将进一步学习这种问题解决方式：<a href="https://joshhug.gitbooks.io/hug61b/content/chap214.md">归约</a>。</p>
+<h2 id="284-reductions-and-decomposition">28.4 归约与分解</h2>
+<p>回忆上一节，为了解决一个问题（最长路径），我们创建了新图 G'，将其输入不同算法，然后解释结果。</p>
+<figure><img src="/files/BqlluOn1wej0CP0nXzdt" alt=""><figcaption></figcaption></figure>
+
+<p>此过程称为<strong>归约</strong>。由于可以使用 DAG-SPT 解决 DAG-LPT，我们说“DAG-LPT 归约到 DAG-SPT”。</p>
+<p>换言之，DAG-LPT 问题可以归约为 DAG-SPT 问题。</p>
+<p>像 DAG-LPT 这样的问题可能可归约为多个其他问题。作为现实类比，考虑爬山。“爬山”问题有许多解决方式。</p>
+<ul>
+<li>“爬山”归约为“乘坐滑雪缆车”</li>
+<li>“爬山”归约为“从大炮中射出”</li>
+<li>“爬山”归约为“骑自行车上山”</li>
+</ul>
+<p>形式上，<strong>如果任务 Q 的任何子程序可用于解决 P，我们就说 P 归约到 Q。</strong></p>
+<p>下方对这个定义进行了可视化：</p>
+<figure><img src="/files/2rYpNepCsQ6roxSivTop" alt=""><figcaption></figcaption></figure>
+
+<p>请注意，这只是本页第一个图的推广。P 归约到 Q，因为用 Q 解决 P。其工作方式是将输入 x 预处理为 y，在 y 上运行算法 Q，并将输出后处理为 P 的解。这就是将 DAG-LPT 归约到 DAG-SPT 的做法。</p>
+<h5 id="example">示例 <a href="#example" id="example"></a></h5>
+<p>这里将展示一个问题如何归约到看似无关的另一个问题。先看两个问题：</p>
+<p><strong>独立集问题</strong></p>
+<p>独立集是一个顶点集合，其中没有两个顶点相邻。</p>
+<p>独立集问题：是否存在大小为 k 的独立集？换言之，能否将 k 个顶点染成红色，使它们没有接触？</p>
+<figure><img src="/files/WzepMHxAD9KJ0XDemHsJ" alt=""><figcaption><p>k=2 和 k=4 的独立集解示例</p></figcaption></figure>
+
+<p><strong>3SAT 问题</strong></p>
+<p><code>x1</code>、<code>x2</code>、<code>x3</code>、<code>x4</code> 取何值能满足下列布尔公式：<code>(x1 || x2 || !x3) &amp;&amp; (x1 || !x1 || x1) &amp;&amp; (x2 || x3 || x4)</code>？</p>
+<p>3SAT 问题：给定一个布尔公式，是否存在一组布尔变量真值满足一组 3 变量析取约束？</p>
+<p>术语澄清：</p>
+<ul>
+<li>约束是真／假值。</li>
+<li><strong>析取</strong>意为由 OR 分隔。3SAT 有一组“子句”，每个子句由 3 个文字组成，每个文字由 OR 分隔。例如，上面的第一个子句是 <code>(x1 || x2 || !x3)</code>。</li>
+<li>在 3SAT 问题中，必须满足整个子句集合（用 AND 组合每个子句）。</li>
+</ul>
+<p><strong>例如：</strong><code>(x1 || x2 || !x3) &amp;&amp; (x1 || !x1 || x1) &amp;&amp; (x2 || x3 || x4)</code>       是，存在 x1、x2、x3、x4 的解       解：x1 = true，x2 = true，x3 = true，x4 = false</p>
+<p><strong>归约</strong></p>
+<p><strong>断言</strong>：3SAT 归约到独立集</p>
+<ul>
+<li>回忆一下，这意味着我们断言可以使用独立集算法解决 3SAT！</li>
+</ul>
+<p><strong>证明</strong>：为证明归约，需要论证我们可以：</p>
+<ol>
+<li>预处理给定的 3SAT 问题</li>
+<li>使用独立集解决它</li>
+<li>将第 2 部分的输出后处理为原始 3SAT 问题的解。</li>
+</ol>
+<p>开始吧！</p>
+<p><strong><em>预处理给定 3SAT 问题</em></strong>给定 3SAT 的一个实例 X，将其预处理为图 G：</p>
+<ol>
+<li>对于 X 中每个子句，在一个三角形中创建 3 个顶点</li>
+<li>在每个文字及其否定之间添加一条边<br></li>
+</ol>
+<figure><img src="/files/REmLFXwzFofhYGpb2xgx" alt=""><figcaption></figcaption></figure>
+
+<p><strong><em>使用独立集求解</em></strong>在图 G 上，找到一个<em>大小 = 3SAT 中子句数量</em>的独立集。</p>
+<figure><img src="/files/y16OWEd9tfaG4miwuocA" alt=""><figcaption></figcaption></figure>
+
+<p><strong><em>后处理输出</em></strong>独立集中的元素视为“真”，外部元素视为“假”。如果能找到大小 = 3SAT 中子句数量的独立集，那么就成功解决了 3SAT（使用独立集，太好了！）。</p>
+<p>在上面的示例中，由于选择 <code>x3</code>、<code>!x2</code>、<code>x3</code>、<code>x4</code> 作为独立集，我们认为每个这样的文字均为 True，其余值无关紧要。因此，<code>x3 = True, x2 = False, x4 = True, x1 = doesn't matter.</code></p>
+<p><strong>为什么有效：</strong>证明过程中将引用下方示例。</p>
+<p><code>(x1 || x2 || !x3) &amp;&amp; (x1 || !x1 || x1) &amp;&amp; (x2 || x3 || x4)</code></p>
+<p>上面的 3SAT 问题有 3 个子句。要形成满足的真值赋值，必须从每个子句选择一个文字并赋值为 True。当然，必须保持一致。如果在第一个子句中选择 <code>x1</code> 为 True，就不能在第三个子句中选择 <code>!x1</code> 为 True（x1 不能既是 True 又是 False！）。</p>
+<p>用三角形表示一个子句会迫使我们只从一个子句中选择一个文字加入独立集。对每个子句重复此操作，找到一个<em>大小 = 子句数量</em>的独立集意味着每个子句恰好选出一个文字（我们将被选节点视为真）。</p>
+<p>还确保从每个文字到其否定添加一条边，以防止在不同子句中选择相反文字（例如同时选择 <code>x1</code> 和 <code>!x1</code>）。这也可能导致无法找到独立集——在这种情况下，3SAT 也无解。</p>
+<p>下面是上述归约的可视化：</p>
+<figure><img src="/files/KuEz5sQmgbaZdDjL6Daj" alt=""><figcaption></figcaption></figure>
+
+<p>请注意，归约是一个通用概念，适用于多种不同类型的问题（它们并不总是涉及创建图！）</p>
+<h4 id="reflection">反思 <a href="#reflection" id="reflection"></a></h4>
+<p>可以说，我们在整个课程中一直在做归约。</p>
+<ul>
+<li>抽象列表归约到数组或链表</li>
+<li>渗流归约到不交集</li>
+<li>迷宫生成归约到［你的解法在这里 ;)]</li>
+</ul>
+<p>不过这些并不完全是归约，因为没有使用单个其他算法来解决问题。值得注意的是，在前面的归约示例中，我们使用独立集算法作为“<a href="https://en.wikipedia.org/wiki/Black_box">黑盒</a>”来解决 3SAT。</p>
+<p>也许，对课程早期完成的事情，更好的术语是<em>分解</em>——将复杂任务拆分为更小部分。使用抽象让问题解决更容易。这是计算机科学的核心。</p>
+<h2 id="285-exercises">28.5 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>以下关于归约的陈述哪些是正确的？
+   * [ ] DAG-LPT 归约到 DAG-SPT。
+   * [ ] 3SAT 归约到独立集。
+   * [ ] NxN 网格上的渗流归约到 NxN 网格上的不交集。
+   * [ ] NxN 网格上的不交集归约到 NxN 网格上的渗流。</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+* [x] DAG-LPT 归约到 DAG-SPT。
+* [x] 3SAT 归约到独立集。
+* [x] NxN 网格上的渗流归约到 NxN 网格上的不交集。
+* [ ] NxN 网格上的不交集归约到 NxN 网格上的渗流。
+
+</details>
+
+<h3 id="procedural">过程性</h3>
+<ol>
+<li>若在下图上使用讲座中的拓扑排序算法，会得到什么顶点顺序？假设所有平局均按数值顺序打破。例如，如果有多个入度为零的顶点，先使用最小的；如果一个节点有多条出边，也先使用最小的。</li>
+</ol>
+<p><img alt="" src="/files/wNEAEV9Nc1eLpoiVE2EH" /></p>
+<ol start="2">
+<li>现在假设为边添加权重。如果使用 Dijkstra 算法找到从 0 出发的 SPT，第二个访问的顶点是什么？即访问顶点 0 后，接下来是哪一个？</li>
+<li>第 2 部分中的图是 DAG（即不包含环）。若使用讲座中的 DAG 最短路径算法，顶点 0 后将访问哪个顶点？</li>
+<li>根据讲座中的 DAG 最短路径算法，应访问的第一个顶点是顶点 6。松弛从 6 到 1 的边后，distTo[1] 是什么？假设 0 是起始顶点。</li>
+<li>如果从顶点 0 开始，上图中的最长路径树有多少条边？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+DFS 后序为 `3 2 4 5 1 0 6`。其反序为 `6 0 1 5 4 2 3`。因此，得到的拓扑排序是 `6 0 1 5 4 2 3`。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+2，它距起始顶点的距离最短。&#x20;
+
+</details>
+
+<details>
+
+<summary>问题 3</summary>
+
+1，因为它是问题 1 中得到的拓扑顺序中的下一个。
+
+</details>
+
+<details>
+
+<summary>问题 4</summary>
+
+无穷大。回忆一下，在最短路径算法中松弛从 `6` 到 `1` 的边时，要考虑的新距离是 `distTo[6] + w(6, 1)`，其中 `w(6, 1)` 是从 `6` 到 `1` 的边的权重。由于 `distTo[6]` 是无穷大，和为 `infinity + 9`。这并不优于同样为无穷大的 `distTo[1]` 原始值，因此 `distTo[1]` 不变。
+
+</details>
+
+<details>
+
+<summary>问题 5</summary>
+
+5。从 0 有 6 个可达顶点，因此 LPT 有 V - 1 = 5 条边。
+
+</details>
+<div class="nav">
+  <a href="chapters/27_27.-software-engineering-i.html"><span class="label">上一章</span>27. 软件工程 I</a>
+  <a class="next" href="chapters/29_29.-basic-sorts.html"><span class="label">下一章</span>29. 基础排序</a>
+</div>
+</main>
+</div>
+</body>
+</html>

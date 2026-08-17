@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. ArrayList · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html" class="active">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="8-arraylist">8. ArrayList</h1>
+<p>本节将构建一个名为 <code>AList</code> 的新类，它与 <code>DLList</code> 类似，可用于存储任意长度的数据列表。不同于 <code>DLList</code>，<code>AList</code> 将使用数组而非链表存储数据。</p>
+<h4 id="linked-list-performance-puzzle">链表性能谜题</h4>
+<p>假设想为 <code>DLList</code> 编写一个名为 <code>int get(int i)</code> 的新方法。相较于 <code>getLast</code>，为什么 <code>get</code> 对于长列表会很慢？在哪些输入情况下它会特别慢？</p>
+<p>下面的图可能有助于思考答案。</p>
+<p>dllist_circular_sentinel_size_2.png</p>
+<h4 id="linked-list-performance-puzzle-solution">链表性能谜题解答</h4>
+<p>事实证明，无论多么聪明，若使用第 2.3 节所述的双向链表结构，<code>get</code> 方法通常会比 <code>getBack</code> 慢。</p>
+<p>这是因为，既然只有列表第一项和最后一项的引用，始终需要从前端或后端遍历列表，才能到达要检索的项。例如，若要取得长度为 10,000 的列表中的第 417 项，必须沿着 417 个前向链接才能到达所需项。</p>
+<p>在最坏情况下，该项位于正中间，需要遍历与列表长度成正比数量的项（具体而言，是项数的一半）。换言之，<code>get</code> 的最坏情况执行时间与整个列表的大小呈线性关系。这与 <code>getBack</code> 的运行时间形成对比：无论列表大小如何，它都是常数。后续课程会用大 O 和大 Theta 记号正式定义运行时间。现在先保持非正式理解。</p>
+<h4 id="our-first-attempt-the-naive-array-based-list">第一次尝试：朴素的基于数组的列表</h4>
+<p>在现代计算机上，访问数组的第 <code>i</code> 个元素需要常数时间。这表明，基于数组的列表在 <code>get</code> 操作上的性能会远好于基于链表的解决方案，因为它只需使用方括号表示法就能取得关注的项。</p>
+<p>若想了解数组为何能在<strong>常数时间</strong>内访问，请参阅这篇 <a href="https://www.quora.com/Why-does-accessing-an-array-element-take-constant-time">Quora 帖子</a>。</p>
+<p><strong>可选练习 2.5.1：</strong>尝试构建一个支持 <code>addLast</code>、<code>getLast</code>、<code>get</code> 和 <code>size</code> 操作的 AList 类。你的 AList 应可处理大小最多为 100 的任意数组。起始代码见 <a href="https://github.com/Berkeley-CS61B/lectureCode/tree/master/lists4/DIY">https://github.com/Berkeley-CS61B/lectureCode/tree/master/lists4/DIY</a>。</p>
+<p><a href="https://github.com/Berkeley-CS61B/lectureCode/tree/master/lists4/naive">我的解答</a>具有以下实用不变量。</p>
+<ul>
+<li>下一个要插入的项（使用 <code>addLast</code>）的位置始终是 <code>size</code>。</li>
+<li>AList 中的项数始终是 <code>size</code>。</li>
+<li>列表中最后一项的位置始终是 <code>size - 1</code>。</li>
+</ul>
+<p>其他解答可能略有不同。</p>
+<h4 id="removelast">removeLast</h4>
+<p>需要支持的最后一项操作是 <code>removeLast</code>。开始之前，先作如下关键观察：对列表的任何更改都必须反映为实现中一个或多个内存盒的改变。</p>
+<p>这看起来很显然，但其中有些深意。列表是一个抽象概念，而 <code>size</code>、<code>items</code> 和 <code>items[i]</code> 内存盒是该概念的具体表示。用户使用提供的抽象（<code>addLast</code>、<code>removeLast</code>）对列表进行的任何更改，都必须以符合用户预期的方式反映为这些内存盒的某些改变。我们的不变量为这些改变应呈现的形式提供了指引。</p>
+<p><strong>可选练习 2.5.2：</strong>尝试编写 <code>removeLast</code>。开始前，请确定 <code>size</code>、<code>items</code> 和 <code>items[i]</code> 中哪些需要改变，才能让操作后保持不变量；也就是说，让未来对方法的调用能为列表类的用户提供其预期行为。</p>
+<h4 id="naive-resizing-arrays">朴素的数组调整大小</h4>
+<p><strong>可选练习 2.5.3：</strong>假设有一个处于下图所示状态的 AList。调用 <code>addLast(11)</code> 时会发生什么？应该如何处理这个问题？</p>
+<p>dllist_circular_sentinel_size_2.png</p>
+<p>在 Java 中，答案是简单地构建一个足以容纳新数据的新数组。例如，可以设想如下添加新项：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="nc">int</span><span class="err">[]</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nc">int</span><span class="o">[</span><span class="n">size + 1</span><span class="o">]</span><span class="p">;</span>
+<span class="k">System</span><span class="p">.</span><span class="n">arraycopy</span><span class="p">(</span><span class="n">items</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">size</span><span class="p">);</span>
+<span class="n">a</span><span class="o">[</span><span class="n">size</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">11</span><span class="p">;</span>
+<span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<span class="k">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">size</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</code></pre></div>
+
+<p>创建新数组并将项复制过去的过程通常称为“调整大小”。这有点名不副实，因为数组的大小实际上没有改变；我们只是创建了一个大小更大的<strong>新</strong>数组。</p>
+<p><strong>练习 2.5.4：</strong>尝试实现适用于调整大小数组的 <code>addLast(int i)</code> 方法。</p>
+<h4 id="analyzing-the-naive-resizing-array">分析朴素的调整大小数组</h4>
+<p>上一节尝试的方法性能很糟糕。运行一个简单的计算实验，调用 <code>addLast</code> 100,000 次，会发现 <code>SLList</code> 完成得如此之快，以至于甚至无法计时。相比之下，基于数组的列表需要数秒。</p>
+<p>要理解原因，考虑以下练习：</p>
+<p><strong>练习 2.5.5：</strong>假设有一个大小为 100 的数组。若调用两次 insertBack，在整个过程中总共需要创建并填充多少个盒子？假设数组的最后一个引用一丢失就立即发生垃圾回收，任一时刻总共会有多少个盒子？</p>
+<p><strong>练习 2.5.6：</strong>从一个大小为 100 的数组开始，若调用 <code>addLast</code> 1,000 次，大约会创建并填充多少个内存盒？</p>
+<p>创建所有这些内存盒并重新复制其内容需要时间。在下图中，上方绘制了 SLList 的总时间与操作数的关系，下方绘制了朴素基于数组的列表的关系。SLList 显示为一条直线，这意味着对于每个 <code>add</code> 操作，列表都花费相同的额外时间。这说明每次单独操作均耗时常数时间！也可以这样理解：图是线性的，表明每次操作耗时常数时间，因为常数的积分是一条直线。</p>
+<p>相反，朴素数组列表显示为一条抛物线，表明每次操作耗时线性时间，因为直线的积分是抛物线。这会带来重大的现实影响。对于插入 100,000 项，可通过计算 N^2/N 的比率粗略算出它会慢多少。向基于数组的列表插入 100,000 项需要 (100,000^2)/100,000，即 100,000 倍的时间。这显然不可接受。</p>
+<p>fig25/insert_experiment.png</p>
+<h4 id="geometric-resizing">几何式调整大小</h4>
+<p>可以通过以乘法量而不是加法量增加数组大小来解决性能问题。也就是说，不是<strong>增加</strong>数量等于某个调整因子 <code>RFACTOR</code> 的内存盒：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">insertBack</span><span class="p">(</span><span class="nc">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">size</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="n">length</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">           </span><span class="n">resize</span><span class="p">(</span><span class="k">size</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">RFACTOR</span><span class="p">);</span>
+<span class="w">    </span><span class="err">}</span>
+<span class="w">    </span><span class="n">items</span><span class="o">[</span><span class="n">size</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="w">    </span><span class="k">size</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="err">}</span>
+</code></pre></div>
+
+<p>而是通过将盒子数<strong>乘以</strong> <code>RFACTOR</code> 来调整大小。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="n">insertBack</span><span class="p">(</span><span class="nc">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">size</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="n">length</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">           </span><span class="n">resize</span><span class="p">(</span><span class="k">size</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">RFACTOR</span><span class="p">);</span>
+<span class="w">    </span><span class="err">}</span>
+<span class="w">    </span><span class="n">items</span><span class="o">[</span><span class="n">size</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="w">    </span><span class="k">size</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="err">}</span>
+</code></pre></div>
+
+<p>重复之前的计算实验，可以看到新 <code>AList</code> 完成 100,000 次插入所用时间短到几乎察觉不到。我们将把其原因的完整分析推迟到本书最后一章。</p>
+<h4 id="memory-performance">内存性能</h4>
+<p><code>AList</code> 已接近完成，但有一个重大问题。假设插入 1,000,000,000 项，随后又删除 990,000,000 项。在这种情况下，只会使用 10,000,000 个内存盒，而 99% 的内存盒完全未使用。</p>
+<p>为解决此问题，数组开始显得空闲时，也可以缩小它。具体而言，定义“使用率” R，等于列表大小除以 <code>items</code> 数组的长度。例如，在下图中，使用率为 0.04。</p>
+<p>fig25/usage_ratio.png</p>
+<p>在典型实现中，当 R 降至小于 0.25 时，将数组大小减半。</p>
+<h4 id="generic-alists">泛型 AList</h4>
+<p>与之前一样，可以修改 <code>AList</code>，使其能够保存任意数据类型，而不仅是整数。为此，再次在类中使用特殊的尖括号表示法，并在适当处用任意类型参数替代整数。例如，下方使用 <code>Glorp</code> 作为类型参数。</p>
+<p>有一个重要的语法差异：由于泛型实现方式的一个隐晦问题，Java 不允许创建泛型对象的数组。也就是说，不能像这样做：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>Glorp[] items = new Glorp[8];
+</code></pre></div>
+
+<p>相反，必须使用下方所示的笨拙语法：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>Glorp[] items = (Glorp []) new Object[8];
+</code></pre></div>
+
+<p>这会产生一个编译警告，但只能接受它。后续章节将更详细地讨论这一点。</p>
+<p>另一个更改是将任何“删除”的项置为 null。之前没有理由将被删除的元素清零；但对于泛型对象，确实希望将所存储对象的引用置为 null。这样是为了避免“滞留”。请回忆，Java 仅在最后一个引用丢失时销毁对象。若未将引用置为 null，Java 就不会垃圾回收已添加到列表中的对象。</p>
+<p>这是一个微妙的性能错误，除非特意寻找，否则不太可能观察到；但在某些情况下，它可能造成显著的内存浪费。</p>
+<div class="nav">
+  <a href="chapters/07_7.-testing.html"><span class="label">上一章</span>7. 测试</a>
+  <a class="next" href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html"><span class="label">下一章</span>9. 继承 I：接口继承与实现继承</a>
+</div>
+</main>
+</div>
+</body>
+</html>

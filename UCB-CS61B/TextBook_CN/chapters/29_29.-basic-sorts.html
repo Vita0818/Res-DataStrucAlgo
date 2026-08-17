@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>29. 基本排序 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html" class="active">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="29-basic-sorts">29. 基本排序</h1>
+<h2 id="291-the-sorting-problem">29.1 排序问题</h2>
+<h3 id="sorting">排序</h3>
+<p>在本教材的余下部分，将讨论排序问题，它可非正式地定义为将给定的一组项置于特定顺序。</p>
+<p>这本身是一项有用任务，也可以是更大算法问题的子问题。排序可应用于查找重复项（排序后，等价项相邻）、二分搜索和数据结构平衡等问题。</p>
+<p>介绍排序的另一个原因是，不同排序提供了处理计算问题的一般思路。排序问题的解法往往涉及本课程前面部分介绍的数据结构。</p>
+<h4 id="sorting-definitions">排序：定义</h4>
+<p>键 a、b 和 c 的<strong>序关系</strong> $$&lt;$$ 具有以下性质：</p>
+<ul>
+<li><em>三歧律</em>：a $$&lt;$$ b、a = b、b $$&lt;$$ a 中恰有一个为真。</li>
+<li><em>传递律</em>：若 a $$&lt;$$ b 且 b $$&lt;$$ c，则 a $$&lt;$$ c。</li>
+</ul>
+<p>具有上述性质的序关系也称为<strong>全序</strong>。&#x20;</p>
+<p><strong>排序</strong>是元素序列的一个排列，它根据给定序关系将键置于非递减顺序，使 x1 ≤ x2 ≤ x3≤ ...≤ xN。</p>
+<h5 id="example-string-length">示例：字符串长度</h5>
+<p>序关系的一个示例是字符串长度。要了解两条定律如何适用：</p>
+<ul>
+<li><em>三歧性</em>：对于两个字符串 <code>a</code> 和 <code>b</code>，以下仅有一个为真——<code>len(a)</code> &lt; <code>len(b)</code>、<code>len(a)</code> = <code>len(b)</code> 或 <code>len(a)</code> &gt; <code>len(b)</code>。</li>
+<li><em>传递性：</em>若 <code>len(a)</code> &lt; <code>len(b)</code> 且 <code>len(b)</code> &lt; <code>len(c)</code>，则显然 <code>len(a)</code> &lt; <code>len(c)</code>。</li>
+</ul>
+<p>假设使用上述序关系排序 <code>["cows", "get", "going", "the"]</code>。那么两个有效排序为 <code>["the", "get", "cows", "going"]</code> 和 <code>["get", "the", "cows", "going"]</code>。请注意，在此排序中，<code>the</code> 和 <code>get</code> 是等价的，因为它们长度相等。</p>
+<h4 id="ordering-relations-in-java">Java 中的序关系</h4>
+<p>在 Java 中，序关系通常由 <code>compareTo</code> 或 <code>compare</code> 方法给出。例如：</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Comparator</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">LengthComparator</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Comparator</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compare</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">length</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>请注意，按上述关系，<code>the</code> 和 <code>get</code> 在排序上相等，但按 <code>.equals()</code> 方法<em>不</em>相等。</p>
+<h4 id="inversions">逆序</h4>
+<p>查看排序的另一种方式是修复元素序列中的逆序。<strong>逆序</strong>是相对于定义的序关系顺序错误的一对元素。</p>
+<p>例如，在以下由 11 个元素组成的序列中，最多有 55 个可能的逆序（11 选 2），而序列本身有 6 个逆序。</p>
+<figure><img src="/files/N4KtNi0H2xTFRxSrkkOo" alt=""><figcaption><p>上方序列有 6 个逆序</p></figcaption></figure>
+
+<p>因此，排序可视为如下过程：给定一个有 Z 个逆序的元素序列，执行某些操作序列，将逆序总数降至零。</p>
+<h4 id="sorting-performance">排序：性能</h4>
+<p>此前见过算法运行时间效率的刻画，也称为算法的<strong>时间复杂性</strong>。例如，可以说 Dijkstra 算法的时间复杂性为 O(E log V)。</p>
+<p>对算法“额外”内存使用的刻画有时称为算法的<strong>空间复杂性</strong>。例如，Dijkstra 算法具有 Θ(V) 的空间复杂性来存储队列、<code>distTo</code> 和 <code>edgeTo</code> 数组。请注意，图占据 Θ(V+E) 空间，但不将其计为 Dijkstra 算法空间复杂性的一部分，因为图是 Dijkstra 算法的输入。换言之，只关心算法使用的<em>额外</em>空间。</p>
+<h2 id="292-selection-sort-heapsort">29.2 选择排序与堆排序</h2>
+<h3 id="selection-sort">选择排序</h3>
+<p>选择排序使用以下算法：</p>
+<ol>
+<li>找出最小项。</li>
+<li>将该项交换至前面。</li>
+<li>重复，直至所有项均已固定（没有逆序）。</li>
+</ol>
+<p>可在<a href="https://docs.google.com/presentation/u/1/d/1p6g3r9BpwTARjUylA0V0yspP2temzHNJEJjCG41I4r0/edit?usp=sharing">此处</a>查看排序算法演示。</p>
+<p>使用数组或类似数据结构时，选择排序运行时间为 $$\Theta(N^2)$$。&#x20;</p>
+<p>你可能已经注意到选择排序似乎低效，确实如此——每次都查看整个剩余数组来寻找最小值，反复检查相同项。</p>
+<h3 id="heapsort">堆排序</h3>
+<h4 id="naive-heapsort">朴素堆排序</h4>
+<p>为避免上述选择排序的低效，可利用面向最大值的堆，而非线性扫描数组。&#x20;</p>
+<p><em>注意：由于堆的基于数组表示，使用最大堆会得到更简单的实现，其中可维护数组的“已排序”和“未排序”部分。下一节将进一步解释。</em></p>
+<p>然后，要对 N 个项进行堆排序，可将所有项插入最大堆并创建一个输出数组。接着，反复从最大堆删除最大项，并将最大项置于输出数组末尾部分。</p>
+<h5 id="naive-heapsort-analysis">朴素堆排序分析</h5>
+<p>该算法整体运行时间为 $$\Theta(N \log N)$$。该运行时间有三个主要组成部分：</p>
+<ul>
+<li>将 N 个项插入堆：$$O(N \log N)$$。</li>
+<li>选择最大项：$$\Theta(1)$$。</li>
+<li>删除最大项：$$O(\log N)$$。</li>
+</ul>
+<p>相较于选择排序的 $$\Theta(N^2)$$ 运行时间，这是重大改进。</p>
+<p>在内存使用方面，输出数组需要额外 $$\Theta(N)$$ 空间。这比不使用额外空间的选择排序更差，但运行时间的改进远超此缺点。</p>
+<p>更进一步，可使用堆排序的一个技巧去除额外输出数组。</p>
+<h4 id="in-place-heapsort">原地堆排序</h4>
+<p>作为替代方法，可使用输入数组本身形成堆和输出数组。</p>
+<p>不再插入代表堆的新数组，而是使用称为<em>自底向上堆化</em>的过程将输入数组转换为堆。自底向上堆化涉及按逆层序向上移动堆，在向上移动时将节点下沉至适当位置。</p>
+<p>采用此方法，可避免额外复制数据。一旦堆化，使用朴素堆排序的方法弹出最大项，并将其放在数组末尾。在此过程中，维护数组的“未排序”前部分（表示堆）和数组的“已排序”后部分（表示目前已排序的项）。</p>
+<figure><img src="/files/HVt53SrJx0Asb1ckuNdd" alt=""><figcaption><p>自底向上堆化</p></figcaption></figure>
+
+<p>可在<a href="https://docs.google.com/presentation/d/1SzcQC48OB9agStD0dFRgccU-tyjD6m3esrSC-GLxmNc/edit?usp=sharing">此处</a>查看此算法演示。</p>
+<h5 id="in-place-heapsort-runtime">原地堆排序运行时间</h5>
+<p>该过程整体仍为 $$O(N \log N)$$，因为自底向上堆化最多需要 $$N$$ 次下沉操作，每次最多花费 $$\log N$$ 时间。</p>
+<p><em>注意：可以证明自底向上堆化受</em> $$\Theta(N)$$ <em>限制。不过，此证明超出本课程范围。</em></p>
+<h5 id="in-place-heapsort-memory">原地堆排序内存</h5>
+<p>使用原地堆排序，可将堆排序的内存使用降至 $$\Theta(1)$$。由于复用输入数组，不使用额外空间（记住，评估内存复杂性时不计入输入）。</p>
+<h2 id="293-mergesort">29.3 归并排序</h2>
+<p>之前介绍过归并排序，但作为提醒，算法如下：</p>
+<ol>
+<li>将项拆分为两半。</li>
+<li>对每一半进行归并排序。</li>
+<li>合并两个已排序半部分，形成最终结果。</li>
+</ol>
+<p>可在<a href="https://docs.google.com/presentation/d/1h-gS13kKWSKd_5gt2FPXLYigFY4jf5rBkNFl3qZzRRw/edit#slide=id.g463de7561_042">此处</a>查看算法演示。&#x20;</p>
+<p>归并排序运行时间为 $$\Theta(N \log N)$$——这里不会重新分析该算法；若想复习，可参阅此<a href="https://docs.google.com/presentation/u/1/d/1_LhI5V5JlcRHYU55_SF7ZHxPemBr9OVlNzj7ScYdg64/edit#slide=id.g84271d11b_2_77">链接</a>。</p>
+<p>合并步骤中使用的辅助数组需要 $$\Theta(N)$$ 额外空间。请注意，原地归并排序是可能的；然而它非常复杂，且运行时间会受到显著常数因子的影响，因此这里不介绍。</p>
+<h2 id="294-insertion-sort">29.4 插入排序</h2>
+<h3 id="naive-insertion-sort">朴素插入排序</h3>
+<p>在插入排序中，从空的输出序列开始。然后，从输入选择一项，在正确位置插入输出数组。</p>
+<p>朴素地，可以通过创建完全独立的输出数组，并将输入中的项简单放入其中来实现。可在<a href="http://goo.gl/bVyVCS">此处</a>查看算法演示。</p>
+<figure><img src="/files/GLVj2sxdIgc7h6oyypLb" alt=""><figcaption><p>具有独立输出数组的朴素插入排序</p></figcaption></figure>
+
+<p>对于朴素方法，若输出序列到目前为止包含 $$k$$ 个项，那么一次插入需要 $$O(k)$$ 时间（在输出数组中移动每个项）。</p>
+<h3 id="in-place-insertion-sort">原地插入排序</h3>
+<p>可通过使用原地交换而非构建独立输出数组，改进插入排序的时间和空间复杂性。&#x20;</p>
+<p>可在<a href="https://docs.google.com/presentation/d/10b9aRqpGJu8pUk8OpfqUIEEm8ou-zmmC7b_BE5wgNg0/edit#slide=id.g463de7561_042">此处</a>查看此算法演示。</p>
+<p>本质上，在数组中从左到右移动，每次选择一个要交换的项。然后，将该项尽可能向前交换。数组前部逐渐变得有序，直至整个数组有序。</p>
+<figure><img src="/files/P3sgewJPEo5cQ8eG4JWk" alt=""><figcaption><p>插入排序算法。紫色项是被选中并向前交换的项，黑色项是与紫色项交换的项。</p></figcaption></figure>
+
+<h3 id="insertion-sort-runtime">插入排序运行时间</h3>
+<p>插入排序的最佳情况运行时间为 $$\Theta(N)$$——没有交换时，只需线性扫描数组。插入排序的最坏情况运行时间为 $$\Theta(N^2)$$——在逆序数组中，必须将每个项一路交换至前面。&#x20;</p>
+<h4 id="insertion-sort-advantages">插入排序的优点</h4>
+<p>请注意，在已排序或几乎有序的数组上，插入排序做的工作很少。实际上，它进行的交换次数等于数组中的逆序数。</p>
+<figure><img src="/files/lLE0mjVI4f7OHFw5jccD" alt=""><figcaption><p>左数组仅有 5 个逆序，右数组仅有 3 个。插入排序做的工作很少。</p></figcaption></figure>
+
+<p>换言之，在逆序数很少的数组上，插入排序可能是最快的排序算法。运行时间为 $$\Theta(N + K)$$，其中 $$K$$ 是数组的逆序数。若将几乎有序的数组定义为逆序数 $$K &lt; cN$$（其中 $$c$$ 为某个常数）的数组，那么插入排序在线性时间内运行。</p>
+<p>一个不太明显的实证事实是，插入排序在小数组上极快，通常数组大小为 15 或更小。其分析超出课程范围，但一般想法是，分治算法（如堆排序和归并排序）在“分割”阶段花费太多时间，而插入排序立即开始排序。事实上，Java 的归并排序<a href="http://grepcode.com/file/repository.grepcode.com/java/root/jdk/openjdk/6-b14/java/util/Arrays.java#Arrays.mergeSort%28java.lang.Object%5B%5D%2Cjava.lang.Object%5B%5D%2Cint%2Cint%2Cint%29">实现</a>在拆分后少于 15 个项时使用插入排序。&#x20;</p>
+<h2 id="295-summary">29.5 总结</h2>
+<figure><img src="/files/i22odpDF8qZm9MqshQSz" alt=""><figcaption><p>目前介绍的排序总结。</p></figcaption></figure>
+
+<h4 id="overview">概述&#x20;</h4>
+<p><strong>逆序。</strong>序列中顺序错误的元素对数量。没有逆序的数组是有序的。</p>
+<p><strong>选择排序。</strong>一种排序方式是选择：反复识别最极端的元素，并将其移至数组未排序部分的末尾。该算法的朴素实现是原地的。</p>
+<p><strong>朴素堆排序。</strong>选择排序的一种变体是使用基于堆的 PQ 对项排序。为此，将所有项插入 MaxPQ，然后逐个删除。第一个删除的项放在数组末尾，下一个项放在末尾之前，依此类推，直至最后删除的项置于数组位置 0。每次插入和删除花费 O(log N) 时间，且有 N 次插入和删除，得到 O(N log N) 运行时间。再做一些工作，可说明堆排序最坏情况下为 θ(N log N)。此朴素版本的堆排序为 PQ 使用 θ(N) 空间。创建 MaxPQ 需要 O(N) 内存。也可改用 MinPQ。</p>
+<p><strong>原地堆排序。</strong>排序数组时，可将数组本身视为堆，从而避免 θ(N) 内存成本。为此，首先使用自底向上建堆将数组堆化（花费 θ(N) 时间）。然后反复删除最大项，并将其与堆中最后一项交换。随着时间推移，堆从 N 项缩小到 0 项，而已排序列表从 0 项增长到 N 项。所得版本也是 θ(N log N)。</p>
+<p><strong>归并排序。</strong>可如前一讲所讨论的那样通过合并进行排序。归并排序为 θ(N log N)，并使用 θ(N) 内存。</p>
+<p><strong>插入排序。</strong>对于每个项，在适当位置插入输出序列。朴素解法涉及创建单独数据结构。该算法的内存高效版本将项逐个向左交换，直至它们落在正确位置。这类插入排序的不变量是，位置 i 左侧的每个项均为有序，而右侧的所有内容尚未检查。每次交换恰好修复一个逆序。</p>
+<p><strong>插入排序运行时间。</strong>最佳情况下，插入排序花费 θ(N) 时间。最坏情况下，花费 θ(N^2) 时间。更一般地，运行时间不比逆序数更差。</p>
+<h2 id="296-exercises">29.6 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>数组 <code>[10, 100, 60, 40, 50]</code> 中有多少个逆序？</li>
+<li>选择排序的空间复杂性是什么？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+5；违反顺序的对为 100 > 60、100 > 40、100 > 50、60 > 40 和 60 > 50。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+$$\Theta(1)$$。选择排序中的所有交换都原地发生。
+
+</details>
+
+<h3 id="procedural">程序性</h3>
+<ol>
+<li>画出对数组 <code>[5, 9, 2]</code> 进行堆排序的过程，从已堆化数组开始，每次删除最大值。</li>
+<li>如果对 <code>[5, 6, 7, 1, 8, 9, 2]</code> 进行插入排序，总共会发生多少次交换？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+堆化后：`[9, 5, 2]`。按逆层序下沉，这意味着将 `5` 与 `9` 交换。
+
+然后，算法通过弹出 `9`（`[5, 2 | 9]`）、再弹出 `5`（`[2 | 5, 9]`）、再弹出 `2`（`[2, 5, 9]`）继续进行。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+8；只需计数逆序数（5 > 1、5 > 2、6 > 1、6 > 2、7 > 1、7 > 2、8 > 2、9 > 2）。
+
+</details>
+
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>在逆序数组上，预计选择排序还是插入排序运行更快？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+渐近而言，选择排序和插入排序在逆序数组上均以 $$\Theta(N^2)$$ 运行。不过，请注意选择排序仅进行 $$N$$ 次总交换（找到最大值，然后交换至前面），而插入排序进行 $$N^2$$ 量级的交换（将每个项交换至前面），因此插入排序实际上会慢一个常数因子。
+
+</details>
+<div class="nav">
+  <a href="chapters/28_28.-reductions-and-decomposition.html"><span class="label">上一章</span>28. 归约与分解</a>
+  <a class="next" href="chapters/30_30.-quicksort.html"><span class="label">下一章</span>30. 快速排序</a>
+</div>
+</main>
+</div>
+</body>
+</html>

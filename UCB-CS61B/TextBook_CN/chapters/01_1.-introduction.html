@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. 简介 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html" class="active">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="1-introduction">1. 简介</h1>
+<p>本节介绍 Java 的基本特性，以及如何在命令行中运行程序。</p>
+<h2 id="11-your-first-java-program">1.1 你的第一个 Java 程序</h2>
+<p>介绍任何新语言时，经典的第一个程序是 <strong>Hello World</strong>，即向控制台打印 <code>Hello World</code> 的程序。在 Java 中，<strong>Hello World</strong> 可以写成如下形式：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">HelloWorld</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Hello world!&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>与 Python 等其他语言相比，这看起来可能不必要地冗长。不过，Java 如此冗长有几个原因，接下来的几章将会介绍。现在，请注意上述代码片段的一些关键语法特性：</p>
+<ul>
+<li><strong>类声明</strong> <code>public class HelloWorld</code>：在 Java 中，所有代码都位于类中。</li>
+<li><strong><code>main</code></strong> 函数：所有要运行的代码都必须位于声明为 <code>public static void main(String[] args)</code> 的方法中。后续章节将介绍这一声明的确切含义。</li>
+<li><strong>花括号</strong> <code>{}</code> 包围代码段（函数、类以及将在后续章节介绍的其他类型代码）。</li>
+<li>所有语句都必须以<strong>分号</strong>结尾。</li>
+</ul>
+<p>作为趣味阅读，请参见<a href="https://www.rosettacode.org/wiki/Hello_world/Text">其他语言中的 Hello world!</a>。</p>
+<h2 id="12-java-workflow">1.2 Java 工作流程</h2>
+<p>在 Java 中，将 <code>.java</code> 文件中的程序变为可执行程序有两个主要步骤：<strong>编译</strong>和<strong>解释</strong>。</p>
+<p>要运行 <code>Hello.java</code> 中的代码，我们首先会<strong>编译</strong>代码，使用命令 <code>javac HelloWorld.java</code> 将其编译为 <code>.class</code> 文件。然后，为运行代码，我们会使用命令 <code>java HelloWorld</code>。</p>
+<p>在终端中，结果如下所示：</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>javac<span class="w"> </span>HelloWorld.java
+$<span class="w"> </span>java<span class="w"> </span>HelloWorld
+Hello<span class="w"> </span>World!
+</code></pre></div>
+
+<h3 id="class-files">类文件</h3>
+<p>使用 <code>.class</code> 文件有几个原因，这里仅作简要介绍。首先，<code>.class</code> 文件保证已经过类型检查，因此分发的代码更加安全。它们的执行效率也更高，并且在涉及知识产权的情况下可保护实际源代码。本教材不会深入讲解 <code>.class</code> 文件的细节；只需知道它们在编译后生成即可。</p>
+<h2 id="13-basic-java-features">1.3 Java 基本特性</h2>
+<h3 id="variables-and-loops">变量与循环</h3>
+<p>下面的程序会打印从 0 到 9 的整数。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">HelloNumbers</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>运行这个程序时，我们会看到：</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>javac<span class="w"> </span>HelloNumbers.java
+$<span class="w"> </span>java<span class="w"> </span>HelloNumbers
+$<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">6</span><span class="w"> </span><span class="m">7</span><span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">9</span><span class="w"> </span>
+</code></pre></div>
+
+<p>这个程序中可能引起你注意的一些有趣特性：</p>
+<ul>
+<li>变量 x 必须先声明后使用，<em>并且必须指定类型！</em></li>
+<li>循环定义位于花括号内，待测试的布尔表达式位于圆括号内。</li>
+<li>这里的打印语句使用的是 <code>System.out.print</code>，而不是 <code>System.out.println</code>。这意味着不应包含换行符（回车）。</li>
+<li>打印语句将数字与一个空格相加。这样可确保数字不会连在一起。试着删除这个空格，看看会发生什么。</li>
+<li>运行时，提示符会与数字位于同一行（可在下面的练习中修复）。</li>
+</ul>
+<p>在这些特性中，最重要的是变量具有已声明的类型。</p>
+<p><strong>练习 1.1.2。</strong> 修改 <code>HelloNumbers</code>，使其打印从 0 到 9 的整数的累积和。例如，输出应以 0 1 3 6 10... 开始，并以 45 结束。</p>
+<p>此外，如果你在意美观，请修改程序，使其最后打印一个换行符。</p>
+<h3 id="static-typing">静态类型</h3>
+<p>Java 是一种<strong>静态类型语言</strong>，这意味着所有变量、参数和方法都必须具有已声明的类型。声明之后，<em>类型永远不能改变</em>。表达式也具有隐式类型；例如，表达式 <code>3 + 5</code> 的类型为 <code>int</code>。</p>
+<p>由于所有类型都是静态声明的，编译器会在程序运行前检查类型是否兼容。这意味着类型不兼容的表达式会编译失败，而不是在运行时使程序崩溃。</p>
+<p>静态类型的优点包括：</p>
+<ul>
+<li>在编码过程的更早阶段捕获类型错误，减轻程序员的调试负担。</li>
+<li>避免最终用户遇到类型错误。</li>
+<li>使代码更易于阅读和推理。</li>
+<li>避免代价高昂的运行时类型检查，使代码更高效。</li>
+</ul>
+<p>不过，静态类型也有几个缺点，即：</p>
+<ul>
+<li>代码更冗长。</li>
+<li>代码的泛化能力更弱。</li>
+</ul>
+<p>Java 最重要的特性之一是，所有变量和表达式都有所谓的<code>静态类型</code>。Java 变量可以包含该类型的值，并且只能包含该类型的值。此外，变量的类型永远不能改变。</p>
+<p>编译器会在不兼容的程序运行前立即拒绝它们。这一点很重要，因为它意味着现实中运行此程序的人绝不会遇到类型错误！这与 Python 等动态类型语言形成对比：用户可能在执行期间遇到类型错误！</p>
+<p>除了提供额外的错误检查外，静态类型还能让程序员准确了解正在处理何种对象。</p>
+<p><strong>额外思考练习</strong></p>
+<p>在 Java 中，我们可以写 <code>System.out.println(5 + " ");</code>。但在 Python 中，不能写 <code>print(5 + "horse")</code>。这是为什么？</p>
+<p>考虑下面两条 Java 语句：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">String</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;horse&quot;</span><span class="p">;</span>
+</code></pre></div>
+
+<p>以及</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;horse&quot;</span><span class="p">;</span>
+</code></pre></div>
+
+<p>第一条会成功；第二条会产生编译器错误。由于 Java 是强类型语言，若告诉它 <code>h</code> 是字符串，它可以连接这些元素并给出一个字符串。但当 <code>h</code> 是 <code>int</code> 时，它无法将数字和字符串连接并给出一个数字。</p>
+<p>Python 不约束类型，且无法假定你希望得到什么类型。<code>x = 5 + "horse"</code> 应该是数字吗？字符串吗？Python 不知道。因此会报错。</p>
+<p>在这种情况下，<code>System.out.println(5 + "horse");</code> 中，Java 将参数解释为字符串拼接，并打印 "5horse" 作为结果。或者，更实用地说，<code>System.out.println(5 + " ");</code> 会在 "5" 后打印一个空格。</p>
+<p><code>System.out.println(5 + "10");</code> 会打印什么？510，还是 15？<code>System.out.println(5 + 10);</code> 呢？</p>
+<h3 id="defining-functions-in-java">在 Java 中定义函数</h3>
+<p>在 Python 等语言中，函数可以在任何位置声明，甚至在函数外。例如，下面的代码声明了一个返回两个参数中较大者的函数，然后使用该函数计算并打印数字 8 和 10 中较大者：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">larger</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="n">y</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">x</span>
+    <span class="k">return</span> <span class="n">y</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">larger</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+</code></pre></div>
+
+<p>由于所有 Java 代码都是类的一部分，因此必须定义函数，使其属于某个类。属于类的函数通常称为“方法”。在整门课程中，我们会交替使用这两个术语。与上述代码等价的 Java 程序如下：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">LargerDemo</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">larger</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">y</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">larger</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>这里的新语法是使用关键字 <code>public static</code> 声明方法，它与 Python 的 <code>def</code> 关键字大致相当。下一章将看到其他声明方法的方式。</p>
+<p>这里给出的 Java 代码看上去确实冗长得多！你可能认为这种编程语言会拖慢你的速度；确实，短期内会如此。把这些东西想成我们尚未理解的安全设备。构建小程序时，一切似乎都多余。然而，构建大型程序时，我们会逐渐欣赏所有额外复杂性带来的价值。</p>
+<h3 id="code-style-comments-javadoc">代码风格、注释与 Javadoc</h3>
+<p>代码可以在许多方面很美。它可以简洁、巧妙、高效。初学者最容易忽视的代码方面之一是代码风格。作为初学者编程时，往往一心只想让代码运行起来，不考虑日后是否还要阅读它，或是否需要长期维护它。</p>
+<p>在本课程中，我们将努力保持代码可读。良好代码风格最重要的一些特征是：</p>
+<ul>
+<li>风格一致（空格、变量命名、花括号风格等）。</li>
+<li>大小适当（行不要过宽，源文件不要过长）。</li>
+<li>描述性命名（变量、函数、类），例如使用 <code>year</code> 或 <code>getUserName</code> 这样的变量或函数名，而非 <code>x</code> 或 <code>f</code>。</li>
+<li>避免重复代码：几乎不应有两个除了少许改动外几乎完全相同的重要代码块。</li>
+<li>在适当处添加注释。Java 中的行注释使用分隔符 <code>//</code>。块注释（又称多行注释）使用 <code>/*</code> 和 <code>*/</code>。</li>
+</ul>
+<p>黄金法则是：编写代码时，要让陌生人也容易理解。</p>
+<p>这是本课程的官方<a href="https://sp19.datastructur.es/materials/guides/style-guide.html">代码风格指南</a>，值得一看！</p>
+<p>我们经常愿意付出轻微的性能代价，只为让代码更容易<a href="https://en.wikipedia.org/wiki/Grok">理解</a>。后续章节将重点介绍相关示例。</p>
+<p><strong>注释</strong></p>
+<p>我们鼓励你编写自文档化的代码，即选择能够让人轻易准确了解其作用的变量名和函数名。然而，这并不总是足够。例如，如果正在实现复杂算法，可能需要添加注释来描述代码。应审慎使用注释。</p>
+<p>特别需要注意的是，所有方法和几乎所有类都应使用所谓的 <a href="https://en.wikipedia.org/wiki/Javadoc">Javadoc</a> 格式在注释中加以描述。在 Javadoc 注释中，块注释以额外一个星号开始，例如 <code>/**</code>，并且注释通常（但并非总是）包含描述性标记。</p>
+<p>以下是一个没有标记的示例：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">LargerDemo</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="cm">/** 返回 x 和 y 中较大的值。 */</span><span class="w">           </span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">larger</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">y</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">larger</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>广泛使用的 <a href="http://docs.oracle.com/javase/8/docs/technotes/tools/windows/javadoc.html">javadoc 工具</a> 可用于生成代码的 HTML 描述。后续章节将看到示例。</p>
+<h2 id="14-exercises">1.4 练习</h2>
+<ol>
+<li><strong>对/错</strong>：在 Java 中，所有变量、参数和方法都必须具有已声明的类型，并且类型永远不能改变。</li>
+<li>假设有一个函数 <code>smaller(a, b)</code>，它接受两个 <code>int</code> 参数 <code>a</code> 和 <code>b</code>，并返回二者中较小的一个。表达式 <code>String x = smaller(10, 20) + 3;</code> 会输出什么？</li>
+<li>选择 Java 中所有正确的陈述：
+   * 所有代码都必须是类的一部分。
+   * 代码段的开始和结束使用花括号 <code>{}</code> 分隔。
+   * Java 中的所有语句都以分号 <code>;</code> 结尾。
+   * 想要运行的任何代码都必须位于函数 <code>public static void main(String[] args)</code> 中。</li>
+</ol>
+<details>
+<summary>解答</summary>
+
+1. 对。更多信息请参见“静态类型”。
+2. 这行代码会导致编译错误，因为声明的类型 `String` 与 `smaller` 的返回类型以及加上 `3` 后的类型不兼容，后者将是 `int`。
+3. 以下所有陈述均正确。
+
+</details>
+<div class="nav">
+  <span></span>
+  <a class="next" href="chapters/02_2.-defining-and-using-classes.html"><span class="label">下一章</span>2. 定义和使用类</a>
+</div>
+</main>
+</div>
+</body>
+</html>

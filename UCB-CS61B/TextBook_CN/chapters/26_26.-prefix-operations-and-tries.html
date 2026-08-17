@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>26. 前缀操作与 Trie · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html" class="active">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="26-prefix-operations-and-tries">26. 前缀操作与 Trie</h1>
+<h2 id="261-introduction-to-tries">26.1 Trie 简介</h2>
+<p>首先考虑对当前 HashMap 实现的一项潜在改进。&#x20;</p>
+<p>HashMap 已经极快。对于可调整大小的分离链表哈希表，<code>contains(x)</code> 方法的运行时间为 $$\Theta (1)$$（假设均匀分布），<code>add(x)</code> 方法的运行时间也为 $$\Theta(1)$$（假设均匀分布且采用均摊分析）。这通常已是我们所能做到的最好结果，但如果对存储的数据有一些额外了解，就可能更快。&#x20;</p>
+<h5 id="special-case-1-character-keyed-map">特殊情况 1：以字符为键的映射</h5>
+<p>如果知道键<em>仅</em>为 ASCII 字符，就可以不用通用 HashMap，而改用数组，其中数组的每个索引都对应一个特定 ASCII 字符：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">DataIndexedCharMap</span><span class="o">&lt;</span><span class="n">V</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">V</span><span class="o">[]</span><span class="w"> </span><span class="n">items</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">DataIndexedCharMap</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">R</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">V</span><span class="o">[]</span><span class="p">)</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Object</span><span class="o">[</span><span class="n">R</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">put</span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="n">V</span><span class="w"> </span><span class="n">val</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">items</span><span class="o">[</span><span class="n">c</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">val</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">V</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">items</span><span class="o">[</span><span class="n">c</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>上面是接受字符键的映射的一种可能实现。R 表示可能字符的数量（例如 ASCII 为 128）。我们不再需要存储可能影响运行时间的任何桶（代价是额外内存）。我们知道数据将均匀分布。&#x20;</p>
+<h5 id="special-case-2-string-keyed-map">特殊情况 2：以字符串为键的映射</h5>
+<p>假设知道键始终是字符串。可以使用一种称为 Trie 的特殊数据结构。此数据结构将字符串的每个字母作为树中的节点存储。它在获取单词、添加单词及某些特殊字符串操作方面性能极佳。&#x20;</p>
+<h4 id="trie-demo">Trie 演示</h4>
+<p>假设要存储单词 "sam"、"sad"、"sap"、"same"、"a" 和 "awls"。我们希望创建一个数据结构，允许添加这些单词，并明确集合包含这些单词而不包含它们的任何后缀或前缀。&#x20;</p>
+<p>Trie 有几个关键思想：</p>
+<ul>
+<li>每个节点只存储一个字母。</li>
+<li>多个键可以共享节点。</li>
+</ul>
+<p>考虑一个已经包含单词 "sam" 和 "sad" 的 Trie：</p>
+<figure><img src="/files/gRDcXkSJfZkICnWxRI1g" alt=""><figcaption></figcaption></figure>
+
+<p>添加单词 "sap" 时，可以利用 Trie 中已经有前缀 "sa" 这一事实：</p>
+<figure><img src="/files/aWt9q51KMhcZNICQmWxj" alt=""><figcaption></figcaption></figure>
+
+<p>添加 "same" 遵循类似过程。Trie 中有前缀 "sam"，因此可以利用它：</p>
+<figure><img src="/files/izbkFERUObdn4t0TYvF8" alt=""><figcaption></figcaption></figure>
+
+<p>添加 "a" 时，第一反应可能是在根与 Trie 中现有的 "a" 之间添加一条边：</p>
+<figure><img src="/files/AJ8ThhP6T4z4ZeeCfJTd" alt=""><figcaption></figcaption></figure>
+
+<p>然而，这种方式有些误导性，因为我们不知道 "a" 是否是单词 "ame" 的开头。相反，我们创建一个全新的节点：</p>
+<figure><img src="/files/43xKIqokrEUQqX5VEl8w" alt=""><figcaption></figcaption></figure>
+
+<p>现在添加 "awls" 时，只需使用利用前缀 "a" 的类似过程：</p>
+<figure><img src="/files/QvAln3TaQwD6zszGotfT" alt=""><figcaption></figcaption></figure>
+
+<p>这已经看起来很不错！可以在 Trie 中非常清晰地看到添加的单词。但存在一个问题。Trie 中应当<em>仅</em>包含单词 "sam"、"sad"、"sap"、"same"、"a" 和 "awls"。使用当前结构，无法确定哪些前缀应被视为在 Trie 中，哪些不应如此。例如，希望前缀 "sam" 在 Trie 中，但不希望 "awl" 或 "aw" 被视为在 Trie 中。&#x20;</p>
+<p>为解决此问题，将每个字符串的最后一个字符<em>着色</em>为蓝色，以表示有一个单词以该字符结束：</p>
+<figure><img src="/files/piGwn8BVMOA8tP79gfLY" alt=""><figcaption></figcaption></figure>
+
+<p>现在完成了！要搜索，我们从根遍历 Trie，在向下移动时比较所搜索字符串的每个字符。因此，只有两种找不到字符串的情况：最终节点是白色，或从树上掉出去了。</p>
+<p>示例：</p>
+<ul>
+<li><code>contains("sam")</code>：true，蓝色节点</li>
+<li><code>contains("sa")</code>：false，白色节点</li>
+<li><code>contains("a")</code>：true，蓝色节点</li>
+<li><code>contains("saq")</code>：false，从树上掉出</li>
+</ul>
+<h4 id="tries-as-maps">将 Trie 用作映射</h4>
+<p>如果还在节点中存储数据，Trie 也可以是映射。例如，可以让每个蓝色节点还保存一个数字，表示该单词的出现次数。&#x20;</p>
+<h4 id="summary">总结</h4>
+<p>在<a href="http://www.cs.princeton.edu/courses/archive/spring15/cos226/demo/52DemoTrie.mov">这里</a>查看创建 Trie 映射的动画演示。</p>
+<h2 id="262-trie-implementation">26.2 Trie 实现</h2>
+<p>{% embed url="<a href="https://www.youtube.com/watch?ab_channel=JoshHug&amp;v=DqfZ4BEVDgk">https://www.youtube.com/watch?ab_channel=JoshHug&amp;v=DqfZ4BEVDgk</a>" %}</p>
+<p>现在，我们将讲解 Trie 的一种实现。第一种方案是每个节点存储一个字母、其子节点和一种颜色。由于知道每个节点键都是字符，可以使用前面定义的 <code>DataIndexedCharMap</code> 类映射到节点的所有子节点。请记住，每个节点的子节点数至多为可能字符数量。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">TrieSet</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">R</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">128</span><span class="p">;</span><span class="w"> </span><span class="c1">// ASCII</span>
+<span class="w">   </span><span class="kd">private</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">root</span><span class="p">;</span><span class="w">    </span><span class="c1">// Trie 的根</span>
+
+<span class="w">   </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="kd">private</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">ch</span><span class="p">;</span><span class="w">  </span>
+<span class="w">      </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">isKey</span><span class="p">;</span><span class="w">   </span>
+<span class="w">      </span><span class="kd">private</span><span class="w"> </span><span class="n">DataIndexedCharMap</span><span class="w"> </span><span class="n">next</span><span class="p">;</span>
+
+<span class="w">      </span><span class="kd">private</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">blue</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">R</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">         </span><span class="n">ch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c</span><span class="p">;</span><span class="w"> </span>
+<span class="w">         </span><span class="n">isKey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">blue</span><span class="p">;</span>
+<span class="w">         </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">DataIndexedCharMap</span><span class="o">&lt;</span><span class="n">Node</span><span class="o">&gt;</span><span class="p">(</span><span class="n">R</span><span class="p">);</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">   </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>请注意，对于任意给定节点，如果树中的节点子节点相对较少，该节点的 DataIndexedCharMap 对象将大多为 null 值。对于仅有一个子节点的节点，将有 128 个链接，其中 127 个等于 null，只有 1 个被使用。这意味着浪费了大量额外空间！后面将探索替代表示。</p>
+<p>由此可以得出另一个重要观察：每个链接当且仅当该字符<strong>存在</strong>时才对应一个字符。因此，可以移除 Node 的字符变量，改为根据字符在父 <code>DataIndexedCharMap</code> 中的位置确定其值。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">TrieSet</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">R</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">128</span><span class="p">;</span><span class="w"> </span><span class="c1">// ASCII</span>
+<span class="w">   </span><span class="kd">private</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">root</span><span class="p">;</span><span class="w">    </span><span class="c1">// Trie 的根</span>
+
+<span class="w">   </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="c1">// 不再需要 &#39;ch&#39; 实例变量</span>
+<span class="w">      </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">isKey</span><span class="p">;</span><span class="w">   </span>
+<span class="w">      </span><span class="kd">private</span><span class="w"> </span><span class="n">DataIndexedCharMap</span><span class="w"> </span><span class="n">next</span><span class="p">;</span>
+
+<span class="w">      </span><span class="kd">private</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">boolean</span><span class="w"> </span><span class="n">blue</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">R</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">         </span><span class="n">isKey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">blue</span><span class="p">;</span>
+<span class="w">         </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">DataIndexedCharMap</span><span class="o">&lt;</span><span class="n">Node</span><span class="o">&gt;</span><span class="p">(</span><span class="n">R</span><span class="p">);</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">   </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h4 id="performance">性能</h4>
+<p>给定一个含 N 个键的 Trie，Map／Set 操作的运行时间如下：</p>
+<ul>
+<li><code>add</code>: $$\Theta (1)$$&#x20;</li>
+<li><code>contains</code>: $$\Theta (1)$$</li>
+</ul>
+<p>为什么如此？Trie 中有多少项目并不重要，运行时间始终与键的数量<em>无关</em>。在最坏情况下只遍历一个键的长度，这与 Trie 中键的数量无关。因此，用更适当的度量来分析运行时间：L，即所搜索键的长度：</p>
+<ul>
+<li><code>add</code>: $$\Theta (L)$$</li>
+<li><code>contains</code>: $$\Theta (L)$$</li>
+</ul>
+<p>我们已实现常数运行时间，无需担心均摊调整大小时间或键的均匀分布！唯一问题是，如上所述，当前设计在内存方面极其浪费，因为每个节点都包含每个字符的数组，即使该字符不存在。</p>
+<h4 id="improvement-child-tracking">改进：子节点跟踪</h4>
+<p>{% embed url="<a href="https://www.youtube.com/watch?ab_channel=JoshHug&amp;v=NTdJQB8yr2I">https://www.youtube.com/watch?ab_channel=JoshHug&amp;v=NTdJQB8yr2I</a>" %}</p>
+<p>为解决浪费空间的问题，让我们探索两种可能方案：</p>
+<ul>
+<li><em>替代方案 #1</em>：基于哈希表的 Trie。它不会创建包含 128 个位置的数组，而是初始化默认值，仅在必要时依据负载因子调整数组大小。</li>
+<li><em>替代方案 #2</em>：基于 BST 的 Trie。同样，它只会在必要时创建子节点指针，并将子节点存储在 BST 中。需要考虑在此 BST 中搜索的运行时间，但这不是坏方法。</li>
+</ul>
+<p>实现 Trie 时，必须为子节点选择一个映射。Map 是一种 ADT，因此还必须选择映射的底层实现。这向我们重申了什么？实现与试图创建的 ADT 之间存在<strong>抽象</strong>屏障。这个抽象屏障让我们能在满足 ADT 行为时利用每种实现所提供的优势。让我们考虑每项优势：</p>
+<ul>
+<li>DataIndexedCharMap</li>
+<li>空间：每个节点 128 个链接</li>
+<li>运行时间：$$\Theta (1)$$</li>
+<li>BST</li>
+<li>空间：每个节点 $$C$$ 个链接，其中 $$C$$ 为子节点数量</li>
+<li>运行时间：O(log$$R$$)，其中 $$R$$ 是字母表大小</li>
+<li>哈希表</li>
+<li>空间：每个节点 $$C$$ 个链接，其中 $$C$$ 为子节点数量</li>
+<li>运行时间：O($$R$$)，其中 $$R$$ 是字母表大小</li>
+</ul>
+<p>注：BST 和哈希表中每个链接的成本更高；R 是固定数（这意味着可以认为运行时间是常数）。</p>
+<p>可以得到几个要点。内存与效率之间存在轻微权衡（BST／哈希表与 DataIndexedCharMap 相比）。Trie 操作的运行时间仍然是常数，没有任何限定。Trie 在一些特殊操作中尤其出色。</p>
+<h2 id="263-trie-string-operations">26.3 Trie 字符串操作</h2>
+<p>Trie 让我们能够进行常数时间的查找和插入，但它们并不总是优于 BST 和哈希表。对于任何字符串，都必须遍历每个字符，而在 BST 和哈希表中可以立即访问整个字符串。不过，Trie 在字符串操作的特定应用中<em>更加</em>有用。</p>
+<p>{% embed url="<a href="https://www.youtube.com/watch?ab_channel=JoshHug&amp;v=wOrSoyxlXXg">https://www.youtube.com/watch?ab_channel=JoshHug&amp;v=wOrSoyxlXXg</a>" %}</p>
+<p>&#x20;Trie 的主要吸引力是能够高效支持诸如<em>前缀匹配</em>等特定字符串操作。你可以想象为什么 Trie 能让这非常高效！假设要查找 longestPrefixOf。只需取得所查找的单词，将每个字符与 Trie 中的字符比较，直到无法继续。类似地，如果想要 keyWithPrefix，可以遍历到前缀结尾，并返回 Trie 中所有剩余键。</p>
+<p>让我们尝试定义一个返回 Trie 中所有键的 <code>collect</code> 方法。伪代码如下：</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">collect</span><span class="ss">()</span>:
+<span class="w">    </span><span class="nv">Create</span><span class="w"> </span><span class="nv">an</span><span class="w"> </span><span class="nv">empty</span><span class="w"> </span><span class="nv">list</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">results</span><span class="w"> </span><span class="nv">x</span>
+<span class="w">    </span><span class="k">For</span><span class="w"> </span><span class="nv">character</span><span class="w"> </span><span class="nv">c</span><span class="w"> </span><span class="nv">in</span><span class="w"> </span><span class="nv">root</span>.<span class="k">next</span>.<span class="nv">keys</span><span class="ss">()</span>:
+<span class="w">        </span><span class="k">Call</span><span class="w"> </span><span class="nl">colHelp</span><span class="ss">(</span><span class="nv">c</span>,<span class="w"> </span><span class="nv">x</span>,<span class="w"> </span><span class="nv">root</span>.<span class="k">next</span>.<span class="nv">get</span><span class="ss">(</span><span class="nv">c</span><span class="ss">))</span>
+<span class="w">    </span><span class="k">Return</span><span class="w"> </span><span class="nv">x</span>
+
+<span class="nv">colHelp</span><span class="ss">(</span><span class="nv">String</span><span class="w"> </span><span class="nv">s</span>,<span class="w"> </span><span class="nv">List</span><span class="o">&lt;</span><span class="nv">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nv">x</span>,<span class="w"> </span><span class="nv">Node</span><span class="w"> </span><span class="nv">n</span><span class="ss">)</span>:
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nv">n</span>.<span class="nv">isKey</span>:
+<span class="w">        </span><span class="nv">x</span>.<span class="nv">add</span><span class="ss">(</span><span class="nv">s</span><span class="ss">)</span>
+<span class="w">    </span><span class="k">For</span><span class="w"> </span><span class="nv">character</span><span class="w"> </span><span class="nv">c</span><span class="w"> </span><span class="nv">in</span><span class="w"> </span><span class="nv">n</span>.<span class="k">next</span>.<span class="nv">keys</span><span class="ss">()</span>:
+<span class="w">        </span><span class="k">Call</span><span class="w"> </span><span class="nl">colHelp</span><span class="ss">(</span><span class="nv">s</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nv">c</span>,<span class="w"> </span><span class="nv">x</span>,<span class="w"> </span><span class="nv">n</span>.<span class="k">next</span>.<span class="nv">get</span><span class="ss">(</span><span class="nv">c</span><span class="ss">))</span>
+</code></pre></div>
+
+<p>首先在父函数中初始化值，然后创建一个递归辅助函数，以在递归调用中携带更多参数。仅当当前字符串是键时才添加它；否则将字符连接到当前遍历的字符串／路径，并对下一个子节点调用辅助函数。</p>
+<p>现在可以尝试编写 <code>keysWithPrefix</code> 方法，它返回所有包含作为参数传入前缀的键。我们将大量借用上面的 collect 方法。</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">keysWithPrefix</span><span class="ss">(</span><span class="nv">String</span><span class="w"> </span><span class="nv">s</span><span class="ss">)</span>:
+<span class="w">    </span><span class="nv">Find</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="k">end</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">prefix</span>,<span class="w"> </span><span class="nv">alpha</span>
+<span class="w">    </span><span class="nv">Create</span><span class="w"> </span><span class="nv">an</span><span class="w"> </span><span class="nv">empty</span><span class="w"> </span><span class="nv">list</span><span class="w"> </span><span class="nv">x</span>
+<span class="w">    </span><span class="k">For</span><span class="w"> </span><span class="nv">character</span><span class="w"> </span><span class="nv">in</span><span class="w"> </span><span class="nv">alpha</span>.<span class="k">next</span>.<span class="nv">keys</span><span class="ss">()</span>:
+<span class="w">        </span><span class="k">Call</span><span class="w"> </span><span class="nl">colHelp</span><span class="ss">(</span><span class="s2">&quot;sa&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nv">c</span>,<span class="w"> </span><span class="nv">x</span>,<span class="w"> </span><span class="nv">alpha</span>.<span class="k">next</span>.<span class="nv">get</span><span class="ss">(</span><span class="nv">c</span><span class="ss">))</span>
+<span class="w">    </span><span class="k">Return</span><span class="w"> </span><span class="nv">x</span>
+</code></pre></div>
+
+<h4 id="autocomplete">自动补全</h4>
+<p>在任何搜索浏览器中输入内容时，例如 Google，总会有对你即将输入内容的建议。这极其有用和方便。假设要搜索 "你好吗"，如果只在 Google 中输入 "你"，会看到它建议了这个确切查询。</p>
+<p>实现这一点的一种方法是使用 Trie！我们将构建从字符串到值的映射。</p>
+<ul>
+<li>值将表示 Google 认为该字符串有多重要（可能是频率）</li>
+<li>由于字符串共享节点，可高效存储数十亿个字符串，减少浪费性的重复</li>
+<li>当用户输入查询时，可以调用 <code>keysWithPrefix(x)</code> 方法并返回值最高的 10 个字符串</li>
+</ul>
+<p>此系统的一个主要缺陷是用户输入短字符串时。可以想象，具有该输入前缀的键数量可能达数百万，而实际只需要 10 个。解决方案之一是在每个节点中存储子字符串的最佳值。之后可以按最佳值的顺序考虑子节点。</p>
+<p>另一项优化是合并冗余节点。这会得到“基数 Trie”，它在每个节点中保存字符以及字符串。我们不会深入讨论它。</p>
+<h4 id="summary_1">总结</h4>
+<p>了解所存储数据的类型，能够极大助力创建高效数据结构。特别是实现 Map 和 Set 时，如果知道所有键都是 String，就可以使用 Trie：</p>
+<ul>
+<li>从理论上说，Trie 的搜索和插入性能优于哈希表或平衡搜索树</li>
+<li>Trie 每个节点的子节点有三种存储实现。这三种都可以，但哈希表最自然</li>
+<li><em>DataIndexedCharMap</em>（缺点：过度占用空间；优点：速度高效）</li>
+<li><em>茂密 BST</em>（缺点：子节点搜索较慢；优点：空间高效）</li>
+<li><em>哈希表</em>（缺点：每个链接成本较高；优点：空间高效）</li>
+<li>Trie 在实践中可能不一定更快，但支持其他实现不支持的特殊字符串操作</li>
+<li>由于 Trie 按字符存储，因此可轻松实现 <code>longestPrefixOf</code> 和 <code>keysWithPrefix</code></li>
+<li><code>keysWithPrefix</code> 允许存在自动补全等算法，可通过优先队列进行优化。</li>
+</ul>
+<table><thead><tr><th>名称</th><th width="142.33333333333331">键类型</th><th>get(x)</th><th></th></tr></thead><tbody><tr><td>平衡 BST</td><td>可比较</td><td><span class="math">\Theta (log N)</span></td><td><span class="math">\Theta (log N)</span></td></tr><tr><td>RSC 哈希表</td><td>可哈希</td><td><span class="math">\Theta (1)^{\dag}</span></td><td><span class="math">\Theta (1)^{*\dag}</span></td></tr><tr><td>数据索引数组</td><td>字符</td><td><span class="math">\Theta (1)</span></td><td><span class="math">\Theta (1)</span></td></tr><tr><td>Trie（BST、HT、DICM）</td><td>字符串</td><td><span class="math">\Theta (1)</span></td><td><span class="math">\Theta (1)</span></td></tr></tbody></table>
+
+<p>*：平均情况，$$\dag$$：项目均匀分布</p>
+<h2 id="264-summary">26.4 总结</h2>
+<p><em>搜索问题</em>是存储一组对象，使其能够被快速检索（即如何实现 Map 或 Set）。特别地，我们感兴趣的是按字母或数字搜索。</p>
+<h3 id="terminology">术语</h3>
+<ul>
+<li>字符串键长度通常以 L 表示。</li>
+<li>字母表大小通常以 R 表示。</li>
+</ul>
+<h3 id="tries">Trie</h3>
+<p>掌握如何在 Trie 中插入和搜索项目。知道 Trie 节点通常不包含字母，而字母隐式存储在边链接上。知道有多种方式存储这些链接，其中最快但最耗内存的方式是使用大小为 R 的数组。我们称此类 Trie 为 R 路 Trie。</p>
+<p><strong>Trie 的优势。</strong>Trie 查找时间非常快，因为只会查看与待检索数据中字符数量相同的字符数。不过，其主要优势是能够高效支持其他 map/set 实现不支持的各种操作，包括：</p>
+<ul>
+<li>longestPrefixOf</li>
+<li>prefixMatches</li>
+<li>拼写检查</li>
+</ul>
+<h2 id="265-exercises">26.5 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>假设使用下列 Trie 表示映射。<code>get("sea")</code> 将返回什么？<code>get("sell")</code> 又如何？</li>
+</ol>
+<figure><img src="/files/BY4Ypd4wNBxd7GZge6uz" alt=""><figcaption></figcaption></figure>
+
+<ol start="2">
+<li>考虑下方基于 Trie 的集合。<code>keysWithPrefix("sp")</code> 返回什么？此次调用期间访问了哪些节点？</li>
+</ol>
+<p><img alt="" src="/files/xv47iwVJ0RDMFfWbbz42" /></p>
+<ol start="3">
+<li>在 Trie 中搜索单个单词的最坏情况运行时间是什么？令 $$R$$ 为字母表大小，$$N$$ 为 Trie 中项目数量，$$L$$ 为所操作单词的长度。</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+`sea` 在值为 6 的节点处结束。`sell` 不存在于 Trie 中（因为它未在带有 `l` 的节点处结束），所以 `get` 操作返回 null。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+`keysWithPrefix` 沿前缀走到前缀的最后一个字母，然后从该节点执行 DFS 以获取所有子节点。&#x20;
+
+在此过程中，它遍历节点 `s, p, i, t, e, y`。最终返回值为 `spit, spite, spy`。
+
+</details>
+
+<details>
+
+<summary>问题 3</summary>
+
+$$\Theta(L)$$。在最坏情况下，该单词是 Trie 中某个其他单词的前缀，但它本身并不存在于 Trie 中。在这种情况下，我们会遍历该单词的所有字母。
+
+</details>
+
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>比较向 LLRB、哈希表和 R 路 Trie 插入一个单词所需的最坏情况字符比较次数。令 $$R$$ 为字母表大小，$$N$$ 为 Trie 中项目数量，$$L$$ 为任意单词的最大长度。</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+**LLRB**：我们总是在 LLRB 的底部插入，因此需要 $$\Theta(\log N)$$ 次比较来确定新节点的位置。每次单词比较最多进行 $$L$$ 次字符比较。因此共有 $$\Theta(L \log N)$$ 次比较。
+
+**哈希表**：在最坏情况下，所有项目都哈希到同一桶。插入时，必须将一个单词与桶中所有其他单词比较是否相等。假设该桶有 $$N$$ 个项目，这需要 $$\Theta(LN)$$ 次比较。
+
+**R 路 Trie**：在最坏情况下，我们沿着或创建 $$L$$ 个节点到达单词结尾。因此最多有 $$\Theta(L)$$ 次比较。
+
+</details>
+<div class="nav">
+  <a href="chapters/25_25.-minimum-spanning-trees.html"><span class="label">上一章</span>25. 最小生成树</a>
+  <a class="next" href="chapters/27_27.-software-engineering-i.html"><span class="label">下一章</span>27. 软件工程 I</a>
+</div>
+</main>
+</div>
+</body>
+</html>

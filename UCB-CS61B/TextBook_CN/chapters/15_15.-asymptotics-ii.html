@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15. 渐近分析 II · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html" class="active">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="15-asymptotics-ii">15. 渐近分析 II</h1>
+<h2 id="151-for-loops">15.1 for 循环</h2>
+<p>现在已经看过一些运行时间分析，让我们完成一些更困难的示例。目标是练习运行时间分析所涉及的模式和方法。这可能是个难以掌握的概念，因此练习越多越好。</p>
+<h3 id="example-one">示例一：</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=SlBSvazddmk">https://www.youtube.com/watch?v=SlBSvazddmk</a>" %}</p>
+<p>上次我们看到了函数 dup1，它检查列表中是否有任意条目首次重复：</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">N</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="na">length</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">N</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+<span class="w">   </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">N</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">A</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">A</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">)</span>
+<span class="w">         </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+</code></pre></div>
+
+<p>我们有两种分析运行时间的方法：</p>
+<ol>
+<li>计数操作数量</li>
+<li>几何可视化</li>
+</ol>
+<h4 id="method-1-count-number-of-operations">方法 1：计数操作数量</h4>
+<p>由于主要的重复操作是比较器，我们将计算必须发生的 <strong>"=="</strong> 操作数量。</p>
+<p>外层循环第一次执行时，内层循环将运行 $$N-1$$ 次。第二次将运行 $$N-2$$ 次。之后是 $$N-3$$、$$N-4$$，……，直到 i = $$N - 1$$ 时内层循环恰好运行 $$1$$ 次。在最坏情况下，我们必须遍历每个条目，外层循环运行 $$N$$ 次。</p>
+<p>令 $$C$$ = 已发生的 "==" 操作总数。比较次数为：</p>
+<p>$$
+C = 1 + 2 + 3 + ... + (N - 3) + (N - 2) + (N - 1) = N(N-1)/2
+$$</p>
+<p>其中 $$N(N-1)/2$$ 属于 $$N^2$$ 函数族。</p>
+<p>由于 "==" 是常数时间操作，最坏情况下的总体运行时间为 $$\theta(N^2)$$。</p>
+<h4 id="method-2-geometric-visualization">方法 2：几何可视化</h4>
+<p>我们也可以从几何视角来分析。</p>
+<p>让我们在 $$i,j$$ 组合的网格中画出使用 == 操作的位置：</p>
+<p><img alt="" src="/files/qJzXXVI7VeXs3FM4SmJt" /></p>
+<p>我们看到，== 操作的数量等于边长为 $$N - 1$$ 的直角三角形的<em>面积</em>。由于面积属于 $$N^2$$​​ 函数族，我们再次得出总体运行时间为 $$\theta(N^2)$$。</p>
+<h3 id="example-2">示例 2：</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=sFUkCiswzXc">https://www.youtube.com/watch?v=sFUkCiswzXc</a>" %}</p>
+<p>接下来我们看一个更复杂的示例。考虑下列具有类似嵌套 for 循环的函数：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">printParty</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">N</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">N</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">i</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">         </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;hello&quot;</span><span class="p">);</span><span class="w">   </span>
+<span class="w">         </span><span class="kt">int</span><span class="w"> </span><span class="n">ZUG</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">   </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>外层循环每次通过将 <code>i</code> <em>乘以</em> 2 来推进。内层循环从 0 运行到 <code>i</code> 的当前值。循环中的两个操作都是常数时间，因此我们可以问：<strong>“对于给定的 N 值，这会打印多少次 \"hello\"？”</strong></p>
+<p>上面的可视化工具帮助我们理解了 dup1 的运行时间，因此这里也使用类似的方法。我们将布置嵌套 for 循环的网格，然后在下方追踪给定 N 所需的打印语句总数。</p>
+<p>如果 N 为 1，<code>i</code> 只会达到 1，而由于 0 &lt; 1，<code>j</code> 只能为 0。因此只有一条打印语句：</p>
+<figure><img src="/files/ZyNh3tdBFf2ND7FWlRFd" alt=""><figcaption><p>N = 1 时的可视化</p></figcaption></figure>
+
+<p>如果 N 为 2，下一次循环时 <code>i</code> 将为 $$1*2 = 2,$$ 而 <code>j</code> 可以达到 1。打印语句总数将为 3 = 1（来自第一次循环）+ 2（来自第二次循环）。</p>
+<figure><img src="/files/M2KrDKcNqhdFn6F1T5og" alt=""><figcaption><p>N = 2 时的可视化</p></figcaption></figure>
+
+<details>
+
+<summary>概念检查：当 N = 3 时会发生什么？</summary>
+
+第二次循环后，$$i = 2 \* 2 = 4$$，它大于 $$N$$，因此外层循环不会继续，并且与 N = 2 时一样，在 `i = 2` 后结束。
+
+N = 3 的打印语句数量与 N = 2 相同。
+
+下一个变化出现在 N=4：当 i = 4 时有 4 次打印，当 i = 2 时有 3 次打印，当 i = 1 时有 1 次打印（请记住，`i` 永远不会等于 3）。因此总计为 7。
+
+<img src="/files/U74GkCv2cbUSkaUh4y1X" alt="" data-size="original">
+
+</details>
+
+<p>&#x20;我们可以继续填充图示，以获得更完整的图景。下图展示到 N = 18：</p>
+<figure><img src="/files/kOeDnI6F91NOo46Lyhex" alt=""><figcaption><p>N = 18 的可视化</p></figcaption></figure>
+
+<p>如果我们将循环每个阶段的所有计数相加，就会发现打印语句的数量为：</p>
+<p>$$
+C(N) = 1 + 2 + 4 + ... + N
+$$</p>
+<p>（当 N 是 2 的幂时。）</p>
+<p>同样，我们可以用两种方式思考这个问题。既然已经在使用图形方法，就先从它开始。</p>
+<h4 id="method-1-finding-the-bound-visually">方法 1：通过可视化确定界</h4>
+<p>如果我们绘制 0.5 N 的轨迹（下方虚线）、4N 的轨迹（上方虚线）以及 $$C(N)$$ 本身（红色阶梯线），就会看到 C(N) 完全受限于这两条虚线之间。</p>
+<figure><img src="/files/SNvPd0FBt8HMQtaNttSe" alt=""><figcaption></figcaption></figure>
+
+<p>因此，按照定义，运行时间也必定是线性的：$$\theta(N)$$。</p>
+<h4 id="method-2-finding-the-bound-mathematically">方法 2：通过数学确定界</h4>
+<p>我们可以通过数学的力量求解上面的方程，得到相同的结果：</p>
+<p>$$
+C(N) = 1 + 2 + 4 + ... + N = 2N - 1
+$$</p>
+<p>&#x20;同样，这里假设 N 是 2 的幂。</p>
+<p>例如，当 $$N = 8$$ 时：</p>
+<p>$$
+C(N) = 1 + 2 + 4 + 8 = 15 = 2*8 - 1
+$$</p>
+<p>去掉低阶项和乘法常数后，我们知道 $$2N - 1$$ 属于线性函数族，因此运行时间为 $$\theta(N)$$。</p>
+<p>现在我们得到了下方绘制的红色阶梯线的一个更精确值，即 $$2N$$。</p>
+<figure><img src="/files/yLncLL1SBa68h0mmPGpF" alt=""><figcaption><p>2N 的图像，受 0.5N 与 4N 限制</p></figcaption></figure>
+
+<h3 id="techniques-no-magic-shortcuts">技巧：没有神奇的捷径</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?themeRefresh=1&amp;v=zWQwIHqlyuc">https://www.youtube.com/watch?themeRefresh=1&amp;v=zWQwIHqlyuc</a>" %}</p>
+<p>如果有某种神奇的方法，只需看一眼算法就能<em>知道</em>其运行时间，那就太好了。如果所有嵌套 for 循环的运行时间都是 $$N^2$$，那就更好了。</p>
+<p>不幸的是，并非如此。我们知道这一点，因为上面刚刚完成了两个嵌套 for 循环示例，它们各自具有<em>不同</em>的运行时间。</p>
+<p>归根结底，运行时间分析<strong>没有捷径</strong>。它需要仔细思考。不过，有一些有用的技巧和知识：</p>
+<ul>
+<li><strong>求精确和</strong></li>
+<li><strong>列举示例</strong></li>
+<li><strong>绘图</strong></li>
+</ul>
+<p>上面我们使用了其中的每一种技巧。</p>
+<p>上面的示例还使用了两个你会经常见到的重要求和：</p>
+<ul>
+<li><strong>前若干自然数之和</strong>：$$1+2+3+...+Q=Q(Q+1)/2=Θ(Q ​2 ​​ )$$</li>
+<li><strong>前若干个 2 的幂之和</strong>：$$1+2+4+8+...+Q=2Q−1=Θ(Q)$$</li>
+</ul>
+<p>你已经在上面看到了这两种求和，它们会在运行时间分析中反复出现。</p>
+<h2 id="152-recursion">15.2 递归</h2>
+<p>既然已经分析了几个嵌套 for 循环，让我们来看看最喜欢的问题：递归。</p>
+<p>{% embed url="<a href="https://youtu.be/Ht6ySSoC0FM">https://youtu.be/Ht6ySSoC0FM</a>" %}</p>
+<p>考虑下面的递归函数 <code>f3</code>：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">f3</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">   </span><span class="k">return</span><span class="w"> </span><span class="n">f3</span><span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">f3</span><span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h5 id="what-does-this-function-do">这个函数做什么？</h5>
+<p>让我们考虑调用 <code>f3(4)</code> 的示例：</p>
+<ul>
+<li>第一次调用将返回 <code>f3(4-1) + f3(4-1)</code></li>
+<li>每次 <code>f3(3-1)</code> 调用都会分支为 <code>f3(2-1) + f3(2-1)</code></li>
+<li>接着，对于每次 <code>f3(2-1)</code> 调用，条件 <code>if (n &lt;= 1)</code> 都为真，因此将返回 1。</li>
+<li>最后我们观察到 1 被返回了 8 次，也就是说有 8 个 <code>f3(2-1)</code> 相加。</li>
+<li>因此，<code>f3(4)</code> 将返回 8。</li>
+</ul>
+<p>我们可以将其可视化为一棵树，其中每一层代表一次递归调用，每个节点的值代表函数的参数：</p>
+<figure><img src="/files/8GkzttIYRMtav9OthAmE" alt=""><figcaption><p>f3 递归调用的可视化</p></figcaption></figure>
+
+<p>你可以再做几个示例，并发现该函数返回 $$2^N-1$$​。将递归调用可视化对于理解函数的行为极其有用，我们将讨论几种确定递归函数运行时间的方法。</p>
+<h4 id="method-1-intuition">方法 1：直觉</h4>
+<p>根据下方的可视化，我们可以注意到，每当给 <code>n</code> 加一时，必须完成的工作量都会翻倍：</p>
+<figure><img src="/files/W0D8egJkG1SGF7qtUIVk" alt=""><figcaption></figcaption></figure>
+
+<p>因此，给 <code>n</code> 加一共 N 次意味着将工作量翻倍 N 次，运行时间的直觉答案便是 $$2^N$$。</p>
+<h4 id="method-2-algebra">方法 2：代数</h4>
+<p>处理这个问题的另一种方法是计数涉及的 <code>f3</code> 调用次数。利用上面相同的树形可视化，我们可以看到，每个递归层级中对 f3 的调用次数等于树的<em>每个递归层级的节点数</em>。例如，顶层对 <code>f3</code> 的调用次数为 1，第二层为 2，第三层为 4，依此类推。</p>
+<p>因此，f3 调用的总次数是每个递归层级节点数的<strong>和</strong>，可以表示为下列方程：</p>
+<p>$$
+C(N)=1+2+4+...+2^{N-1}
+$$</p>
+<p>应用前面见过的前若干个 2 的幂之和公式：</p>
+<p>$$
+1+2+4+8+...+Q=2Q−1
+$$</p>
+<p>用 $$2^{N-1}$$ 代替 $$Q$$，得到：</p>
+<p>$$
+C(N)=2Q−1=2(2^{N-1})-1=2^N-1
+​
+​​
+$$</p>
+<p><em>每次调用</em>期间的工作量都是常数，因此 <code>f3</code> 的总体运行时间为 $$\theta(2^N)$$。</p>
+<h4 id="method-3-recurrence-relation-out-of-scope">方法 3：递推关系（超出课程范围）</h4>
+<p>这种方法不是必读内容，且超出课程范围，但值得出于兴趣提及。</p>
+<p>我们可以使用“递推关系”而不是代数方法来计算调用次数。它看起来如下：</p>
+<p>$$
+C(1)=1 C(N) = 2C(N-1) + 1
+$$</p>
+<p>使用一种我们不会讲解、但你可以在幻灯片或网上阅读的方法展开它，我们会得到与上面类似的和。然后同样可将其化简为 $$2^N - 1$$，得到相同的 $$\theta(2^N)$$ 结果。</p>
+<h2 id="153-binary-search">15.3 二分查找</h2>
+<p>二分查找简介</p>
+<p>{% embed url="<a href="https://youtu.be/RfoP3xULk70">https://youtu.be/RfoP3xULk70</a>" %}
+熟悉二分查找
+{% endembed %}</p>
+<p>二分查找是在列表中查找特定项目的一种好方法。它要求列表已排序，并利用这一事实快速找到元素。</p>
+<p>要进行二分查找，我们从列表中间开始，检查它是否是所需元素。如果不是，则问：这个元素比目标元素大还是小？</p>
+<p>如果它更大，我们知道只需查看列表中包含较小元素的那一半。如果它太小，则只查看包含较大元素的那一半。这样，在每一步中都可以将剩余选项数减半，直到找到目标元素。</p>
+<p>最坏的情况是什么？所需元素根本不在列表中。这时我们会不断比较，直到排除列表的所有区域，不再有较大或较小的半部分。</p>
+<p>有关二分查找的动画，请参阅<a href="https://docs.google.com/presentation/d/1P4HKmsO3Aaugv7_U16jJN0UbfTEJi1uZUdi_WbIIGe0/edit#slide=id.g463de7561_042">这些幻灯片。</a></p>
+<p>二分查找的直觉运行时间是什么？花一点时间，使用你知道的工具来思考。</p>
+<p>我们从 $$N$$ 个选项开始，然后是 $$N/2$$，再是 $$N/4$$……，直到只剩 1 个。每次都将数组减半，因此最终必须执行总计 $$log_{2}(N)$$ 次操作。每个 $$log_{2}(N)$$ 操作，例如找到中间元素并与之比较，都需要常数时间。因此总体运行时间为 $$log_{2}(N)$$ 阶。</p>
+<p>但需要注意的是，每一步并不会<em>恰好</em>减半。如果数组长度为偶数且不存在“中间”元素，我们必须取较小或较大的部分。不过这是一种很好的直觉方法。</p>
+<p>接下来我们将进行精确分析。</p>
+<p>{% embed url="<a href="https://youtu.be/SPX408bkhgU">https://youtu.be/SPX408bkhgU</a>" %}
+对二分查找运行时间的更精确分析
+{% endembed %}</p>
+<p>为了精确计算二分查找的运行时间，我们将像之前一样计算操作数量。</p>
+<p>首先定义成本模型：使用递归二分查找调用次数。由于每次调用内部的操作数量为常数，调用次数将是唯一随输入大小变化的量，因此这是一个好的成本模型。</p>
+<p>如同之前所见，让我们对特定的 $$N$$ 进行一些示例计数。作为练习，请在继续前尝试填充此表：</p>
+<table><thead><tr><th width="97">N</th><th width="100">1</th><th width="100">2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th></tr></thead><tbody><tr><td><strong>计数</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table>
+
+<p>好的，结果如下：</p>
+<table><thead><tr><th>N</th><th width="100">1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th></tr></thead><tbody><tr><td><strong>计数</strong></td><td>1</td><td>2</td><td>2</td><td>3</td><td>3</td><td>3</td><td>3</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td></tr></tbody></table>
+
+<p>这些结果似乎支持我们上面对 $$log_{2}(N)$$ 的直觉。我们可以看到，只有当 $$N$$ 达到 2 的幂时，计数似乎才增加一。</p>
+<p>……但我们可以更精确：$$C(N)=\lfloor log_{2}(N)\rfloor +1$$（这些 L 形括号表示“下取整”函数，即将表达式结果向下舍入到最近整数。）</p>
+<p>有几个值得了解的性质（证明见下文）：</p>
+<ul>
+<li>$$\lfloor f(N) \rfloor=\Theta(f(N))$$</li>
+<li>$$\lceil f(N) \rceil=\Theta(f(N))$$</li>
+<li>$$log_{p}(N) = \Theta(log_{q}(N))$$</li>
+</ul>
+<p>最后一个性质本质上指出：对于对数运行时间，对数的底数完全无关紧要，因为就大 O 而言它们都是等价的（可通过对数换底看到这一点）。应用这些简化后，我们得到 $$\Theta(\lfloor log_{2}(N)\rfloor=\Theta(log(N))$$，正如直觉所预期。</p>
+<p><strong>示例证明：</strong>证明 $$\lfloor f(N) \rfloor=\Theta(f(N))$$</p>
+<p><strong>解答：</strong></p>
+<p>我们从下列不等式开始：</p>
+<p>$$
+f(N) - \frac{1}{2}\&lt;f(N)\le \lfloor f(N) + \frac{1}{2} \rfloor \le f(N) + \frac{1}{2}
+$$</p>
+<p>根据大 theta 规则，通过舍去常数来简化 $$f(N)-\frac{1}{2}$$ 和 $$f(N)+\frac{1}{2}$$，我们看到它们都是 $$f(N)$$ 阶。因此，$$\lfloor f(N) + \frac{1}{2} \rfloor$$ 受到两个 $$f(N)$$ 阶表达式的限制，因而也是 $$\Theta(f(N))$$。</p>
+<p><strong>练习：</strong></p>
+<ul>
+<li>证明 $$\lceil f(N) \rceil=\Theta(f(N))$$</li>
+<li>证明 $$log_{p}(N) = \Theta(log_{q}(N))$$</li>
+</ul>
+<p><strong>最后一个很酷的事实：</strong>对数时间非常好！它几乎和常数时间一样快，远优于线性时间。这正是我们喜欢二分查找、而不是在列表中逐个查找目标的原因。</p>
+<p>具体说明如下：</p>
+<table>
+<thead>
+<tr>
+<th>$$N$$</th>
+<th>$$log_{2}(N)$$</th>
+<th>典型运行时间（纳秒）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td>6.6</td>
+<td>1</td>
+</tr>
+<tr>
+<td>100,000</td>
+<td>16.6</td>
+<td>2.5</td>
+</tr>
+<tr>
+<td>100,000,000</td>
+<td>26.5</td>
+<td>4</td>
+</tr>
+<tr>
+<td>100,000,000,000</td>
+<td>36.5</td>
+<td>5.5</td>
+</tr>
+<tr>
+<td>100,000,000,000,000</td>
+<td>46.5</td>
+<td>7</td>
+</tr>
+</tbody>
+</table>
+<p>输入规模增长了 1 万亿倍，但运行时间只增长了约 7 倍！这说明 $$log(N)$$ 运行时间非常出色，尤其适用于大型输入。</p>
+<p><br></p>
+<h2 id="154-mergesort">15.4 归并排序</h2>
+<p>在最后一个示例中，我们将分析归并排序，另一种很酷的排序算法。</p>
+<p>{% embed url="<a href="https://youtu.be/3aRCQJxGwCQ">https://youtu.be/3aRCQJxGwCQ</a>" %}
+归并排序基础：合并两个有序列表。
+{% endembed %}</p>
+<p>首先，让我们回顾选择排序，它最初将被用作归并排序的构建模块。</p>
+<p>选择排序基于两个基本步骤：</p>
+<ul>
+<li>在未排序项目中找到最小项，将它移到前面，并将其“固定”在原位。</li>
+<li>使用选择排序对剩余未排序／未固定的项目进行排序。</li>
+</ul>
+<p>如果分析选择排序，我们会看到其运行时间为 $$\Theta(N^2)$$。</p>
+<p><strong>练习：</strong>为了确信选择排序具有 $$\Theta(N^2)$$ 运行时间，请使用几何方法（尝试画出每次排序调用时列表的状态）或计数操作。</p>
+<p>这里再引入一个概念：<strong>任意时间单位</strong>。虽然某件事所需的精确时间取决于机器、具体操作等，我们可以通过任意单位（AU）获得大致的时间概念。</p>
+<p>如果运行一次 $$N=6$$ 的选择排序，且运行时间为 $$N^2$$​​ 阶，它将需要约 36 AU。如果 $$N=64$$，它将需要约 2048 AU。我们不知道这 2048 AU 是纳秒、秒还是年，但可以相对地了解每种 $$N$$ 规模所需的时间。</p>
+<p>请保留这个想法，以供后续分析。</p>
+<p>现在有了选择排序，让我们谈谈<strong>合并。</strong></p>
+<p>假设我们有两个<strong>有序</strong>数组，想将它们合并为一个大的有序数组。我们可以将一个追加到另一个之后再重新排序，但那并没有利用每个数组已经有序这一事实。怎样才能利用这一点？</p>
+<p>事实证明，我们可以利用有序性更快地合并它们。最小元素必定位于两个列表之一的开头。因此比较这两个元素，并将较小元素放在新列表的开头。</p>
+<p>现在，下一个最小元素必定在两个列表之一的新开头。我们可以继续比较前两个元素，并将较小元素移动到正确位置，直到其中一个列表为空，然后将另一个列表的剩余部分复制到新列表的末尾。</p>
+<p>要查看这个想法的动画，<a href="https://docs.google.com/presentation/d/1mdCppuWQfKG5JUBHAMHPgbSv326JtCi5mvjH1-6XcMw/edit#slide=id.g463de7561_042">请前往此处</a>。</p>
+<p>合并操作的运行时间是多少？我们可以将写入新列表的“写入”操作数量作为成本模型，并计数操作。因为每个列表的每个元素只需写入一次，所以运行时间为 $$\Theta(N)$$。</p>
+<p>选择排序很慢，合并很快。如何将二者结合以加快排序？</p>
+<p>{% embed url="<a href="https://youtu.be/AlwAZkqzHqI">https://youtu.be/AlwAZkqzHqI</a>" %}
+深入了解归并排序
+{% endembed %}</p>
+<p>我们之前注意到，对 $$N=64$$ 的列表执行选择排序需要约 2048 AU。但若对一半大小的列表 $$N=32$$ 排序，只需要约 512 AU。这快了不止两倍！因此，减小待排序数组的规模能显著节省时间。</p>
+<p>拥有两个有序数组是很好的一步，但还需要把它们放在一起。幸运的是，我们有合并操作。合并具有线性运行时间，仅需约 64 AU。因此，拆成两半、排序后再合并，总共只需 512 + 512 + 64 = 1088 AU。比对整个数组进行选择排序更快。但快多少呢？</p>
+<p>AU 不是真实单位，但有时比观察运行时间更容易、更直观。先拆成两半再合并的排序运行时间为 $$N+2(\frac{N}{2})^2$$​​，约为选择排序 $$N^2$$ 的一半。不过它们仍然都是 $$\Theta(N^2)$$。</p>
+<p>如果再次将数组减半呢？会更好吗？会！如果从大小为 $$\frac{N}{4}$$ 的列表开始，进行两层合并，总时间将约为 640 AU。</p>
+<p><strong>练习：</strong>通过计算排序每个子列表再将它们合并为一个数组的时间，说明为什么时间约为 640 AU。</p>
+<p>如果再减半一次呢？再一次？又一次？</p>
+<p>最终会得到大小为 1 的列表。此时甚至不需要选择排序，因为只有一个元素的列表已经有序。</p>
+<p>这就是<strong>归并排序</strong>的本质：</p>
+<ul>
+<li>如果列表大小为 1，则返回。否则：</li>
+<li>对左半部分执行归并排序</li>
+<li>对右半部分执行归并排序</li>
+<li>合并结果</li>
+</ul>
+<p>那么<strong>归并排序</strong>的运行时间是多少？</p>
+<p>我们知道合并本身是 $$N$$ 阶，因此可以从观察每一层合并开始：</p>
+<ul>
+<li>得到顶层：合并约 64 个元素 = 64 AU</li>
+<li>第二层：两次合并约 32 个元素 = 64 AU</li>
+<li>第三层：约 16*4 = 64 AU</li>
+<li>...</li>
+</ul>
+<p>以 AU 表示的总体运行时间为约 64*k，其中 $$k$$ 是层数。这里，$$k=log_{2}(64)=6$$，因此归并排序的总成本约为 384 AU。</p>
+<p>我们之前看到，拆分为更多层会更快，但仍然是 $$N^2$$​​ 阶。归并排序比 $$N^2$$​​ 更快吗？</p>
+<p>是的！\
+归并排序的最坏情况运行时间为 $$\Theta(N*log(N))$$。</p>
+<ul>
+<li>顶层需要约 N AU。</li>
+<li>下一层需要约 N/2 + 约 N/2 = 约 N。</li>
+<li>再下一层：约 N/4 + 约 N/4 + 约 N/4 + 约 N/4 = 约 N。</li>
+</ul>
+<p>因此，总运行时间约为 Nk，其中 $$k$$ 为层数。</p>
+<p>有多少层？我们不断拆分数组，直到其长度为 1，因此 $$k=log_2(N)$$。所以总体运行时间为 $$\Theta(N*log(N))$$。</p>
+<p><strong>练习：</strong>使用精确计数来论证 $$\Theta(N*log(N))$$。考虑无法将列表恰好平分的情况。</p>
+<p>那么 $$\Theta(N<em>log(N))$$ 实际上比 $$\Theta(N^2)$$ 更好吗？是的！事实证明，$$\Theta(N</em>log(N))$$ 并不比线性时间慢很多。</p>
+<p><img alt="timing_table_for_runtimes" src="https://joshhug.gitbooks.io/hug61b/content/assets/timetable.png" /></p>
+<h2 id="155-summary">15.5 总结</h2>
+<p>{% embed url="<a href="https://youtu.be/keUNAiiGVy8">https://youtu.be/keUNAiiGVy8</a>" %}</p>
+<h4 id="takeaways"><strong>要点</strong></h4>
+<ul>
+<li>分析代码运行时间没有神奇的捷径。</li>
+<li>在本课程中，进行精确计数或直觉分析都可以。</li>
+<li>掌握 1 + 2 + 3 + ... + N 和 1 + 2 + 4 + ... + N 的求和方法。</li>
+<li>本课不会编写数学证明。</li>
+<li>本课中将要完成的许多运行时间问题，都类似于今天的五个问题之一。</li>
+<li>这个主题是课程中技能上限最高的主题之一。所有工具都在这里，但<strong>练习</strong>是你的朋友！</li>
+<li>同一问题的不同解法，例如排序，可能有不同的运行时间（差异足以让运行时间从不实用变为实用！）。</li>
+<li>$$N^2$$​​ 与 $$Nlog(N)$$ 的差异极其巨大。</li>
+<li>从 $$Nlog(N)$$ 降到 $$N$$ 很好，但不是根本性的变化。</li>
+</ul>
+<p>希望这组示例为运行时间分析的技巧和模式提供了良好练习。你还可以在下一节找到额外的练习题。请记住，没有神奇的捷径，但你拥有处理这些问题的工具。开始分析吧！！</p>
+<h2 id="156-exercises">15.6 练习</h2>
+<blockquote>
+<p>注：源页面 <code>15.6-exercises</code> 位于 https://cs61b-2.gitbook.io/cs61b-textbook/15.-asymptotics-ii/15.6-exercises.md，获取时返回空内容／不可用，因此无法检索其内容。</p>
+</blockquote>
+<div class="nav">
+  <a href="chapters/14_14.-disjoint-sets.html"><span class="label">上一章</span>14. 不交集</a>
+  <a class="next" href="chapters/16_16.-adts-and-bsts.html"><span class="label">下一章</span>16. ADT 与 BST</a>
+</div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13. 渐近分析 I · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html" class="active">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="13-asymptotics-i">13. 渐近分析 I</h1>
+<h2 id="131-an-introduction-to-asymptotic-analysis">13.1 渐近分析简介</h2>
+<p>此前，我们关注如何节省<em>编写</em>程序的时间。现在，将学习如何最佳地利用计算机的时间和内存。</p>
+<p>可以从两个不同角度考虑编写高效程序的过程：</p>
+<ol>
+<li>编程成本<em>（截至目前课程中的所有内容）</em></li>
+<li>开发程序需要多长时间？</li>
+<li>阅读或修改代码有多容易？</li>
+<li>代码的可维护性如何？（非常重要——很多成本来自维护和可扩展性，而不是开发！）</li>
+<li>执行成本<em>（从此处开始课程中的所有内容）</em></li>
+<li><strong>时间复杂度</strong>：程序执行需要多长时间？</li>
+<li><strong>空间复杂度</strong>：程序需要多少内存？</li>
+</ol>
+<p>为了感受接下来的内容，考虑一个<strong>已排序</strong>数组。目标是确定列表中是否有重复元素。</p>
+<div class="codehilite"><pre><span></span><code><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">example</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[-</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="o">]</span><span class="p">;</span>
+</code></pre></div>
+
+<p><strong>朴素算法</strong>会比较每一对元素。在上述示例中，我们会将 -3 与列表中的每个元素比较，然后是 -1、2 等。</p>
+<p><strong>更好的算法</strong>会利用列表已排序的性质！不比较每一对元素，而只需将每个元素与其相邻元素比较。</p>
+<p>可以看出，<strong>朴素算法</strong>似乎比<strong>更好的算法</strong>进行了多得多不必要、重复的工作。但它多做了多少工作？如何量化程序的效率？本章将提供用于比较各种算法效率的正式技术和工具！</p>
+<h2 id="132-runtime-characterization">13.2 运行时间刻画</h2>
+<p>我们希望能够<em>刻画</em>之前见过的两个算法的运行时间。换言之，希望提出某个代理量来传达每个算法的总体性能。</p>
+<p>刻画运行时间时，我们有两个目标：</p>
+<ul>
+<li>应简单但在数学上严谨。</li>
+<li>如果一个算法优于另一个算法，应清晰展示其优越性。</li>
+</ul>
+<p>我们已将朴素算法和更好的算法都转换为 Java 代码。函数 dup1 对应朴素算法，dup2 对应更好的算法。</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// 朴素算法：比较所有元素</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">dup1</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">A</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">  </span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">A</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">A</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">         </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1">// 更好的算法：只比较相邻元素</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">dup2</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">A</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">A</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">A</span><span class="o">[</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span><span class="w"> </span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="technique-1">技术 1</h3>
+<p>用于运行时间刻画的第一种技术是使用客户端程序直接以秒为单位测量执行时间。</p>
+<p>有几种方法可以做到：</p>
+<ul>
+<li>使用实体秒表（不推荐）。</li>
+<li>使用 Unix 内置的 <code>time</code> 命令。</li>
+<li>使用具有 <code>stopwatch</code> 类的 Princeton Standard 库。</li>
+</ul>
+<p>使用上述任何方法都会表明，随着输入大小增加，<code>dup1</code> 完成所需时间更长，而 <code>dup2</code> 大致以相同速率完成。</p>
+<p>技术 1 似乎非常适合刻画运行时间！它的实验结果非常容易理解，也容易实现。不过，它有一些严重缺点，使我们不愿将其用于所有情况：</p>
+<ul>
+<li>运行完成可能需要<em>很长</em>时间。</li>
+<li>运行时间可能随机器、编译器、输入数据等变化。</li>
+</ul>
+<p>出于这些原因，技术 1 不满足我们刻画运行时间的目标。它很简单，但在数学上不严谨。此外，机器、编译器、输入等造成的差异意味着结果可能无法清晰表明 <code>dup1</code> 与 <code>dup2</code> 的关系。</p>
+<h3 id="technique-2a">技术 2A</h3>
+<p>与其实际计时算法运行所需的时间，不如计算每个算法完成的操作总数！直观而言，运行操作次数较少的算法会优于另一个算法。可以固定两个算法相同的输入大小 <code>N</code>，并比较运行的操作次数。</p>
+<p>让我们将其应用于输入大小为 <code>N=10000</code> 的 <code>dup1</code> 算法：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">A</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">A</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">       </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>计数（N=10000 时）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>i = 0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>j = i+1</td>
+<td>1（最佳情况）到 10000（最坏情况）</td>
+</tr>
+<tr>
+<td>&lt;</td>
+<td>2 到 50,015,001</td>
+</tr>
+<tr>
+<td>+= 1</td>
+<td>0 到 50,005,000</td>
+</tr>
+<tr>
+<td>==</td>
+<td>1 到 49,995,000</td>
+</tr>
+<tr>
+<td>数组访问</td>
+<td>2 到 99,990,000</td>
+</tr>
+</tbody>
+</table>
+<p>操作 <code>i = 0</code> 只在函数调用最开始运行一次。<code>j = i+1</code> 更复杂——在 <code>A[0] == A[1]</code> 的最佳情况下，它只运行一次。在最坏情况下，外层循环中 <code>i</code> 取每个值时都会初始化一次 <code>j</code>，因此总共初始化 10000 次。</p>
+<p>总结技术 2A，我们解决了<em>机器独立性</em>问题。机器间的差异通常不会影响运行操作的总数。不过，计算每项操作的所有计数很繁琐。此外，所选输入大小是任意的，也不知道实际运行需要多长时间。</p>
+<h3 id="technique-2b">技术 2B</h3>
+<p>可以通过改为计算<em>符号计数</em>来解决选择输入大小的问题，即根据输入 <code>N</code> 计算计数。使用此技术，可以更新表格以包含符号计数：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>符号计数</th>
+<th>计数（N=10000 时）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>i = 0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>j = i+1</td>
+<td>1 到 N</td>
+<td>1（最佳情况）到 10000（最坏情况）</td>
+</tr>
+<tr>
+<td>&lt;</td>
+<td>2 到 (N² + 3N + 2)/2</td>
+<td>2 到 50,015,001</td>
+</tr>
+<tr>
+<td>+= 1</td>
+<td>0 到 (N² + N)/2</td>
+<td>0 到 50,005,000</td>
+</tr>
+<tr>
+<td>==</td>
+<td>1 到 (N² - N)/2</td>
+<td>1 到 49,995,000</td>
+</tr>
+<tr>
+<td>数组访问</td>
+<td>2 到 N²-N</td>
+<td>2 到 99,990,000</td>
+</tr>
+</tbody>
+</table>
+<p>使用符号计数可以让我们看到算法如何随输入大小<em>扩展</em>。然而，现在计算更加繁琐！它仍然无法告诉我们实际时间。</p>
+<h2 id="133-checkpoint-an-exercise">13.3 检查点：一项练习</h2>
+<p>练习：将技术 2A 和 2B 应用于 <code>dup2</code>。</p>
+<ul>
+<li>计算下方代码中每项操作相对于 N 的计数。</li>
+<li>预测每一项的<strong><em>粗略</em></strong>量级。</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">){</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">A</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">A</span><span class="o">[</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span><span class="w"> </span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+</code></pre></div>
+
+<h3 id="solution">解答：</h3>
+<p>注意：即使略有偏差也没关系——如前所述，我们需要的是<strong><em>粗略</em></strong>估计。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>符号计数</th>
+<th>计数（N=10000 时）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>i = 0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>j = i+1</td>
+<td>0 到 N</td>
+<td>0 到 10,000</td>
+</tr>
+<tr>
+<td>&lt;</td>
+<td>0 到 N-1</td>
+<td>0 到 9,999</td>
+</tr>
+<tr>
+<td>==</td>
+<td>1 到 N-1</td>
+<td>1 到 9,999</td>
+</tr>
+<tr>
+<td>数组访问</td>
+<td>2 到 2N-2</td>
+<td>2 到 19998</td>
+</tr>
+</tbody>
+</table>
+<p>让我们比较 <code>dup1</code> 表和 <code>dup2</code> 表：</p>
+<p><code>dup1</code> 表：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>符号计数</th>
+<th>计数（N=10000 时）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>i = 0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>j = i+1</td>
+<td>1 到 N</td>
+<td>1（最佳情况）到 10000（最坏情况）</td>
+</tr>
+<tr>
+<td>&lt;</td>
+<td>2 到 (N² + 3N + 2)/2</td>
+<td>2 到 50,015,001</td>
+</tr>
+<tr>
+<td>+= 1</td>
+<td>0 到 (N² + N)/2</td>
+<td>0 到 50,005,000</td>
+</tr>
+<tr>
+<td>==</td>
+<td>1 到 (N² - N)/2</td>
+<td>1 到 49,995,000</td>
+</tr>
+<tr>
+<td>数组访问</td>
+<td>2 到 N²-N</td>
+<td>2 到 99,990,000</td>
+</tr>
+</tbody>
+</table>
+<p><code>dup2</code> 表：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>符号计数</th>
+<th>计数（N=10000 时）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>i = 0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>j = i+1</td>
+<td>0 到 N</td>
+<td>0 到 10,000</td>
+</tr>
+<tr>
+<td>&lt;</td>
+<td>0 到 N-1</td>
+<td>0 到 9,999</td>
+</tr>
+<tr>
+<td>==</td>
+<td>1 到 N-1</td>
+<td>1 到 9,999</td>
+</tr>
+<tr>
+<td>数组访问</td>
+<td>2 到 2N-2</td>
+<td>2 到 19998</td>
+</tr>
+</tbody>
+</table>
+<p>可以看出，在最坏情况下 <code>dup2</code> 的表现显著优于 <code>dup1</code>！</p>
+<p>一种合理解释是，<code>dup2</code> 实现与 <code>dup1</code> 相同目标所需的操作更少。</p>
+<p>更好的理解是，<code>dup2</code> 的算法在最坏情况下扩展得更好（例如 (N² + 3N + 2)/2 对比 N）。</p>
+<p>更<strong>进一步</strong>的理解是，抛物线（N²）总是比直线（N）增长更快。</p>
+<h2 id="134-asymptotic-behavior">13.4 渐近行为</h2>
+<p>在大多数应用中，我们最关心 N 非常大时会发生什么。这称为<em>渐近行为</em>。我们希望了解哪些类型的算法能够处理大量数据。需要高效算法的一些应用示例包括：</p>
+<ul>
+<li>模拟数十亿个粒子的相互作用</li>
+<li>维护拥有数十亿用户的社交网络</li>
+<li>编码数十亿字节的视频数据</li>
+</ul>
+<p>扩展性良好的算法比扩展性差的算法具有更好的<em>渐近</em>运行时间行为。</p>
+<p>我们已完成第二项任务，清楚地看到 <code>dup2</code> 比 <code>dup1</code> 表现更好。不过，我们没有以非常简单或数学严谨的方式做到这一点。幸运的是，可以应用一系列简化来解决这些问题。</p>
+<h3 id="simplification-1-consider-only-the-worst-case">简化 1：只考虑最坏情况</h3>
+<p>比较算法时，我们通常只关心最坏情况。最坏情况往往是看到最有趣效应之处，因此通常可以忽略除最坏情况外的其他所有情况。</p>
+<h4 id="example">示例：</h4>
+<p>考虑下方某个算法的操作计数。你预计该算法运行时间的增长阶会是什么？</p>
+<ul>
+<li>N（线性）</li>
+<li>N^2（二次）</li>
+<li>N^3（三次）</li>
+<li>N^6（六次）</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>计数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>小于（&lt;）</td>
+<td>100N^2 + 3N</td>
+</tr>
+<tr>
+<td>大于（&gt;）</td>
+<td>N^3+1</td>
+</tr>
+<tr>
+<td>与（&amp;&amp;）</td>
+<td>5000</td>
+</tr>
+</tbody>
+</table>
+<p><strong>答案：</strong>N^3（三次）</p>
+<p>直观而言，N^3 比 N^2 增长更快，因此它会“主导”。</p>
+<h3 id="simplification-2-restrict-attention-to-one-operation">简化 2：将注意力限制在一项操作上</h3>
+<p>选择某个有代表性的操作作为总体运行时间的代理。对于我们的 <code>dup</code> 示例：</p>
+<ul>
+<li>好的选择：<code>increment</code>、<strong>小于</strong>、<strong>等于</strong>或<strong>数组访问。</strong></li>
+<li>不好的选择：<code>j = i + 1</code> 的<strong>赋值</strong>，或 <code>i = 0。</code></li>
+</ul>
+<p>我们选择的操作称为“<strong>成本模型</strong>”。</p>
+<h3 id="simplification-3-eliminate-low-order-terms">简化 3：消除低阶项</h3>
+<p>忽略低阶项。</p>
+<h3 id="simplification-4-eliminate-multiplicative-constants">简化 4：消除乘法常数</h3>
+<p>忽略乘法常数。</p>
+<ul>
+<li>为什么？没有真正意义！</li>
+<li>通过选择单一代表操作，我们已经“丢弃”了一些信息。</li>
+<li>一些操作的计数为 3N^2、N^2/2 等。一般而言，它们都属于 N^2 的族／形状。</li>
+</ul>
+<h3 id="checkpoint-exercise">检查点练习：</h3>
+<p>将四条简化规则应用于 <code>dup2</code> 表。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>符号计数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>i = 0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>j = i+1</td>
+<td>0 到 N</td>
+</tr>
+<tr>
+<td>&lt;</td>
+<td>0 到 N-1</td>
+</tr>
+<tr>
+<td>==</td>
+<td>1 到 N-1</td>
+</tr>
+<tr>
+<td>数组访问</td>
+<td>2 到 2N-2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例答案</strong>：数组访问，其增长阶为 N。</p>
+<h3 id="simplification-summary">简化总结</h3>
+<ul>
+<li>只考虑最坏情况。</li>
+<li>选择代表操作（又称：成本模型）。</li>
+<li>忽略低阶项。</li>
+<li>忽略乘法常数。</li>
+</ul>
+<h2 id="136-simplified-analysis-process">13.6 简化分析过程</h2>
+<p><strong>我们（痛苦的）分析过程总结</strong></p>
+<ul>
+<li>构建所有可能操作精确计数的表格（需要大量工作！）</li>
+<li>使用 4 项简化将表转换为最坏情况下的增长阶。</li>
+</ul>
+<p>现在将提出完全避免构建表格的替代方法！</p>
+<p>简化分析过程将包括：</p>
+<ul>
+<li>选择成本模型，即我们希望计数的代表操作。</li>
+<li>通过以下任一方式确定代表操作计数的增长阶：</li>
+<li>进行精确计数并丢弃不必要的部分，或……</li>
+<li>使用直觉／观察来确定增长阶。这需要练习才能掌握。</li>
+</ul>
+<h3 id="example-analysis-of-nested-for-loops-exact-counts">示例：嵌套 for 循环分析——精确计数</h3>
+<p>求 <code>dup1</code> 最坏情况运行时间的增长阶。</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">N</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="na">length</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">N</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+<span class="w">   </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">N</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">A</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">A</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">)</span>
+<span class="w">         </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+</code></pre></div>
+
+<p>我们将选择<em>== 操作的次数</em>作为成本模型。</p>
+<p>观察循环结构，内层循环首先运行 j=N-1 次。第二次迭代时，i=1，因此内层循环额外运行 j=N-2 次。第三次迭代时，i=2，因此内层循环额外运行 j=N-3 次。因此循环运行的总次数为：</p>
+<p>cost = 1 + 2 + 3 + ... + (N-2) + (N-1)</p>
+<p>该成本可简化为 N(N-1)/2。可以使用简化丢弃所有低阶项和常数，从而得到最坏情况下的增长阶 N^2。</p>
+<h3 id="example-analysis-of-nested-for-loops-geometric-argument">示例：嵌套 for 循环分析——几何论证</h3>
+<ul>
+<li>可以看出，等于操作的数量可由边长为 N-1 的直角三角形面积给出。</li>
+<li>因此，面积的增长阶是 N^2。</li>
+<li>这绝对不是立即显而易见的事情。识别这些模式需要时间和练习！</li>
+</ul>
+<h2 id="137-big-theta">13.7 大 Θ</h2>
+<h3 id="formalizing-order-of-growth">增长阶的形式化</h3>
+<p>给定某个函数 Q(N)，可以应用最后两项简化来获得 Q(N) 的增长阶。</p>
+<p>例如，如果 Q(N)=3N^3+N^2，增长阶为 N^3。</p>
+<p>从现在开始，我们将增长阶称为 Θ（读作“大 theta”）。</p>
+<h3 id="order-of-growth-examples">增长阶示例</h3>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>增长阶</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N^3+3N^4</td>
+<td>N^4</td>
+</tr>
+<tr>
+<td>1/N + N^3</td>
+<td>N^3</td>
+</tr>
+<tr>
+<td>1/N + 5</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Ne^N+N</td>
+<td>Ne^N</td>
+</tr>
+<tr>
+<td>40sin(N)+4N^2</td>
+<td>N^2</td>
+</tr>
+</tbody>
+</table>
+<p>我们不说函数具有<em>增长阶</em> <strong><em>，而说该函数<em>属于</em> Θ(</em></strong>)。换言之，它属于具有相同增长阶的函数族。</p>
+<h3 id="formal-definition">形式定义</h3>
+<p>对于增长阶为 f(N) 的某个函数 R(N)，我们写作：</p>
+<p>R(N) ∈ Θ(f(N))，并且存在某些正的常数 k1、k2，使得……</p>
+<p>对于所有大于某个 N0（一个非常大的 N）的 N 值，k1 · f(N) ≤ R(N) ≤ k2 · f(N)。</p>
+<h2 id="138-big-o">13.8 大 O</h2>
+<p>O（读作“大 Oh”）与 Θ 相似。它不是增长阶上的“相等”，而可被视为“小于或等于”。</p>
+<p>例如，下列陈述都为真：</p>
+<ul>
+<li>N^3 + 3N^4 ∈ Θ(N^4)</li>
+<li>N^3 + 3N^4 ∈ O(N^4)</li>
+<li>N^3 + 3N^4 ∈ O(N^6)</li>
+<li>N^3 + 3N^4 ∈ O(N^(N!))</li>
+</ul>
+<h3 id="formal-definition_1">形式定义</h3>
+<p>R(N) ∈ O(f(N)) 表示存在正的常数 k2，使得：
+R(N) ≤ k2 · f(N)，适用于所有大于某个 N0（一个非常大的 N）的 N 值。</p>
+<p>请注意，这是比 Θ 更宽松的条件，因为 O 不关心下界。</p>
+<h2 id="139-summary">13.9 总结</h2>
+<p>总结本章：</p>
+<ul>
+<li>给定一段代码，可以将其运行时间表示为函数 R(N)。</li>
+<li>N 是函数输入的<strong>属性</strong>，通常表示输入的<strong>大小</strong>。</li>
+<li>我们不求 R(N) 的精确值，只关注找到 R(N) 的<strong>增长阶</strong>。</li>
+<li>一种方法（非通用）：</li>
+<li>选择一项代表操作。</li>
+<li>令 C(N) 为该操作发生次数关于 N 的函数。</li>
+<li>确定 C(N) 的增长阶 f(N)，即 C(N) ∈ Θ(f(N))。</li>
+<li>通常（但不总是）考虑最坏情况计数。</li>
+<li>如果操作耗时为常数时间，则 R(N) ∈ Θ(f(N))。</li>
+</ul>
+<h2 id="1310-exercises">13.10 练习</h2>
+<h3 id="factual">事实性问题</h3>
+<ol>
+<li>根据 <code>N</code> 分析以下代码的运行时间：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">N</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">N</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<ol start="2">
+<li>令 f(N) = 2N。以下哪些陈述正确？
+   * [ ] f(N) ∈ Θ(1)
+   * [ ] f(N) ∈ Θ(N)
+   * [ ] f(N) ∈ Θ(N^2)
+   * [ ] f(N) ∈ O(1)
+   * [ ] f(N) ∈ O(N)
+   * [ ] f(N) ∈ O(N^2)</li>
+</ol>
+<p><strong>问题 1：</strong>注意，内层循环只运行一次，因为它在第一次迭代中立即令 <code>j = N</code>。因此，运行时间仅为外层循环的运行时间，外层循环迭代 <code>N</code> 次。总体运行时间为线性。</p>
+<p><strong>问题 2：</strong>请记住，Θ 表示相同的增长阶（线性），而 O 可大致被视为某个增长阶上的“小于或等于”。f(N) ∈ Θ(N)，f(N) ∈ O(N)，f(N) ∈ O(N^2)。</p>
+<h3 id="procedural">过程性问题</h3>
+<ol>
+<li><strong>判断正误。</strong>假设有函数 f，且已知 f(N) ∈ Θ(N^2)。如果先在大小为 N 的输入上运行 f，再在大小为 2N 的输入上运行，它将花费约 4 倍的时间。</li>
+<li><strong>判断正误。</strong>假设有函数 f，且已知 f(N) ∈ Θ(N^2)。如果先在大小为 100 的输入上运行 f，再在大小为 200 的输入上运行，它将花费约 4 倍的时间。</li>
+</ol>
+<p><strong>问题 1：正确。</strong>这就是渐近分析的定义。</p>
+<p><strong>问题 2：错误。</strong>100 对于开始显示渐近行为而言可能是过小的输入。请记住，渐近分析只适用于非常大的输入！</p>
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>为什么使用渐近分析而不是经验计时（例如 Lab 3 中的 <code>Stopwatch</code> 类）？</li>
+</ol>
+<p>使用渐近分析相对于经验计时有几个优点：</p>
+<ul>
+<li>不同计算机的运行速度不同。根据架构、硬件组件，甚至室温，相同代码的经验时间可能大不相同。</li>
+<li>在极大的输入上测试代码可能不可行。</li>
+<li>渐近分析与语言无关。同一算法的经验运行时间可能因其编写所用语言而不同，但会具有相同的渐近运行时间。</li>
+<li>最坏情况运行时间可能只在难以通过经验方法测量的特定情况中发生。</li>
+</ul>
+<div class="nav">
+  <a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html"><span class="label">上一章</span>12. 继承 IV：迭代器、Object 方法</a>
+  <a class="next" href="chapters/14_14.-disjoint-sets.html"><span class="label">下一章</span>14. 不交集</a>
+</div>
+</main>
+</div>
+</body>
+</html>

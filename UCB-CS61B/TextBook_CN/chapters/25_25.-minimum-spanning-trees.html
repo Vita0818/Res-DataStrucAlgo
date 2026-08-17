@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>25. 最小生成树 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html" class="active">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="25-minimum-spanning-trees">25. 最小生成树</h1>
+<h2 id="251-msts-and-cut-property">25.1 MST 与割性质</h2>
+<p>进入本章前，先听听 Hug 教授关于 MST 的几句话。</p>
+<p>{% embed url="<a href="https://youtu.be/vnKK38JS9Ik">https://youtu.be/vnKK38JS9Ik</a>" %}
+快速热身！
+{% endembed %}</p>
+<p>{% embed url="<a href="https://youtu.be/VwwWsr4MLME">https://youtu.be/VwwWsr4MLME</a>" %}
+生成树定义
+{% endembed %}</p>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=r_4Ei251fDU">https://www.youtube.com/watch?v=r_4Ei251fDU</a>" %}
+生成树的用途
+{% endembed %}</p>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=50K-QvOHfOE">https://www.youtube.com/watch?v=50K-QvOHfOE</a>" %}
+MST 与 SPT 的比较
+{% endembed %}</p>
+<h3 id="minimum-spanning-trees">最小生成树 <a href="#minimum-spanning-trees" id="minimum-spanning-trees"></a></h3>
+<p>\
+最小生成树（MST）是图中能够使所有顶点连通的、总权重最小的一组边。由于它是一棵树，它必须连通且无环。之所以称为“生成”，是因为它包含所有顶点。</p>
+<p>本章将考察两个帮助我们从图中找到 MST 的算法。</p>
+<p>在此之前，先认识割性质，它是寻找 MST 的有用工具。</p>
+<h4 id="cut-property">割性质 <a href="#cut-property" id="cut-property"></a></h4>
+<p>\
+可将<strong>割</strong>定义为把图的节点分配到两个非空集合中（即，将每个节点分配到集合一或集合二）。</p>
+<p>可将<strong>跨割边</strong>定义为连接一个集合中的节点与另一集合中的节点的边。</p>
+<p>有了这两个定义，我们就能理解<strong>割性质</strong>：给定任意割，权重最小的跨割边属于 MST。</p>
+<p><img alt="" src="https://joshhug.gitbooks.io/hug61b/content/assets/Screen%20Shot%202019-04-14%20at%208.57.22%20PM.png" /></p>
+<p>割性质的证明如下：假设（为导出矛盾）最小跨割边 <em>e</em> 不在 MST 中。由于它不是 MST 的一部分，若加入此边，将产生一个环。存在环意味着某条其他边 f 也必定是跨割边（对于一个环，若 <em>e</em> 从一个集合跨到另一个集合，就必定有另一条边跨回第一个集合）。于是可移除 <em>f</em> 并保留 <em>e</em>，从而得到权重更低的生成树。但这产生矛盾，因为我们本应从 MST 开始，现在却有一组边构成了权重更低的生成树；原 MST 因而实际并非最小。因此，割性质必定成立。</p>
+<h2 id="252-prims-algorithm">25.2 Prim 算法</h2>
+<p>寻找图的 MST 的一种方法是 Prim 算法。本节将讨论此算法的概念与具体实现，以及它的运行时间分析。&#x20;</p>
+<h3 id="conceptual-visualization">概念可视化</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=ZCMTccvfaTQ">https://www.youtube.com/watch?v=ZCMTccvfaTQ</a>" %}</p>
+<p>Prim 算法是从图中寻找 MST 的一种方法。步骤如下：</p>
+<ol>
+<li>从任意节点开始。</li>
+<li>重复添加<strong>一个节点位于正在构建的 MST 内部</strong>的最短边。</li>
+<li>重复直到有 V - 1 条边。</li>
+</ol>
+<h4 id="why-does-it-work">为什么有效？</h4>
+<p>Prim 算法有效，因为在算法所有阶段都可作如下推理：&#x20;</p>
+<ul>
+<li>考虑将图中所有节点划分为两个集合：</li>
+<li>集合 1：属于正在构建的现有 MST 的节点</li>
+<li>集合 2：所有其他节点</li>
+<li>根据算法，我们总是添加跨越该割的<strong>最轻（权重最小）边</strong>。</li>
+<li>根据<strong>割性质</strong>，添加的边必定属于最终 MST。</li>
+</ul>
+<h3 id="implementation">实现</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=JoS9ZegarJs">https://www.youtube.com/watch?v=JoS9ZegarJs</a>" %}</p>
+<p>本质上，此算法通过与 <a href="/cs61b-textbook/24.-shortest-paths/24.2-dijkstras-algorithm.md">Dijkstra 算法</a>相同的机制运行。&#x20;</p>
+<p>唯一差异是，Dijkstra 按候选节点距源节点的距离考察候选节点，而 Prim 考察每个候选节点<strong>距正在构建的 MST 的距离。</strong></p>
+<h3 id="runtime-analysis">运行时间分析&#x20;</h3>
+<p>由于此算法通过与 Dijkstra 算法相同的机制运行，其运行时间也与 Dijkstra 相同：</p>
+<p>$$
+O((|V| + |E| )log(|V|))
+$$</p>
+<p>记住，这是因为每一条边都需要向优先队列边界加入一次，每个顶点都需要从中出队一次。</p>
+<h2 id="253-kruskals-algorithm">25.3 Kruskal 算法</h2>
+<p>另一个寻找图的 MST 的算法是 Kruskal 算法。Kruskal 算法不如 Prim 算法那样通过遍历<strong>节点</strong>构造 MST，而是通过遍历<strong>边</strong>寻找 MST。&#x20;</p>
+<h3 id="conceptual-visualization-and-implementation">概念可视化与实现</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=hSf_jir40ho">https://www.youtube.com/watch?v=hSf_jir40ho</a>" %}</p>
+<p>算法如下：</p>
+<ol>
+<li>将所有边从轻到重排序。</li>
+<li>每次取一条边（按排序顺序），若这样做<strong>不会引入环</strong>，则将它添加到正在构建的 MST。</li>
+<li>重复直到有 V - 1 条边。</li>
+</ol>
+<h4 id="why-does-it-work_1">为什么有效？</h4>
+<p>Kruskal 算法因以下理由有效：</p>
+<ul>
+<li>回顾上一节引入的两个“集合”。添加到 MST 的任意边将连接“集合一”（正在构建的 MST 中的节点）的一个节点和“集合二”（所有其他节点）的一个节点。</li>
+<li>添加的边不属于环，因为仅当添加边不会引入环时才添加它。</li>
+<li>按从轻到重的顺序考察候选边，添加的边一定是跨越该割的最轻边。（若有更轻边跨越此割，它会先被添加，添加当前边会导致出现环。）&#x20;</li>
+</ul>
+<p>因此，此算法也根据<strong>割性质</strong>有效。</p>
+<h3 id="kruskals-vs-prims">Kruskal 与 Prim</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=vmWSnkBVvQ0">https://www.youtube.com/watch?v=vmWSnkBVvQ0</a>" %}</p>
+<p>重要的是，Kruskal 返回的 MST 可能不同于 Prim 返回的 MST，但两个算法总会返回一棵 MST。&#x20;</p>
+<p>由于两者均为最小（最优），它们都会给出有效的最优答案（它们同样最小／总权重相同，且已达到可达到的最低值）。</p>
+<h3 id="runtime-analysis_1">运行时间分析</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?t=1s&amp;v=4TV-b64HNaA">https://www.youtube.com/watch?t=1s&amp;v=4TV-b64HNaA</a>" %}</p>
+<h4 id="runtime-with-unsorted-edges">未排序边的运行时间</h4>
+<p>实现 Kruskal 算法的底层数据结构是优先队列（用于边排序）和不交集（用于连接边），因此 Kruskal 算法的运行时间与<a href="/cs61b-textbook/21.-heaps-and-priority-queues.md">堆</a>和 <a href="/cs61b-textbook/14.-disjoint-sets/14.4-weighted-quick-union-wqu.md">WQU</a> 的运行时间分析一致。&#x20;</p>
+<p>具体而言，我们使用<a href="/cs61b-textbook/14.-disjoint-sets/14.5-weighted-quick-union-with-path-compression.md">带路径压缩的加权快速合并</a>检查添加一条边是否会引入环。&#x20;</p>
+<p>该算法使用的操作及其相应运行时间为：</p>
+<ul>
+<li>插入：$$O(|E| log|E|)$$</li>
+<li>删除最小值：$$O(|E| log|E|)$$</li>
+<li>合并：$$O(|V| log* |V|)$$</li>
+<li>isConnected：$$O(|E|log*|V|)$$</li>
+</ul>
+<p>算法的瓶颈是起始时对所有边排序（插入和删除最小值）。因此，Kruskal 算法的运行时间为：</p>
+<p>$$
+O(|E| log |E|)
+$$</p>
+<h4 id="runtime-with-sorted-edges">已排序边的运行时间</h4>
+<p>由于不需要排序边，不会调用堆的“插入”和“删除最小值”操作，而只调用 WQU 操作。</p>
+<p>因此，如果给定预排序的边且无需为此付出代价，运行时间为：</p>
+<p>$$
+O(|E| log* |V|)
+$$</p>
+<p>其中 $$log*$$ 是 Ackermann 函数。</p>
+<h2 id="254-chapter-summary">25.4 本章总结</h2>
+<p>本章学习了最小生成树和割性质：</p>
+<ul>
+<li><strong>MST：</strong>图中使所有顶点连通且无环的可能最轻边集合。&#x20;</li>
+<li><strong>割性质</strong>：给定任意割，最小权重的跨割边属于 MST。</li>
+<li><em>割</em>：将图的节点划分为两个非空集合&#x20;</li>
+<li><em>跨割边：</em>连接一个集合中节点与另一个集合中节点的边。</li>
+</ul>
+<p>还学习了用两个算法寻找图的 MST：&#x20;</p>
+<ul>
+<li><strong>Prim 算法</strong>：通过与 Dijkstra 算法类似的机制构建 MST，唯一差异是向边界插入顶点时依据的不是到目标顶点的距离，而是到正在构建的 MST 的距离。&#x20;</li>
+<li><em>运行时间</em>：$$O((|V| + |E| )log(|V|))$$</li>
+<li><strong>Kruskal 算法</strong>：先将边从轻到重排序；随后若不形成环则依序添加边，直到有 V - 1 条边，从而构建 MST。</li>
+<li>运行时间：&#x20;<ul>
+<li>$$O(|E| log |E|)$$（未排序边）</li>
+<li>$$O(|E| log* |V|)$$（已排序边）&#x20;</li>
+</ul>
+</li>
+</ul>
+<h2 id="255-mst-exercises">25.5 MST 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>选择下图中所有有效的 MST。</li>
+</ol>
+<figure><img src="/files/NN2pwWM6Azw3VGB8YWtq" alt=""><figcaption></figcaption></figure>
+
+<ol start="2">
+<li><strong>真／假</strong>：唯一的最短路径树可能也是唯一的最小生成树。</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+只有 B、C 和 D 存在环；A 未覆盖所有顶点。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+真。在一棵树中，只有一个 SPT 和一个 MST。
+
+</details>
+
+<h3 id="procedural">程序性</h3>
+<ol>
+<li>在下图中从 <code>A</code> 运行 Prim。顶点按什么顺序被访问？平局按字母顺序打破。</li>
+<li>在下图中运行 Kruskal。边按什么顺序加入树？平局按字母顺序打破。</li>
+</ol>
+<figure><img src="/files/gCLee7WV0hG076VYMXd9" alt=""><figcaption></figcaption></figure>
+
+<ol start="3">
+<li>设计一个算法来寻找最小乘积生成树；即边的乘积最小的生成树。可假设所有边权重均 &gt; 1。</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+顺序：`A B D C F G E`。Prim 会反复选择当前树与不在树中的任意节点之间最轻的边。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+`AB, BD, CF, FG, AC, EG`。只要不会形成环，Kruskal 就持续添加下一条最轻边。
+
+</details>
+
+<details>
+
+<summary>问题 3</summary>
+
+只需取每条边权重的对数，再在其上运行任意 MST 算法。这保证有效，因为 $$\log a + \log b = \log ab$$，且对于权重为正的边，使乘积的对数最小等同于使乘积最小。
+
+</details>
+
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>若将任意图中每条边的权重加 1，Kruskal 创建的 MST 会改变吗？</li>
+<li><strong>真／假</strong>：Prim 算法和 Kruskal 算法总会返回相同结果。若为真，解释原因。若为假，提供一个反例，并按字母顺序打破平局。</li>
+<li>证明下述称为环性质的命题：给定边权图中的任意环（所有边权重不同），该环中权重最大的边不属于图的 MST。</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+给每个数加 1 不会改变对边排序时边的顺序，因此会得到相同的 MST。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+假。反例如下图：
+
+![](/files/WWpjS2EbpCfARE7d52Dt)
+
+从 A 开始的 Prim 会选择 AD、BD 和 CD，而 Kruskal 会选择 AD、BC 和 BD。
+
+</details>
+
+<details>
+
+<summary>问题 3</summary>
+
+假设为导出矛盾，环中权重最大的边 `f` 存在于 MST 中。&#x20;
+
+![](/files/ZirqJBVFnJD0P6UhNgUw)
+
+移除 `f` 会使我们的 MST `T` 断开。用移除 `f` 后 MST 的两侧构造一个割。
+
+由于 `f` 是环的一部分，必定还有某条边 `e` 跨越同一个割。然而，若用 `e` 替换 `f`，现在就得到了一棵权重低于 MST `T` 的生成树。
+
+这构成矛盾，因此环中权重最大的边不可能属于 MST。
+
+</details>
+<div class="nav">
+  <a href="chapters/24_24.-shortest-paths.html"><span class="label">上一章</span>24. 最短路径</a>
+  <a class="next" href="chapters/26_26.-prefix-operations-and-tries.html"><span class="label">下一章</span>26. 前缀操作和 Trie</a>
+</div>
+</main>
+</div>
+</body>
+</html>

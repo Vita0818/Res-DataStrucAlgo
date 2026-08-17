@@ -1,0 +1,228 @@
+
+:root{
+  --bg:#ffffff; --fg:#1f2328; --muted:#57606a; --accent:#0969da;
+  --sidebar:#f6f8fa; --border:#d0d7de; --code-bg:#f6f8fa;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --accent:#58a6ff;
+    --sidebar:#161b22; --border:#30363d; --code-bg:#161b22;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--fg);line-height:1.7;font-size:16px}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:280px;flex:0 0 280px;background:var(--sidebar);border-right:1px solid var(--border);
+  padding:20px 14px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar h1{font-size:15px;margin:0 0 4px;color:var(--fg)}
+.sidebar .sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+.sidebar ol{list-style:none;margin:0;padding:0;counter-reset:c}
+.sidebar li{counter-increment:c;margin:1px 0}
+.sidebar a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none;font-size:13px}
+.sidebar a:hover{background:var(--border)}
+.sidebar li::before{content:counter(c) ". ";color:var(--muted);font-size:12px;margin-left:8px}
+.content{flex:1;max-width:860px;margin:0 auto;padding:40px 48px 80px}
+.content h1{font-size:30px;margin-top:0;border-bottom:1px solid var(--border);padding-bottom:12px}
+.content h2{font-size:23px;margin-top:36px;border-bottom:1px solid var(--border);padding-bottom:6px}
+.content h3{font-size:19px;margin-top:28px}
+.content p{margin:14px 0}
+.content a{color:var(--accent);text-decoration:none}
+.content a:hover{text-decoration:underline}
+.content ul,.content ol{padding-left:26px}
+.content li{margin:6px 0}
+.content img{max-width:100%;border:1px solid var(--border);border-radius:6px}
+.content blockquote{border-left:4px solid var(--border);margin:16px 0;padding:4px 16px;color:var(--muted)}
+.content table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px}
+.content th,.content td{border:1px solid var(--border);padding:8px 10px;text-align:left}
+.content th{background:var(--sidebar)}
+/* code blocks stay light in both themes for readability */
+.codehilite,.content pre{background:#f6f8fa !important;color:#24292f !important;border:1px solid var(--border);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5}
+.codehilite code,.content code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13.5px}
+.content :not(pre)>code{background:#eff1f3;padding:.15em .4em;border-radius:4px;border:1px solid var(--border)}
+.nav{display:flex;justify-content:space-between;margin-top:48px;border-top:1px solid var(--border);padding-top:18px;gap:12px}
+.nav a{color:var(--accent);text-decoration:none;font-size:14px;max-width:48%}
+.nav a:hover{text-decoration:underline}
+.nav .next{text-align:right;margin-left:auto}
+.nav .label{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.back{font-size:13px;color:var(--muted);text-decoration:none}
+.landing{max-width:760px;margin:60px auto;padding:0 24px}
+.landing h1{font-size:32px}
+.landing ol{padding-left:22px}
+.landing li{margin:8px 0}
+.landing a{color:var(--accent);text-decoration:none}
+.landing a:hover{text-decoration:underline}
+
+/* pygments */
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #8F5902; font-style: italic } /* Comment */
+.codehilite .err { color: #A40000; border: 1px solid #EF2929 } /* Error */
+.codehilite .g { color: #000 } /* Generic */
+.codehilite .k { color: #204A87; font-weight: bold } /* Keyword */
+.codehilite .l { color: #000 } /* Literal */
+.codehilite .n { color: #000 } /* Name */
+.codehilite .o { color: #CE5C00; font-weight: bold } /* Operator */
+.codehilite .x { color: #000 } /* Other */
+.codehilite .p { color: #000; font-weight: bold } /* Punctuation */
+.codehilite .ch { color: #8F5902; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #8F5902; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #8F5902; font-style: italic } /* Comment.Preproc */
+.codehilite .cpf { color: #8F5902; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #8F5902; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #8F5902; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A40000 } /* Generic.Deleted */
+.codehilite .ge { color: #000; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #000; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #EF2929 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #000; font-style: italic } /* Generic.Output */
+.codehilite .gp { color: #8F5902 } /* Generic.Prompt */
+.codehilite .gs { color: #000; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #A40000; font-weight: bold } /* Generic.Traceback */
+.codehilite .kc { color: #204A87; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #204A87; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #204A87; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #204A87; font-weight: bold } /* Keyword.Pseudo */
+.codehilite .kr { color: #204A87; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #204A87; font-weight: bold } /* Keyword.Type */
+.codehilite .ld { color: #000 } /* Literal.Date */
+.codehilite .m { color: #0000CF; font-weight: bold } /* Literal.Number */
+.codehilite .s { color: #4E9A06 } /* Literal.String */
+.codehilite .na { color: #C4A000 } /* Name.Attribute */
+.codehilite .nb { color: #204A87 } /* Name.Builtin */
+.codehilite .nc { color: #000 } /* Name.Class */
+.codehilite .no { color: #000 } /* Name.Constant */
+.codehilite .nd { color: #5C35CC; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #CE5C00 } /* Name.Entity */
+.codehilite .ne { color: #C00; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #000 } /* Name.Function */
+.codehilite .nl { color: #F57900 } /* Name.Label */
+.codehilite .nn { color: #000 } /* Name.Namespace */
+.codehilite .nx { color: #000 } /* Name.Other */
+.codehilite .py { color: #000 } /* Name.Property */
+.codehilite .nt { color: #204A87; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #000 } /* Name.Variable */
+.codehilite .ow { color: #204A87; font-weight: bold } /* Operator.Word */
+.codehilite .pm { color: #000; font-weight: bold } /* Punctuation.Marker */
+.codehilite .w { color: #F8F8F8 } /* Text.Whitespace */
+.codehilite .mb { color: #0000CF; font-weight: bold } /* Literal.Number.Bin */
+.codehilite .mf { color: #0000CF; font-weight: bold } /* Literal.Number.Float */
+.codehilite .mh { color: #0000CF; font-weight: bold } /* Literal.Number.Hex */
+.codehilite .mi { color: #0000CF; font-weight: bold } /* Literal.Number.Integer */
+.codehilite .mo { color: #0000CF; font-weight: bold } /* Literal.Number.Oct */
+.codehilite .sa { color: #4E9A06 } /* Literal.String.Affix */
+.codehilite .sb { color: #4E9A06 } /* Literal.String.Backtick */
+.codehilite .sc { color: #4E9A06 } /* Literal.String.Char */
+.codehilite .dl { color: #4E9A06 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #8F5902; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #4E9A06 } /* Literal.String.Double */
+.codehilite .se { color: #4E9A06 } /* Literal.String.Escape */
+.codehilite .sh { color: #4E9A06 } /* Literal.String.Heredoc */
+.codehilite .si { color: #4E9A06 } /* Literal.String.Interpol */
+.codehilite .sx { color: #4E9A06 } /* Literal.String.Other */
+.codehilite .sr { color: #4E9A06 } /* Literal.String.Regex */
+.codehilite .s1 { color: #4E9A06 } /* Literal.String.Single */
+.codehilite .ss { color: #4E9A06 } /* Literal.String.Symbol */
+.codehilite .bp { color: #3465A4 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #000 } /* Name.Function.Magic */
+.codehilite .vc { color: #000 } /* Name.Variable.Class */
+.codehilite .vg { color: #000 } /* Name.Variable.Global */
+.codehilite .vi { color: #000 } /* Name.Variable.Instance */
+.codehilite .vm { color: #000 } /* Name.Variable.Magic */
+.codehilite .il { color: #0000CF; font-weight: bold } /* Literal.Number.Integer.Long */
+
+/* 侧栏与前后章节导航的中文显示标签。 */
+.sidebar .sub{font-size:0}
+.sidebar .sub::after{content:"加州大学伯克利分校，2024 年春季";font-size:12px}
+.sidebar ol a{font-size:0}
+.sidebar ol a::after{font-size:13px}
+.sidebar ol a[href$="01_1.-introduction.html"]::after{content:"简介"}
+.sidebar ol a[href$="02_2.-defining-and-using-classes.html"]::after{content:"定义和使用类"}
+.sidebar ol a[href$="03_3.-references-recursion-and-lists.html"]::after{content:"引用、递归和列表"}
+.sidebar ol a[href$="04_4.-sllists.html"]::after{content:"SLList"}
+.sidebar ol a[href$="05_5.-dllists.html"]::after{content:"DLList"}
+.sidebar ol a[href$="06_6.-arrays.html"]::after{content:"数组"}
+.sidebar ol a[href$="07_7.-testing.html"]::after{content:"测试"}
+.sidebar ol a[href$="08_8.-arraylist.html"]::after{content:"ArrayList"}
+.sidebar ol a[href$="09_9.-inheritance-i-interface-and-implementation-inheritance.html"]::after{content:"继承 I：接口继承与实现继承"}
+.sidebar ol a[href$="10_10.-inheritance-ii-extends-casting-higher-order-functions.html"]::after{content:"继承 II：extends、类型转换、高阶函数"}
+.sidebar ol a[href$="11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html"]::after{content:"继承 III：子类型多态、Comparator、Comparable"}
+.sidebar ol a[href$="12_12.-inheritance-iv-iterators-object-methods.html"]::after{content:"继承 IV：迭代器、Object 方法"}
+.sidebar ol a[href$="13_13.-asymptotics-i.html"]::after{content:"渐近分析 I"}
+.sidebar ol a[href$="14_14.-disjoint-sets.html"]::after{content:"不交集"}
+.sidebar ol a[href$="15_15.-asymptotics-ii.html"]::after{content:"渐近分析 II"}
+.sidebar ol a[href$="16_16.-adts-and-bsts.html"]::after{content:"ADT 与 BST"}
+.sidebar ol a[href$="17_17.-b-trees.html"]::after{content:"B 树"}
+.sidebar ol a[href$="18_18.-red-black-trees.html"]::after{content:"红黑树"}
+.sidebar ol a[href$="19_19.-hashing-i.html"]::after{content:"哈希 I"}
+.sidebar ol a[href$="20_20.-hashing-ii.html"]::after{content:"哈希 II"}
+.sidebar ol a[href$="21_21.-heaps-and-priority-queues.html"]::after{content:"堆与优先队列"}
+.sidebar ol a[href$="22_22.-tree-traversals-and-graphs.html"]::after{content:"树遍历与图"}
+.sidebar ol a[href$="23_23.-graph-traversals-and-implementations.html"]::after{content:"图遍历与实现"}
+.sidebar ol a[href$="24_24.-shortest-paths.html"]::after{content:"最短路径"}
+.sidebar ol a[href$="25_25.-minimum-spanning-trees.html"]::after{content:"最小生成树"}
+.sidebar ol a[href$="26_26.-prefix-operations-and-tries.html"]::after{content:"前缀操作与 Trie"}
+.sidebar ol a[href$="27_27.-software-engineering-i.html"]::after{content:"软件工程 I"}
+.sidebar ol a[href$="28_28.-reductions-and-decomposition.html"]::after{content:"归约与分解"}
+.sidebar ol a[href$="29_29.-basic-sorts.html"]::after{content:"基础排序"}
+.sidebar ol a[href$="30_30.-quicksort.html"]::after{content:"快速排序"}
+.sidebar ol a[href$="31_31.-software-engineering-ii.html"]::after{content:"软件工程 II"}
+.sidebar ol a[href$="32_32.-more-quick-sort-sorting-summary.html"]::after{content:"更多快速排序、排序总结"}
+.sidebar ol a[href$="33_33.-software-engineering-iii.html"]::after{content:"软件工程 III"}
+.sidebar ol a[href$="34_34.-sorting-and-algorithmic-bounds.html"]::after{content:"排序与算法界"}
+.sidebar ol a[href$="35_35.-radix-sorts.html"]::after{content:"基数排序"}
+.sidebar ol a[href$="36_36.-sorting-and-data-structures-conclusion.html"]::after{content:"排序与数据结构结论"}
+.sidebar ol a[href$="37_37.-software-engineering-iv.html"]::after{content:"软件工程 IV"}
+.sidebar ol a[href$="38_38.-compression-and-complexity.html"]::after{content:"压缩与复杂度"}
+.sidebar ol a[href$="39_39.-compression-complexity-p-np.html"]::after{content:"压缩、复杂度、P/NP"}
+.nav a{font-size:0}
+.nav .label{font-size:12px}
+.nav a::after{display:block;font-size:14px}
+.nav a[href$="01_1.-introduction.html"]::after{content:"1. 简介"}
+.nav a[href$="02_2.-defining-and-using-classes.html"]::after{content:"2. 定义和使用类"}
+.nav a[href$="03_3.-references-recursion-and-lists.html"]::after{content:"3. 引用、递归和列表"}
+.nav a[href$="04_4.-sllists.html"]::after{content:"4. SLList"}
+.nav a[href$="05_5.-dllists.html"]::after{content:"5. DLList"}
+.nav a[href$="06_6.-arrays.html"]::after{content:"6. 数组"}
+.nav a[href$="07_7.-testing.html"]::after{content:"7. 测试"}
+.nav a[href$="08_8.-arraylist.html"]::after{content:"8. ArrayList"}
+.nav a[href$="09_9.-inheritance-i-interface-and-implementation-inheritance.html"]::after{content:"9. 继承 I：接口继承与实现继承"}
+.nav a[href$="10_10.-inheritance-ii-extends-casting-higher-order-functions.html"]::after{content:"10. 继承 II：extends、类型转换、高阶函数"}
+.nav a[href$="11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html"]::after{content:"11. 继承 III：子类型多态、Comparator、Comparable"}
+.nav a[href$="12_12.-inheritance-iv-iterators-object-methods.html"]::after{content:"12. 继承 IV：迭代器、Object 方法"}
+.nav a[href$="13_13.-asymptotics-i.html"]::after{content:"13. 渐近分析 I"}
+.nav a[href$="14_14.-disjoint-sets.html"]::after{content:"14. 不交集"}
+.nav a[href$="15_15.-asymptotics-ii.html"]::after{content:"15. 渐近分析 II"}
+.nav a[href$="16_16.-adts-and-bsts.html"]::after{content:"16. ADT 与 BST"}
+.nav a[href$="17_17.-b-trees.html"]::after{content:"17. B 树"}
+.nav a[href$="18_18.-red-black-trees.html"]::after{content:"18. 红黑树"}
+.nav a[href$="19_19.-hashing-i.html"]::after{content:"19. 哈希 I"}
+.nav a[href$="20_20.-hashing-ii.html"]::after{content:"20. 哈希 II"}
+.nav a[href$="21_21.-heaps-and-priority-queues.html"]::after{content:"21. 堆与优先队列"}
+.nav a[href$="22_22.-tree-traversals-and-graphs.html"]::after{content:"22. 树遍历与图"}
+.nav a[href$="23_23.-graph-traversals-and-implementations.html"]::after{content:"23. 图遍历与实现"}
+.nav a[href$="24_24.-shortest-paths.html"]::after{content:"24. 最短路径"}
+.nav a[href$="25_25.-minimum-spanning-trees.html"]::after{content:"25. 最小生成树"}
+.nav a[href$="26_26.-prefix-operations-and-tries.html"]::after{content:"26. 前缀操作与 Trie"}
+.nav a[href$="27_27.-software-engineering-i.html"]::after{content:"27. 软件工程 I"}
+.nav a[href$="28_28.-reductions-and-decomposition.html"]::after{content:"28. 归约与分解"}
+.nav a[href$="29_29.-basic-sorts.html"]::after{content:"29. 基础排序"}
+.nav a[href$="30_30.-quicksort.html"]::after{content:"30. 快速排序"}
+.nav a[href$="31_31.-software-engineering-ii.html"]::after{content:"31. 软件工程 II"}
+.nav a[href$="32_32.-more-quick-sort-sorting-summary.html"]::after{content:"32. 更多快速排序、排序总结"}
+.nav a[href$="33_33.-software-engineering-iii.html"]::after{content:"33. 软件工程 III"}
+.nav a[href$="34_34.-sorting-and-algorithmic-bounds.html"]::after{content:"34. 排序与算法界"}
+.nav a[href$="35_35.-radix-sorts.html"]::after{content:"35. 基数排序"}
+.nav a[href$="36_36.-sorting-and-data-structures-conclusion.html"]::after{content:"36. 排序与数据结构结论"}
+.nav a[href$="37_37.-software-engineering-iv.html"]::after{content:"37. 软件工程 IV"}
+.nav a[href$="38_38.-compression-and-complexity.html"]::after{content:"38. 压缩与复杂度"}
+.nav a[href$="39_39.-compression-complexity-p-np.html"]::after{content:"39. 压缩、复杂度、P/NP"}

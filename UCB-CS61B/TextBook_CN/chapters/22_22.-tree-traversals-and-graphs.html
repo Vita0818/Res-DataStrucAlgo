@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>22. 树遍历与图 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html" class="active">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="22-tree-traversals-and-graphs">22. 树遍历与图</h1>
+<h2 id="221-tree-recap">22.1 树回顾</h2>
+<h3 id="trees-and-traversals">树和遍历</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=wkkCVWn7au4">https://www.youtube.com/watch?v=wkkCVWn7au4</a>" %}
+Hug 教授对 17.1 和 17.2 的回顾
+{% endembed %}</p>
+<h4 id="what-is-a-tree">什么是树？</h4>
+<p>回顾一下，树由以下组成：</p>
+<ul>
+<li>一组连通节点（或顶点）。两个术语可互换使用。</li>
+<li>连接这些节点的一组边。边不能形成环。</li>
+<li><strong>约束：</strong>任意两个节点间恰有一条路径。</li>
+</ul>
+<figure><img src="/files/X2GYyUTbcAJBP8oruBr3" alt=""><figcaption><p>图示例（有些是树，有些不是……）</p></figcaption></figure>
+
+<p>图 #1 是树。它有一个节点，没有边。这是<em>可以的</em>！</p>
+<p>第二和第三个结构是树。注意第三个是 LinkedList。LinkedList 仍是树，因为它是连通无环图。</p>
+<p>第四个不是树。为什么？从顶部节点到底部节点有两条路径，故不符合约束。</p>
+<p><strong>练习 17.1.1。</strong>确定第五个结构为何不是树。还要修改上方无效树，使它们有效。</p>
+<h4 id="what-is-a-rooted-tree">什么是有根树？</h4>
+<p>\
+回顾一下，有根树是带指定根的树（通常画为最上方的节点。）</p>
+<p>这给出另外两个定义：</p>
+<ul>
+<li>父节点。除根之外每个节点恰有一个父节点。</li>
+<li>若节点有 2 个父节点呢？它还是树吗？（提示：不是。）</li>
+<li>子节点。一个节点可有 0 个或更多子节点。</li>
+<li>若节点有 0 个子节点呢？它称为叶节点。</li>
+</ul>
+<h4 id="what-are-trees-useful-for">树有什么用？</h4>
+<p>\
+到目前为止，研究过搜索树、Trie、堆、不交集等。在创建高效算法的过程中，它们极其有用：加快项目搜索、支持前缀操作、检查连通性等。</p>
+<p>但事实是树比我们意识到的更无处不在。考虑组织结构图。这里，总裁是“根”。“副总裁”是根的子节点，依此类推。</p>
+<figure><img src="/files/6aGCy7HixN6svAxYu1Ax" alt=""><figcaption><p>组织结构图</p></figcaption></figure>
+
+<p>\
+另一种树结构是桌面上的 <code>61b/</code> 目录（它在桌面上，对吧？）。如所见，遍历到子文件夹后又会进入后续子文件夹，依此类推。这正是树状的！</p>
+<p>\
+<strong>练习 17.1.2。</strong>想出其他未提到的常见树用途。尝试确定这些树的可能实现或设计。</p>
+<h2 id="222-tree-traversals">22.2 树遍历</h2>
+<h3 id="tree-iteration-traversal">树 ~~迭代~~ 遍历</h3>
+<p>还记得如何遍历列表吗？有一种感觉自然的列表迭代方式。只需从开头开始……然后继续。</p>
+<p>或者也许做了一些略奇怪的事，例如迭代列表的反向。回顾我们还在<a href="https://sp19.datastructur.es/materials/discussion/disc05.pdf">讨论</a>中编写过迭代器，以跳过 Office Hours 队列中未写描述的学生。</p>
+<p>现在如何迭代树？正确的“顺序”是什么？</p>
+<p>在回答之前，必须不使用迭代一词。相反，称之为“遍历树”或“树遍历”。为什么？没有<strong>真正</strong>理由，只是所有人都将树上的迭代称为“遍历”。也许因为世界喜欢头韵。</p>
+<p>那么有哪些自然的树“遍历”方式？原来有几种——不同于列表，列表基本只有一种自然迭代方式：</p>
+<ol>
+<li>层序遍历。广度优先搜索（BFS）。</li>
+<li>深度优先遍历——其中有三种：前序、中序和后序。（DFS）</li>
+</ol>
+<p>让我们在下方树上试试上述遍历。</p>
+<figure><img src="/files/XrVijXJLAt7k1DGsHl4M" alt=""><figcaption><p>一棵树上的不同遍历……</p></figcaption></figure>
+
+<h4 id="level-order-traversal">层序遍历</h4>
+<p>\
+按层、从左到右遍历。第 0 层？D。第 1 层？B，然后 F。第 2 层？A、C、E、G。</p>
+<p>这给出 <code>D B F A C E G</code>。</p>
+<p>想象每一层是英文书中的一句话，我们只是逐行读出。</p>
+<p><strong>练习 17.2.1。</strong>编写执行层序遍历的代码（警告：这比编写其他遍历更难）。<em>提示</em>：你将需要跟踪当前所在层级。</p>
+<h4 id="pre-order-traversal">前序遍历</h4>
+<p>这是前序遍历背后的思想。从根开始。<strong>访问根</strong>（即执行想做的<strong>动作</strong>）。这里动作是“打印”。</p>
+<p>因此打印根，D。完成。</p>
+<p>现在向左，并递归。然后向右并递归。</p>
+<p>现在已经向左。位于 B 节点。打印它，B。打印后向左。（记住，完成 B 的左分支后，将回到上方访问 B 的右侧。）</p>
+<p>继续遵循此逻辑，得到 <code>D B A C F E G</code>。</p>
+<div class="codehilite"><pre><span></span><code><span class="n">preOrder</span><span class="p">(</span><span class="n">BSTNode</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="n">print</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="na">key</span><span class="p">)</span>
+<span class="w">    </span><span class="n">preOrder</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="na">left</span><span class="p">)</span>
+<span class="w">    </span><span class="n">preOrder</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="na">right</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><br></p>
+<h4 id="in-order-traversal">中序遍历</h4>
+<p>略有不同，但大局思想相同。这里不先<strong>访问</strong>（即<strong>打印</strong>），而是先访问左分支。然后打印。然后访问右分支。</p>
+<p>因此从 D 开始。不打印。向左。</p>
+<p>从 B 开始。不打印。向左。</p>
+<p>从 A 开始。不打印。向左。没有发现任何内容。回到上方并打印 A。</p>
+<p>然后到 A 的右侧。没有发现任何内容。回到上方。现在在 B。记住，我们在访问左侧后、访问右侧前打印，因此现在打印 B，然后访问右侧。</p>
+<p>继续遵循此过程，得到 <code>A B C D E F G</code>。</p>
+<p><strong>另一种</strong>思考方式如下：</p>
+<p>首先，位于 D。知道将打印左侧项目，然后 D，然后 B，再然后右侧项目。</p>
+<p>[左侧项目] D [右侧项目]。</p>
+<p>现在 [左侧项目] 等于什么？从 B 开始，打印左侧，再打印 B，再打印 B 右侧内容。</p>
+<p>[左侧项目] = [B 左侧项目] B [B 右侧项目] = A B C。</p>
+<p>A B C D [右侧内容] = A B C D E F G。</p>
+<div class="codehilite"><pre><span></span><code><span class="n">inOrder</span><span class="p">(</span><span class="n">BSTNode</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="n">inOrder</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="na">left</span><span class="p">)</span>
+<span class="w">    </span><span class="n">print</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="na">key</span><span class="p">)</span>
+<span class="w">    </span><span class="n">inOrder</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="na">right</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h4 id="post-order-traversal">后序遍历</h4>
+<p>同样是相同的大局思想，但现在打印左分支、右分支，然后自己。</p>
+<p>使用此前设计的方法，结果如下：</p>
+<p>[左侧项目] [右侧项目] D。</p>
+<p>[左侧项目] 是什么？它是 B 子树的输出。</p>
+<p>若位于 B，将得到 [B 左侧项目] [B 右侧项目] B，等于 A C B。</p>
+<p>继续执行，得到：<code>A C B E G F D</code></p>
+<div class="codehilite"><pre><span></span><code><span class="n">postOrder</span><span class="p">(</span><span class="n">BSTNode</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="n">postOrder</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="na">left</span><span class="p">)</span>
+<span class="w">    </span><span class="n">postOrder</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="na">right</span><span class="p">)</span>
+<span class="w">    </span><span class="n">print</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="na">key</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="223-graphs">22.3 图</h2>
+<p>树很棒，不是吗？但如所见，可以使用节点和边画出一些不是树的东西。具体而言，任意两个节点间只能有一条路径的限制并不适合每种情形。让我们看看去除该限制会发生什么。</p>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=anRVomtGXFc">https://www.youtube.com/watch?v=anRVomtGXFc</a>" %}
+图定义
+{% endembed %}</p>
+<h4 id="what-is-a-graph">什么是图？</h4>
+<p>图由以下组成：</p>
+<ul>
+<li>一组节点（或顶点）</li>
+<li>零条或更多边的集合，每条边连接两个节点。</li>
+</ul>
+<p>就这些！没有其他限制。</p>
+<p>下方所有绿色结构？每个都是有效图！第二个也是树，但其余都不是。</p>
+<figure><img src="/files/YSvqCl6Xt17WmohvyoPZ" alt=""><figcaption><p>图</p></figcaption></figure>
+
+<p>一般而言，请注意：<strong>所有树也是图，但并非所有图都是树。</strong></p>
+<h4 id="simple-graphs-only">仅简单图</h4>
+<p>图可分为两类：<em>简单</em>图和<em>多重图</em>（或复杂图，这是我发明的术语，因为我喜欢这样思考它们）。幸运的是，本课程（以及几乎所有应用和研究）只关注简单图。因此本课程中说“图”时，应始终理解为“简单图”（除非另有说明）。</p>
+<p>好了，是时候讨论那个显而易见的问题了。什么是简单图？</p>
+<figure><img src="/files/l7wttUYx5QSTnJkIU7LV" alt=""><figcaption><p>简单图与多重图</p></figcaption></figure>
+
+<p>看看红色图。中间的图有 2 条不同边从／到左下节点到／从右下节点。换言之，两个节点间有多条边。这<strong>不是</strong>简单图，除非另有说明，否则忽略其存在。这样的图称为多重图。</p>
+<p>看看第三个图。它有一个环！一条从节点到自身的边！我们也不允许这样。这样的图有时归类为多重图，有时甚至多重图也显式禁止自环。</p>
+<h4 id="more-categorizations">更多分类。</h4>
+<p>在以下文本和本课程中，除非另有说明，图均为简单图。但还有更多分类。</p>
+<figure><img src="/files/uqjJO7qzZerYAPxPxP7C" alt=""><figcaption></figcaption></figure>
+
+<p>有无向图，其中边 <code>(u, v)</code> 可表示边从节点 u 到 v，也从节点 v 到 u。有有向图，其中边 <code>(u, v)</code> 表示边从 u 开始到达 v（反之不成立，除非边 <code>(v, u)</code> 也存在）。有向图中的边带箭头。</p>
+<p>还有无环图，即没有任何环的图。以及有环图，即存在一种方式从某节点开始，沿一些<strong>不同的</strong>边并返回出发节点。</p>
+<p>在上图中，可以清楚看出有向边和无向边画法的区别。</p>
+<p>看看有环图。若从 <code>a</code> 开始，只使用不同边就可以绕回来回到 <code>a</code>。因此图有环。</p>
+<p>看看左上图。是否有任意节点 <code>n</code>，使从 <code>n</code> 开始沿不同边可以回到 <code>n</code>？没有！（记住，对于有向边必须遵循方向。可以从 <code>a</code> 到 <code>b</code>，但不能从 <code>b</code> 到 <code>a</code>。）</p>
+<h2 id="224-graph-problems">22.4 图问题</h2>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=-pQ3bcBsA9w">https://www.youtube.com/watch?v=-pQ3bcBsA9w</a>" %}
+图问题
+{% endembed %}</p>
+<p>可对图提出许多问题。</p>
+<p>例如：</p>
+<ul>
+<li><strong>s-t 路径</strong>：顶点 s 和 t 间是否存在路径？</li>
+<li><strong>连通性</strong>：图是否连通，即所有顶点间是否有路径？</li>
+<li><strong>双连通性</strong>：是否有某个顶点，其移除会使图不连通？</li>
+<li><strong>最短 s-t 路径</strong>：顶点 s 与 t 间最短路径是什么？</li>
+<li><strong>环检测</strong>：图是否包含任何环？</li>
+<li><strong>欧拉回路</strong>：是否有恰好使用每条边一次的环？</li>
+<li><strong>哈密顿回路</strong>：是否有恰好使用每个顶点一次的环？</li>
+<li><strong>平面性</strong>：能否在纸上画图而没有相交边？</li>
+<li><strong>同构</strong>：两张图是否同构（伪装的同一张图）？</li>
+</ul>
+<p>图问题既酷又奇怪之处在于，很难<em>判断</em>哪些问题很难，哪些并不那么难。</p>
+<p>例如，考虑欧拉回路和哈密顿回路问题。前者……是已解决问题。早在 1873 年就已解决。解法以 O(E) 运行，其中 E 为图中的边数。</p>
+<p>后者呢？若今天高效解决它，将赢得所有数学奖，成为最著名的计算机科学家之一，赢得一百万美元，等等。还没有人能够<strong>高效地</strong>解决它。已知最佳算法以指数时间运行。人们已研究它许多十年！</p>
+<h4 id="one-step-at-a-time">一步一步来！</h4>
+<p>好吧，在解决百万美元问题前，先解决列表第一个问题。给定源顶点 s 和目标顶点 t，s 和 t 间是否有路径？</p>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=qho01LjqOIg">https://www.youtube.com/watch?v=qho01LjqOIg</a>" %}
+图连通性
+{% endembed %}</p>
+<p>换言之，编写一个接收两个顶点、返回它们间是否存在路径的函数 <code>connected(s, t)</code>。</p>
+<p>开始时，假设有下列代码：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">t</span><span class="p">):</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+
+<span class="k">for</span><span class="w"> </span><span class="n">child</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="nf">neighbors</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">isconnected</span><span class="p">(</span><span class="n">child</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">):</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+
+<span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+</code></pre></div>
+
+<p><strong>练习 17.4.1。</strong>继续前，请阅读上方代码并花时间思考它。它有效吗？高效吗？运行几个场景。</p>
+<p>好吧，让我们试试。</p>
+<p>从 <code>connected(0, 7)</code> 开始？它递归调用 <code>connected(1, 7)</code>，后者又递归调用 <code>connected(0, 7)</code>。糟糕。发生无限循环。</p>
+<p><strong>练习 17.4.2。</strong>如何修复？再一次思考这个问题。问题是什么？我们再次访问了 <code>s</code>……但需要这样做吗？</p>
+<p>好吧，尝试一种“记住已访问内容”的方法。</p>
+<div class="codehilite"><pre><span></span><code><span class="n">mark</span><span class="w"> </span><span class="n">s</span><span class="w">  </span><span class="c1">// 即，记住已经访问过 s</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">t</span><span class="p">):</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+
+<span class="k">for</span><span class="w"> </span><span class="n">child</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="nf">unmarked_neighbors</span><span class="p">(</span><span class="n">s</span><span class="p">):</span><span class="w"> </span><span class="c1">// 如果邻居已标记，则忽略！</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">isconnected</span><span class="p">(</span><span class="n">child</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">):</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+
+<span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+</code></pre></div>
+
+<p>原来这确实有效！跟随<a href="https://docs.google.com/presentation/d/1OHRI7Q_f8hlwjRJc8NPBUc1cMu5KhINH1xGXWDfs_dA/edit#slide=id.g76e0dad85_2_380">这些幻灯片</a>中的示例查看如何做到。</p>
+<h4 id="woah-what-did-we-just-develop">哇，我们刚刚开发了什么？</h4>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=5gvFEVMfccA">https://www.youtube.com/watch?v=5gvFEVMfccA</a>" %}
+深度优先路径
+{% endembed %}</p>
+<p>你可能没有意识到，但刚刚为图开发了<strong>深度优先遍历</strong>（类似前序、后序、中序）。我们做了什么？首先标记自己。然后访问第一个子节点。第一个子节点标记自己并访问其子节点。然后第一个子节点的第一个子节点标记自己并访问其子节点。</p>
+<p>直观上，在触及第二个子节点之前，我们向深处走（即沿家谱走到第一个子节点、第一个子节点的第一个子节点即第一个孙节点、第一个孙节点的第一个子节点，等等……访问整个谱系）。</p>
+<p>接下来将看到相反概念：先访问所有子节点，再访问所有孙节点，依此类推。</p>
+<div class="nav">
+  <a href="chapters/21_21.-heaps-and-priority-queues.html"><span class="label">上一章</span>21. 堆和优先队列</a>
+  <a class="next" href="chapters/23_23.-graph-traversals-and-implementations.html"><span class="label">下一章</span>23. 图遍历与实现</a>
+</div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16. ADT 与 BST · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html" class="active">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="16-adts-and-bsts">16. ADT 与 BST</h1>
+<h2 id="161-abstract-data-types">16.1 抽象数据类型</h2>
+<p>抽象数据类型（ADT）仅由其操作定义，而不由其实现定义。</p>
+<p>例如，在项目 1A 中，我们开发了具有相同方法的 <code>ArrayDeque</code> 和 <code>LinkedListDeque</code>，但这些方法的编写方式非常不同。在这种情况下，我们说 <code>ArrayDeque</code> 和 <code>LinkedListDeque</code> 是 <code>Deque</code> ADT 的<em>实现</em>。</p>
+<p>从此描述可见，ADT 与接口有一定关联。从概念上说，<code>Deque</code> 是一个接口，而 <code>ArrayDeque</code> 和 <code>LinkedListDeque</code> 是它的实现。在代码中，为了表达这种关系，我们让 <code>ArrayDeque</code> 和 <code>LinkedListDeque</code> 类继承 <code>Deque</code> 接口。</p>
+<p>一些常用的 ADT 有：</p>
+<ul>
+<li>栈：支持以后进先出方式取回元素的结构</li>
+<li><code>push(int x)</code>：将 x 放到栈顶</li>
+<li><code>int pop()</code>：取走栈顶元素</li>
+<li><strong>列表</strong>：有序的元素集合</li>
+<li><code>add(int i)</code>：添加一个元素</li>
+<li><code>int get(int i)</code>：获取索引 i 处的元素</li>
+<li><strong>集合</strong>：由唯一元素组成的无序集合（无重复）</li>
+<li><code>add(int i)</code>：添加一个元素</li>
+<li><code>contains(int i)</code>：返回一个布尔值，表示集合是否包含该值</li>
+<li><strong>映射</strong>：键／值对集合</li>
+<li><code>put(K key, V value)</code>：将键值对放入映射</li>
+<li><code>V get(K key)</code>：获取对应于键的值</li>
+</ul>
+<p>注：加粗的 ADT 是名为 <code>Collections</code> 的更大总体接口的子接口。</p>
+<p>下方展示接口与类之间的关系。接口为白色，类为蓝色。</p>
+<figure><img src="/files/9QTo4XhhQPNCBkogFvMd" alt=""><figcaption><p>Java 中常见接口及其实现</p></figcaption></figure>
+
+<p>ADT 让我们能够高效而优雅地利用面向对象编程。例如，在项目 1C 中，你看到可以互换使用 ArrayDeque 或 LinkedListArrayDeque，因为它们都属于 Deque ADT。</p>
+<p>在接下来的章节中，我们将定义更多 ADT，并列举它们的不同实现。</p>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=aFOSePlOExw">https://www.youtube.com/watch?v=aFOSePlOExw</a>" %}</p>
+<h2 id="162-binary-search-trees">16.2 二叉搜索树</h2>
+<p>链表很好，但即使列表已排序，搜索一个项目仍需要很长时间！如果项目位于列表末尾怎么办？那将需要线性时间！</p>
+<p>我们知道，对于数组，可以使用二分查找更快地找到元素，具体需要 $$\log n$$ 时间。有关二分查找的简短说明，请查看此<a href="https://www.geeksforgeeks.org/binary-search/">链接</a>。</p>
+<p>在二分查找中，我们知道列表已排序，因此可以利用这个信息缩小搜索范围。首先查看中间元素。如果它比要搜索的元素大，就查看其左侧；如果它比要搜索的元素小，就查看其右侧。然后查看相应半部分的中间元素，重复此过程，直到找到要找的元素（或者因为列表不包含它而找不到）。</p>
+<p>但如何在链表中运行二分查找？为了检查中间元素，必须一路遍历到中间，仅此一项就需要线性时间！</p>
+<p>一种可实现的优化是保存对中间节点的引用。这样便能在常数时间内到达中间。随后，如果翻转节点的指针，使我们可以遍历左半部分和右半部分，就可以将运行时间减半！</p>
+<figure><img src="/files/V3Scffsy1yKQCDYA7Q7V" alt=""><figcaption><p>带有中间指针的链表</p></figcaption></figure>
+
+<p>但我们还能进一步优化，如下为每个递归半部分的中间添加指针。现在，如果将此结构沿纵向拉伸，你将看到一棵树！这棵特定的树称为<strong>二叉树</strong>，因为每个连接点都分裂为 2 个。</p>
+<figure><img src="/files/VBYUwpREAmvsR3GoMP93" alt=""><figcaption><p>带有递归中间指针的链表是一棵二叉树！</p></figcaption></figure>
+
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=AcRKQOe0zYg">https://www.youtube.com/watch?v=AcRKQOe0zYg</a>" %}</p>
+<h2 id="163-bst-definitions">16.3 BST 定义</h2>
+<p>树由节点和连接这些节点的边组成。</p>
+<p><strong>约束</strong>：任意两个节点之间只有一条路径。</p>
+<p>在某些树中，我们选择一个<strong>根</strong>节点，即没有父节点的节点。</p>
+<p>树还有<strong>叶节点</strong>，即没有子节点的节点。</p>
+<p>在下图中，绿色结构是有效的树，粉色结构不是（因为它有环）。</p>
+<figure><img src="/files/OSG4U6naLNQRUwZMu0K2" alt=""><figcaption><p>有效树和无效树的示例</p></figcaption></figure>
+
+<p>联系到之前提出的原始树结构，现在可以在已有约束之上引入新约束。这样会创建更具体的树类型，例如二叉树和二叉搜索树。</p>
+<ul>
+<li><strong>二叉树</strong>：除上述要求外，还满足二叉性质约束。也就是说，每个节点有 0、1 或 2 个子节点。</li>
+<li><strong>二叉搜索树</strong>：除上述所有要求外，还满足以下性质：对于树中的每个节点 X：</li>
+<li>左子树中的每个键都小于 X 的键。</li>
+<li>右子树中的每个键都大于 X 的键。**请记住这个性质！！在本模块和 61B 中会经常引用它。</li>
+</ul>
+<figure><img src="/files/rM19XRmPCbedYl8YI5zI" alt=""><figcaption><p>一个有效 BST：左子树中的每个键都小于其父节点，右子树中的每个键都更大。</p></figcaption></figure>
+
+<p>以下是本章剩余部分将使用的 BST 模块：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">private</span><span class="w"> </span><span class="kd">class</span> <span class="nc">BST</span><span class="o">&lt;</span><span class="n">Key</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Key</span><span class="w"> </span><span class="n">key</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">BST</span><span class="w"> </span><span class="n">left</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">BST</span><span class="w"> </span><span class="n">right</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">BST</span><span class="p">(</span><span class="n">Key</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">BST</span><span class="w"> </span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">BST</span><span class="w"> </span><span class="n">Right</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">key</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">left</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">right</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">BST</span><span class="p">(</span><span class="n">Key</span><span class="w"> </span><span class="n">key</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">key</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="164-bst-operations">16.4 BST 操作</h2>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=PLyDf3_J7Cc">https://www.youtube.com/watch?v=PLyDf3_J7Cc</a>" %}</p>
+<h4 id="search">搜索</h4>
+<p>要搜索某项，我们使用二分查找；由于 BST 性质，这很容易做到。</p>
+<p>我们知道 BST 的结构使得节点右侧的所有元素更大，左侧的所有元素更小。知道这一点后，可以从根节点开始，将其与寻找的元素 X 比较。如果 X 大于根节点，就转到根节点的右子节点；如果较小，就转到根节点的左子节点。递归重复此过程，直到找到项目或到达叶节点；后一种情况下，树不包含该项目。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">static</span><span class="w"> </span><span class="n">BST</span><span class="w"> </span><span class="nf">find</span><span class="p">(</span><span class="n">BST</span><span class="w"> </span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">Key</span><span class="w"> </span><span class="n">sk</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">sk</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">T</span><span class="p">.</span><span class="na">key</span><span class="p">))</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">T</span><span class="p">;</span>
+<span class="w">   </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">sk</span><span class="w"> </span><span class="err">≺</span><span class="w"> </span><span class="n">T</span><span class="p">.</span><span class="na">key</span><span class="p">)</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">find</span><span class="p">(</span><span class="n">T</span><span class="p">.</span><span class="na">left</span><span class="p">,</span><span class="w"> </span><span class="n">sk</span><span class="p">);</span>
+<span class="w">   </span><span class="k">else</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">find</span><span class="p">(</span><span class="n">T</span><span class="p">.</span><span class="na">right</span><span class="p">,</span><span class="w"> </span><span class="n">sk</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>如果树相对“茂密”，find 操作将在 $$\log n$$ 时间内运行，因为树的高度为 $$\log n$$。</p>
+<h4 id="insert">插入</h4>
+<p>我们<strong>总是</strong>在叶节点插入！</p>
+<p>首先，在树中搜索该节点。如果找到它，则不做任何事。如果没找到，我们已经处于叶节点。此时只需将新元素添加到叶节点的左侧或右侧，同时保持 BST 性质。</p>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=otDvoMb8UqE">https://www.youtube.com/watch?v=otDvoMb8UqE</a>" %}</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">static</span><span class="w"> </span><span class="n">BST</span><span class="w"> </span><span class="nf">insert</span><span class="p">(</span><span class="n">BST</span><span class="w"> </span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">Key</span><span class="w"> </span><span class="n">ik</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BST</span><span class="p">(</span><span class="n">ik</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ik</span><span class="w"> </span><span class="err">≺</span><span class="w"> </span><span class="n">T</span><span class="p">.</span><span class="na">key</span><span class="p">)</span>
+<span class="w">    </span><span class="n">T</span><span class="p">.</span><span class="na">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">insert</span><span class="p">(</span><span class="n">T</span><span class="p">.</span><span class="na">left</span><span class="p">,</span><span class="w"> </span><span class="n">ik</span><span class="p">);</span>
+<span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ik</span><span class="w"> </span><span class="err">≻</span><span class="w"> </span><span class="n">T</span><span class="p">.</span><span class="na">key</span><span class="p">)</span>
+<span class="w">    </span><span class="n">T</span><span class="p">.</span><span class="na">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">insert</span><span class="p">(</span><span class="n">T</span><span class="p">.</span><span class="na">right</span><span class="p">,</span><span class="w"> </span><span class="n">ik</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">T</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h4 id="delete">删除</h4>
+<p>从二叉树中删除稍微复杂一些，因为每次删除时都需要确保重构树并仍保持其 BST 性质。让我们将这个问题分为三类：</p>
+<ul>
+<li>尝试删除的节点没有子节点</li>
+<li>有 1 个子节点</li>
+<li>有 2 个子节点</li>
+</ul>
+<h5 id="deletion-no-children">删除：无子节点</h5>
+<p>如果节点没有子节点，它就是叶节点，我们只需删除其父指针，节点最终会被<a href="https://stackoverflow.com/questions/3798424/what-is-the-garbage-collector-in-java">垃圾回收器</a>清除。</p>
+<h5 id="deletion-one-child">删除：一个子节点</h5>
+<p>如果节点只有一个子节点，我们知道该子节点会与节点的父节点保持 BST 性质，因为该性质会递归地适用于左右子树。因此，只需将父节点的子指针重新赋值为该节点的子节点，该节点最终会被垃圾回收。</p>
+<h5 id="deletion-two-children">删除：两个子节点</h5>
+<p>如果节点有两个子节点，过程会稍微复杂一些，因为不能仅将其中一个子节点指定为新根。这可能会破坏 BST 性质。</p>
+<p>相反，我们选择一个新节点来替换被删除的节点。</p>
+<p>我们知道新节点必须：</p>
+<ul>
+<li>大于左子树中的所有内容。</li>
+<li>小于右子树中的所有内容。</li>
+</ul>
+<p>在下方的树中，我们展示了当尝试删除 <code>dog</code> 节点时哪些节点满足这些要求。</p>
+<figure><img src="/files/WAisAfXyge9wR37c6kOE" alt=""><figcaption><p>删除后可替换 <code>dog</code> 的候选节点</p></figcaption></figure>
+
+<p>要找到这些节点，可以取左子树中最右侧的节点，或右子树中最左侧的节点。然后，用 <code>cat</code> 或 <code>elf</code> 替换 <code>dog</code> 节点，再移除旧的 <code>cat</code> 或 <code>elf</code> 节点。</p>
+<p>这称为<strong>希巴德删除</strong>，它在删除过程中巧妙地保持了 BST 性质。</p>
+<h2 id="165-bsts-as-sets-and-maps">16.5 将 BST 用作集合和映射</h2>
+<p>可以使用 BST 实现 <code>Set</code> ADT。如果使用 BST，由于 BST 性质使我们能够使用二分查找，就可以将 <code>contains</code> 的运行时间降低到 $$\log(n)$$！</p>
+<p>还可以通过让每个 BST 节点保存 <code>(key,value)</code> 对而非单独值，将二叉树变为映射。我们将比较每个元素的键，以确定它在树中的放置位置。</p>
+<h2 id="166-summary">16.6 总结</h2>
+<p>抽象数据类型（ADT）按操作而非实现定义。几个有用的 ADT：</p>
+<ul>
+<li>不交集、映射、集合、列表。</li>
+<li>Java 提供 Map、Set、List 接口及若干实现。</li>
+</ul>
+<p>我们已经看到了两种实现 Set（或 Map）的方法：</p>
+<ul>
+<li>ArraySet：最坏情况下为 Θ(N) 操作。</li>
+<li>BST：如果树平衡，则为 Θ(logN) 操作。</li>
+</ul>
+<p>BST 实现：</p>
+<ul>
+<li>搜索和插入很直接（但插入略微棘手）。</li>
+<li>删除更具挑战性。典型方法是“希巴德删除”。</li>
+</ul>
+<h2 id="167-exercises">16.7 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>BST 的最佳和最坏情况高度分别是什么？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+如果按顺序插入所有内容，会得到 $$\Theta(N)$$ 的最坏情况高度。在完全平衡 BST 的最佳情况下，最佳情况高度为 $$\Theta(\log N)$$。
+
+</details>
+
+<h3 id="procedural">过程性</h3>
+<ol>
+<li>假设某个 BST 的键是介于 1 和 10 之间的整数。在搜索 5 的过程中，下列哪些键序列是可能的？
+   * [ ] 10, 9, 8, 7, 6, 5
+   * [ ] 4, 10, 8, 7, 5, 3
+   * [ ] 1, 10, 2, 9, 3, 8, 4, 7, 6, 5
+   * [ ] 1, 2, 6, 8, 9, 5</li>
+<li>考虑下方 BST。使用希巴德删除并选择后继节点作为替换节点，删除 4 后的结果是什么？</li>
+</ol>
+<figure><img src="/files/x45FVDVwNH9tmktoP3ch" alt=""><figcaption></figcaption></figure>
+
+<ol start="3">
+<li>假设我们使用数组实现 Stack ADT。使用此底层数据结构的 <code>push</code> 操作的最坏情况运行时间是什么？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+* [x] `10, 9, 8, 7, 6, 5`：可能；这是最坏情况线性 BST 的情形。
+* [ ] `4, 10, 8, 7, 5, 3`：不可能；一旦到达目标节点，搜索就终止。
+* [x] `1, 10, 2, 9, 3, 8, 4, 7, 6, 5`：可能；思想是应始终朝目标节点的正确“方向”搜索。如果目标节点大于当前节点，就应向右走，下一节点应更大。如果目标节点小于当前节点，就应向左走，下一节点应更小。
+* [ ] `1, 2, 6, 8, 9, 5`：不可能；注意这违反了上述约束。当到达 `8` 时，由于目标节点 `5` 更小，应移动到其左分支，因此永远不会搜索 `9`。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+![](/files/LsjdpZl8rkzaVOdA9zRr)
+
+</details>
+
+<details>
+
+<summary>问题 3</summary>
+
+最坏情况运行时间为 $$\Theta(N)$$，因为一次 `push` 可能导致我们调整底层数组的大小。
+
+</details>
+
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>如果以随机顺序将数据插入 BST 能以高概率得到 $$\log N$$ 高度，为什么不在插入 BST 前直接打乱数据？</li>
+<li>当从 BST 中进行希巴德删除时，我们总是选择后继节点作为替换节点。为什么后继节点保证只有零个或一个子节点？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+在现实世界的应用中，我们通常不会一次获得所有数据。例如，设想你正在收集基于时间的数据，每次报告新值时都将其插入 BST。当每次只获得一个或几个数据点时，没有简单的方法来打乱数据。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+根据定义，后继节点是子树中的最大值。反证法假设后继节点有两个子节点。那么它就不是最大值，因为它小于自己的右子节点。这与后继节点是子树最大值的说法矛盾。因此，后继节点保证至多有一个子节点（如果有一个子节点，它是其左子节点）。上一节 16.6 总结 下一节 17. 树遍历与图
+
+</details>
+<div class="nav">
+  <a href="chapters/15_15.-asymptotics-ii.html"><span class="label">上一章</span>15. 渐近分析 II</a>
+  <a class="next" href="chapters/17_17.-b-trees.html"><span class="label">下一章</span>17. B 树</a>
+</div>
+</main>
+</div>
+</body>
+</html>

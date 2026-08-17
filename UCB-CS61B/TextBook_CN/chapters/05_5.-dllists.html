@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. DLList · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html" class="active">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="5-dllists">5. DLList</h1>
+<p>在第 2.2 节中，我们构建了 <code>SLList</code> 类，它优于之前纯粹递归的 <code>IntList</code> 数据结构。本节将结束对链表的讨论，并开始学习数组基础知识；这些知识将用于构建一个名为 <code>AList</code> 的基于数组的列表。同时，还会揭示上一章使用别扭名称 <code>SLList</code> 的原因。</p>
+<h4 id="addlast">addLast</h4>
+<p>考虑上一章中的 <code>addLast(int x)</code> 方法。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">public</span><span class="w"> </span><span class="nv">void</span><span class="w"> </span><span class="nv">addLast</span><span class="ss">(</span><span class="nv">int</span><span class="w"> </span><span class="nv">x</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">    </span><span class="nv">size</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="c1">;</span>
+<span class="w">    </span><span class="nv">IntNode</span><span class="w"> </span><span class="nv">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">sentinel</span><span class="c1">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="ss">(</span><span class="nv">p</span>.<span class="k">next</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nv">null</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">        </span><span class="nv">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">p</span>.<span class="k">next</span><span class="c1">;</span>
+<span class="w">    </span>}
+
+<span class="w">    </span><span class="nv">p</span>.<span class="k">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">new</span><span class="w"> </span><span class="nv">IntNode</span><span class="ss">(</span><span class="nv">x</span>,<span class="w"> </span><span class="nv">null</span><span class="ss">)</span><span class="c1">;</span>
+}
+</code></pre></div>
+
+<p>此方法的问题在于它很慢。对于长列表，<code>addLast</code> 方法必须遍历整个列表，类似于第 2.2 节中看到的 <code>size</code> 方法。同样，可通过添加一个 <code>last</code> 变量来加快代码速度，如下所示：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">public</span><span class="w"> </span><span class="nv">class</span><span class="w"> </span><span class="nv">SLList</span><span class="w"> </span>{
+<span class="w">    </span><span class="nv">private</span><span class="w"> </span><span class="nv">IntNode</span><span class="w"> </span><span class="nv">sentinel</span><span class="c1">;</span>
+<span class="w">    </span><span class="nv">private</span><span class="w"> </span><span class="nv">IntNode</span><span class="w"> </span><span class="nv">last</span><span class="c1">;</span>
+<span class="w">    </span><span class="nv">private</span><span class="w"> </span><span class="nv">int</span><span class="w"> </span><span class="nv">size</span><span class="c1">;    </span>
+
+<span class="w">    </span><span class="nv">public</span><span class="w"> </span><span class="nv">void</span><span class="w"> </span><span class="nv">addLast</span><span class="ss">(</span><span class="nv">int</span><span class="w"> </span><span class="nv">x</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">        </span><span class="nv">last</span>.<span class="k">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">new</span><span class="w"> </span><span class="nv">IntNode</span><span class="ss">(</span><span class="nv">x</span>,<span class="w"> </span><span class="nv">null</span><span class="ss">)</span><span class="c1">;</span>
+<span class="w">        </span><span class="nv">last</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">last</span>.<span class="k">next</span><span class="c1">;</span>
+<span class="w">        </span><span class="nv">size</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="c1">;</span>
+<span class="w">    </span>}
+<span class="w">    </span>...
+}
+</code></pre></div>
+
+<p><strong>练习 2.3.1：</strong>考虑上面表示 <code>SLList</code> 实现（包含 last 指针）的内存盒和指针图。假设要支持 <code>addLast</code>、<code>getLast</code> 和 <code>removeLast</code> 操作。所示结构能否快速支持 <code>addLast</code>、<code>getLast</code> 和 <code>removeLast</code> 操作？若不能，哪些操作较慢？</p>
+<p>sllist_last_pointer.png</p>
+<p><strong>答案 2.3.1：</strong><code>addLast</code> 和 <code>getLast</code> 会很快，但 <code>removeLast</code> 会很慢。这是因为删除最后一个节点后，没有简便方式取得倒数第二个节点，以更新 <code>last</code> 指针。</p>
+<h4 id="secondtolast">倒数第二个</h4>
+<p>练习 2.3.1 中结构的问题是，删除列表最后一项的方法本质上会很慢。这是因为必须先找到倒数第二项，然后将其 next 指针设为 null。添加一个 <code>secondToLast</code> 指针也无济于事，因为这样为了确保删除最后一项后 <code>secondToLast</code> 和 <code>last</code> 遵守适当的不变量，还得找到列表的倒数第三项。</p>
+<p><strong>练习 2.3.2：</strong>尝试设计一种方案来加快 <code>removeLast</code> 操作，使其无论列表多长都始终以常数时间运行。不要担心实际编写解决方案，这将留给项目 1。只需提出如何修改列表结构（即实例变量）的想法。</p>
+<p>将在改进 #7 中描述解答。</p>
+<h4 id="improvement-7-looking-back">改进 #7：向后查看</h4>
+<p>处理此问题最自然的方式是为每个 <code>IntNode</code> 添加一个 previous 指针，即：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">public</span><span class="w"> </span><span class="nv">class</span><span class="w"> </span><span class="nv">IntNode</span><span class="w"> </span>{
+<span class="w">    </span><span class="nv">public</span><span class="w"> </span><span class="nv">IntNode</span><span class="w"> </span><span class="nv">prev</span><span class="c1">;</span>
+<span class="w">    </span><span class="nv">public</span><span class="w"> </span><span class="nv">int</span><span class="w"> </span><span class="nv">item</span><span class="c1">;</span>
+<span class="w">    </span><span class="nv">public</span><span class="w"> </span><span class="nv">IntNode</span><span class="w"> </span><span class="k">next</span><span class="c1">;</span>
+}
+</code></pre></div>
+
+<p>换言之，现在列表中每个节点都有两个链接。这类列表的常用名称是“双向链表”（Doubly Linked List），简称为 <code>DLList</code>。这与第 2.2 节中的单链表，即 <code>SLList</code> 相对。</p>
+<p>添加这些额外指针会导致额外的代码复杂度。我们不会逐步讲解，而是让你在项目 1 中自行构建双向链表。下面的内存盒和指针图更精确地展示了大小分别为 0 和 2 的列表中的双向链表形式。</p>
+<p>dllist_basic_size_0.png</p>
+<p>dllist_basic_size_2.png</p>
+<h4 id="improvement-8-sentinel-upgrade">改进 #8：哨兵升级</h4>
+<p>后向指针使列表能以常数时间支持在列表前端和后端添加、获取和删除。此设计有一个微妙问题：<code>last</code> 指针有时指向哨兵节点，有时指向真实节点。与非哨兵版本的 <code>SLList</code> 一样，这导致代码中出现特殊情况，比第 8 项也是最后一项改进后的代码难看得多。（能想到哪些 <code>DLList</code> 方法会出现这些特殊情况吗？）</p>
+<p>一种修复方式是在列表末尾添加第二个哨兵节点。这产生如下内存盒和指针图所示的拓扑结构。</p>
+<p>dllist_double_sentinel_size_0.png</p>
+<p>dllist_double_sentinel_size_2.png</p>
+<p>另一种方法是将列表实现为循环结构，让前端和后端指针共享同一个哨兵节点。</p>
+<p>dllist_circular_sentinel_size_0.png</p>
+<p>dllist_circular_sentinel_size_2.png</p>
+<p>双哨兵和循环哨兵两种方法都有效，且能得到没有难看特殊情况的代码；不过我个人觉得循环方法更整洁、更美观。我们不会讨论这些实现的细节，因为你将在项目 1 中有机会探索其中一种或两种。</p>
+<h4 id="generic-dllists">泛型 DLList</h4>
+<p>DLList 有一个重大限制：只能保存整数值。例如，假设想创建一个字符串列表：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>DLList d2 = new DLList(&quot;hello&quot;);
+d2.addLast(&quot;world&quot;);
+</code></pre></div>
+
+<p>上述代码会崩溃，因为 <code>DLList</code> 构造函数和 <code>addLast</code> 方法只接受整数参数。</p>
+<p>幸运的是，Java 的创建者在 2004 年向语言中加入了<strong>泛型</strong>，它使你能够创建可保存任意引用类型的数据结构等。</p>
+<p>这种语法起初有些难以掌握。基本思想是，在类声明中的类名之后，使用尖括号中的任意占位符：<code>&lt;&gt;</code>。之后，在任何想使用该任意类型的地方，都使用这个占位符。</p>
+<p>例如，之前的 <code>DLList</code> 声明是：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">public</span><span class="w"> </span><span class="nv">class</span><span class="w"> </span><span class="nv">DLList</span><span class="w"> </span>{
+<span class="w">    </span><span class="nv">private</span><span class="w"> </span><span class="nv">IntNode</span><span class="w"> </span><span class="nv">sentinel</span><span class="c1">;</span>
+<span class="w">    </span><span class="nv">private</span><span class="w"> </span><span class="nv">int</span><span class="w"> </span><span class="nv">size</span><span class="c1">;</span>
+
+<span class="w">    </span><span class="nv">public</span><span class="w"> </span><span class="nv">class</span><span class="w"> </span><span class="nv">IntNode</span><span class="w"> </span>{
+<span class="w">        </span><span class="nv">public</span><span class="w"> </span><span class="nv">IntNode</span><span class="w"> </span><span class="nv">prev</span><span class="c1">;</span>
+<span class="w">        </span><span class="nv">public</span><span class="w"> </span><span class="nv">int</span><span class="w"> </span><span class="nv">item</span><span class="c1">;</span>
+<span class="w">        </span><span class="nv">public</span><span class="w"> </span><span class="nv">IntNode</span><span class="w"> </span><span class="k">next</span><span class="c1">;</span>
+<span class="w">        </span>...
+<span class="w">    </span>}
+<span class="w">    </span>...
+}
+</code></pre></div>
+
+<p>能保存任意类型的泛型 <code>DLList</code> 如下所示：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">public</span><span class="w"> </span><span class="nv">class</span><span class="w"> </span><span class="nv">DLList</span><span class="o">&lt;</span><span class="nv">BleepBlorp</span><span class="o">&gt;</span><span class="w"> </span>{
+<span class="w">    </span><span class="nv">private</span><span class="w"> </span><span class="nv">IntNode</span><span class="w"> </span><span class="nv">sentinel</span><span class="c1">;</span>
+<span class="w">    </span><span class="nv">private</span><span class="w"> </span><span class="nv">int</span><span class="w"> </span><span class="nv">size</span><span class="c1">;</span>
+
+<span class="w">    </span><span class="nv">public</span><span class="w"> </span><span class="nv">class</span><span class="w"> </span><span class="nv">IntNode</span><span class="w"> </span>{
+<span class="w">        </span><span class="nv">public</span><span class="w"> </span><span class="nv">IntNode</span><span class="w"> </span><span class="nv">prev</span><span class="c1">;</span>
+<span class="w">        </span><span class="nv">public</span><span class="w"> </span><span class="nv">BleepBlorp</span><span class="w"> </span><span class="nv">item</span><span class="c1">;</span>
+<span class="w">        </span><span class="nv">public</span><span class="w"> </span><span class="nv">IntNode</span><span class="w"> </span><span class="k">next</span><span class="c1">;</span>
+<span class="w">        </span>...
+<span class="w">    </span>}
+<span class="w">    </span>...
+}
+</code></pre></div>
+
+<p>这里的 <code>BleepBlorp</code> 只是我编造的名称，你可换用几乎任何其他想用的名称，例如 <code>GloopGlop</code>、<code>Horse</code>、<code>TelbudorphMulticulus</code> 或任何其他名称。</p>
+<p>既然已经定义了泛型版本的 <code>DLList</code> 类，也必须使用特殊语法来实例化该类。为此，在声明期间将所需类型放在尖括号中，并在实例化期间也使用空尖括号。例如：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>DLList&lt;String&gt; d2 = new DLList&lt;&gt;(&quot;hello&quot;);
+d2.addLast(&quot;world&quot;);
+</code></pre></div>
+
+<p>由于泛型只能用于引用类型，不能将 <code>int</code> 或 <code>double</code> 等基本类型放入尖括号中，例如 <code>&lt;int&gt;</code>。相反，使用基本类型的引用版本；在 <code>int</code> 的情况下是 <code>Integer</code>，例如：</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>DLList&lt;Integer&gt; d1 = new DLList&lt;&gt;(5);
+d1.insertFront(10);
+</code></pre></div>
+
+<p>使用泛型类型还有更多细微之处，但将推迟到本书后续章节讨论，届时你有更多机会自行试验它们。现在，请使用以下经验法则：</p>
+<ul>
+<li>在<strong>实现</strong>数据结构的 .java 文件中，仅在文件最顶部的类名之后指定一次泛型类型名。</li>
+<li>在使用你的数据结构的其他 .java 文件中，在声明期间指定所需的具体类型，并在实例化期间使用空菱形运算符。</li>
+<li>如需针对基本类型实例化泛型，请使用 <code>Integer</code>、<code>Double</code>、<code>Character</code>、<code>Boolean</code>、<code>Long</code>、<code>Short</code>、<code>Byte</code> 或 <code>Float</code>，而非其基本类型等价物。</li>
+</ul>
+<p>小细节：在实例化时也可在尖括号中声明类型；只要同一行还声明了变量，这并非必要。换言之，下面这行代码完全有效，尽管右侧的 <code>Integer</code> 是多余的。</p>
+<p>复制</p>
+<div class="codehilite"><pre><span></span><code>DLList&lt;Integer&gt; d1 = new DLList&lt;Integer&gt;(5);
+</code></pre></div>
+
+<p>至此，你已经了解实现项目 1 中 <code>LinkedListDeque</code> 项目所需的一切知识；在该项目中，将完善从第 2.1、2.2 和 2.3 节获得的所有知识。</p>
+<div class="nav">
+  <a href="chapters/04_4.-sllists.html"><span class="label">上一章</span>4. SLList</a>
+  <a class="next" href="chapters/06_6.-arrays.html"><span class="label">下一章</span>6. 数组</a>
+</div>
+</main>
+</div>
+</body>
+</html>

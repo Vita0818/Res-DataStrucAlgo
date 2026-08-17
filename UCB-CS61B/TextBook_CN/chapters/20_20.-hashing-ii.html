@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20. 哈希 II · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html" class="active">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="20-hashing-ii">20. 哈希 II</h1>
+<h2 id="201-hash-table-recap-default-hash-function">20.1 哈希表回顾、默认哈希函数</h2>
+<p>{% embed url="<a href="https://youtu.be/iL3z4nSsGBc">https://youtu.be/iL3z4nSsGBc</a>" %}
+哈希表回顾、默认哈希函数
+{% endembed %}</p>
+<p>继续理解哈希。现在已见过集合和映射的实现。</p>
+<ol>
+<li>基于红黑树的方法：TreeSet/TreeMap</li>
+</ol>
+<p>• 要求项目可比较（即具有小于或大于的概念）</p>
+<p>• 对数时间复杂度
+2. 基于 HashTable 的方法：HashSet/HashMap</p>
+<p>• 如果 hashCode 能很好地分散项目（冲突很少），则操作为常数时间</p>
+<p>回顾一下，对哈希表而言，想法是：对于我们希望存入哈希表的任意数据，例如 String（或其他任意对象类型），需要将其转换为一个称作哈希码的数字。因此，“Mihir”这样的字符串可转换为 -2101281024。</p>
+<p>{% hint style="info" %}
+趣闻：这个整数是约负二十亿到约正二十亿之间的任意值，即所有 Java Integer 的空间。该范围产生约 40 亿个整数，即 2^32 个整数。如果对其原因感兴趣，请学习 CS 61C！
+{% endhint %}</p>
+<p>一旦有了这个数字，便要将其转换为桶号（即希望向许多链表中的哪一个添加新条目）。在第一个例子中，我们将使用 <code>Math.floorMod(x, 4)</code>，因为底层 buckets 数组的长度为 4。</p>
+<p>若取 “Mihir” 转换后的哈希码 -2101281024，再对其模 4，得到 0。这将哈希码 -2101281024 缩减为有效索引 0。这意味着会使用第 0 个桶，将数据 “Mihir” 放入第 0 个桶中的 LinkedList。</p>
+<blockquote>
+<p>本质上，可以将 Java HashTable 看作按桶标签分类的 LinkedList 数组，并希望通过利用这些 LinkedList 获得更好性能。</p>
+</blockquote>
+<p>但应使用多少个 LinkedList／桶？这是重要问题，因为随着向桶插入越来越多项目，LinkedList 的长度不可避免地增长，进而损害哈希表操作的运行时间。</p>
+<p>例如，假设插入 “Mihir”、“Mirchandani”、“loves” 和 “61B”等字符串，它们都产生能被 4 整除的哈希码。在此情形，所有字符串将放入索引为 0 的桶，插入同一个 LinkedList。搜索操作的运行时间会怎样？必须搜索整个 LinkedList 才能查找数据！这以线性时间运行，对于以快速查找时间著称的 HashMap 来说太慢了。</p>
+<p>上次看到可以有数量可变的 LinkedList。思路是每当负载因子（N/M，其中 N 是表中元素数，M 是桶数）超过某个常数，就调整链表数组的大小。Java 选择 0.75，稍后将看到。这会防止冲突过于频繁。只要项目在桶之间分散得很好，每个桶中的 LinkedList 大多很小，平均就可获得常数运行时间！</p>
+<p>示例：若 HashTable 的负载因子为 3，且 <code>hashCode()</code> 函数均匀分散条目，则每个桶最终只有 3 个项目，搜索操作耗时 $$\Theta(1)$$。</p>
+<h4 id="comparing-data-structure-run-times">比较数据结构运行时间！</h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>contains(x)</th>
+<th>add(x)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>枝繁叶茂的 BST</td>
+<td>Θ(log N)</td>
+<td>Θ(log N)</td>
+</tr>
+<tr>
+<td>不调整大小的分离链式哈希表</td>
+<td>Θ(N)</td>
+<td>Θ(N)</td>
+</tr>
+<tr>
+<td>调整大小的分离链式哈希表</td>
+<td>Θ(1)</td>
+<td>Θ(1)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="202-distribution-by-other-hash-functions">20.2 通过其他哈希函数分布</h2>
+<p>{% embed url="<a href="https://youtu.be/YWVVvmzwy4Q">https://youtu.be/YWVVvmzwy4Q</a>" %}
+通过其他哈希函数进行分布
+{% endembed %}</p>
+<p>假设 <code>hashCode()</code> 实现仅仅返回 0。</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">@Override</span>
+<span class="k">public</span><span class="w"> </span><span class="nc">int</span><span class="w"> </span><span class="n">hashCode</span><span class="p">()</span><span class="w"> </span><span class="err">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="err">}</span>
+</code></pre></div>
+
+<details>
+
+<summary>我们预期什么分布？</summary>
+
+我们预期哈希表中的所有项目都位于第 0 个桶。如[上一节](/cs61b-textbook/20.-hashing-ii/20.1-hash-table-recap-default-hash-function.md)所述，哈希表会将所有元素放入第 0 个桶，因为 hashCode 如此指示。在第 0 个桶中，会有一个包含数据中所有元素的 LinkedList，与预期的常数时间相比，这会产生非常低效的线性查找时间。无论提供何种键，hashCode 总会告诉 HashMap 只添加到第 0 个桶，这就是得到这个很长 LinkedList 的原因。那么如何确保得到常数查找时间？使用更好的哈希函数！
+
+</details>
+
+<p>为得到更均匀的分布，可以采用<a href="/cs61b-textbook/20.-hashing-ii/20.1-hash-table-recap-default-hash-function.md">上一节</a>尝试过的取模做法。假设将 HashTable 的大小定义为 4 个桶。这意味着它有 4 个相应 LinkedList 和 4 个标为 {0, 1, 2, 3} 的桶索引。我们的 <code>hashCode()</code> 函数不要求取模，因为哈希表会为我们完成它，保证能添加到该桶。正如所说，哈希码可以是 40 亿个唯一值范围内的任意整数！</p>
+<p>通过取模，确保 hashcode 产生一个可以表示为索引的数字，并明确指出应添加到哪个 LinkedList。此外，同时添加一系列数字时，可以看到 LinkedList 中数字分布均匀，从而产生常数查找时间。</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">@Override</span>
+<span class="k">public</span><span class="w"> </span><span class="nc">int</span><span class="w"> </span><span class="n">hashCode</span><span class="p">()</span><span class="w"> </span><span class="err">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">num</span><span class="p">;</span>
+<span class="err">}</span>
+</code></pre></div>
+
+<p>此哈希函数应产生均匀得多的分布！具有不同 <code>num</code> 的对象现在会更分散地位于各桶中，而非全在第 0 个桶。若类未显式重写 <code>hashCode()</code> 函数，Java 会使用默认实现，即返回对象的内存地址作为哈希码！</p>
+<h3 id="why-bother-with-custom-hash-functions">为何要使用自定义哈希函数？</h3>
+<p>{% embed url="<a href="https://youtu.be/4_gRlDS9AMQ">https://youtu.be/4_gRlDS9AMQ</a>" %}</p>
+<p>讨论一下默认 hashCode 函数是否是好的 hashCode 函数！它实际上有良好的分散性，因为它依赖于不同对象会位于内存不同位置这一事实，而内存地址实际上是随机的。我们将获得良好分布，因为对象基本被分配随机索引以插入哈希表。</p>
+<p>这确实提出一个有趣问题：当默认 hashcode 能良好分散时，为什么还关心其他自定义哈希函数？将在<a href="/cs61b-textbook/20.-hashing-ii/20.3-contains-and-duplicate-items.md">下一节</a>了解。</p>
+<h2 id="203-contains-duplicate-items">20.3 Contains 和重复项目</h2>
+<h3 id="contains">Contains</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?index=4&amp;list=PL8FaHk7qbOD637Q-6p7nn5dKz1tK6WAjJ&amp;v=O6UlxmISOx4">https://www.youtube.com/watch?index=4&amp;list=PL8FaHk7qbOD637Q-6p7nn5dKz1tK6WAjJ&amp;v=O6UlxmISOx4</a>" %}</p>
+<h4 id="the-equals-method-for-a-colorednumber-object">ColoredNumber 对象的 <code>equals()</code> 方法</h4>
+<p>假设 ColoredNumber 的 <code>equals()</code> 方法如下，即若两个 ColoredNumber 具有相同 num，它们相等。</p>
+<div class="codehilite"><pre><span></span><code><span class="nd">@Override</span>
+<span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">o</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">o</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">ColoredNumber</span><span class="w"> </span><span class="n">otherCn</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">       </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">num</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">otherCn</span><span class="p">.</span><span class="na">num</span><span class="p">;</span>
+<span class="w">   </span><span class="p">}</span>
+<span class="w">   </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h4 id="hashset-behavior-for-checking-contains">检查 <code>contains()</code> 时的 HashSet 行为</h4>
+<p>假设 ColoredNumber 的 <code>equals()</code> 方法在上一张幻灯片中，即两个 ColoredNumber 具有相同 num 时相等。</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">N</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
+<span class="n">HashSet</span><span class="o">&lt;</span><span class="n">ColoredNumber</span><span class="o">&gt;</span><span class="w"> </span><span class="n">hs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">N</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">hs</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">ColoredNumber</span><span class="p">(</span><span class="n">i</span><span class="p">));</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>假设现在检查 12 是否在哈希表中。</p>
+<div class="codehilite"><pre><span></span><code><span class="n">ColoredNumber</span><span class="w"> </span><span class="n">twelve</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ColoredNumber</span><span class="p">(</span><span class="mi">12</span><span class="p">);</span>
+<span class="n">hs</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="n">twelve</span><span class="p">);</span><span class="w"> </span><span class="c1">// 返回 true</span>
+</code></pre></div>
+
+<p>{% hint style="info" %}
+调用 <code>contains</code> 时<strong>预期</strong>返回什么？
+{% endhint %}</p>
+<details>
+
+<summary>答案</summary>
+
+我们预期 `contains` 调用会返回 true，因为所有 `12` 都是相等的！
+
+</details>
+
+<h4 id="finding-an-item-using-the-default-hashcode">使用默认 Hashcode 查找项目</h4>
+<p>假设使用默认哈希函数（使用内存地址）：</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">N</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
+<span class="n">HashSet</span><span class="o">&lt;</span><span class="n">ColoredNumber</span><span class="o">&gt;</span><span class="w"> </span><span class="n">hs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">N</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="n">hs</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">ColoredNumber</span><span class="p">(</span><span class="n">i</span><span class="p">));</span>
+<span class="p">}</span>
+<span class="n">ColoredNumber</span><span class="w"> </span><span class="n">twelve</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ColoredNumber</span><span class="p">(</span><span class="mi">12</span><span class="p">);</span>
+<span class="n">hs</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="n">twelve</span><span class="p">);</span><span class="w"> </span><span class="c1">// 返回什么？</span>
+</code></pre></div>
+
+<p>从而得到下表：</p>
+<p><img alt="" src="https://lh4.googleusercontent.com/cFvLVhOYg31lSg1a8moftrr30qpThw3Bc7drJWVLNrSTCgTdO4yxjis1epmRlRMLWIkh73alL6OrblQxqGGrjMo1XMoOfPjSFH3tPDDbaxSbLXe1-HXJcfQOglsU4Dp74PiDDqMWXNOmYeQu_D7-l_B2SBcdTVohYMYLZdnzzMVn8_hAbvSKDAKyC-_ev3nN=s2048" /></p>
+<p>假设 equals 在两个 ColoredNumber 具有相同 num 时返回 true（如先前定义）。</p>
+<p>{% hint style="info" %}
+<code>contains</code> 实际返回什么？
+{% endhint %}</p>
+<details>
+
+<summary>答案</summary>
+
+以 5/6 的概率返回 false。
+
+默认 `hashCode()` 基于内存地址。equals 基于 `num`。
+
+有两个 ColoredNumber 对象的 `num = 12`。其中一个在 HashSet 中，另一个由上方代码创建。
+
+每个内存地址都是随机的，它们对同一桶取模的概率只有 1/6。
+
+示例：若上方代码创建的 `ColoredNumber` 对象 `twelve` 位于内存位置 6000000，其 hashCode % 6 为 0。HashSet 在第 0 个桶中查找，却找不到 12。
+
+</details>
+
+<p>{% hint style="info" %}
+难题：如果默认哈希码已经实现良好分散，为何还要创建自定义哈希函数？
+{% endhint %}</p>
+<details>
+
+<summary>答案</summary>
+
+哈希表的操作要正常工作，`equals()` 与 `hashCode()` 必须保持一致。
+
+</details>
+
+<p><strong>基本规则（也是有效 hashcode 的确定性性质定义）：</strong>如果两个对象相等，它们<strong>必须</strong>具有相同哈希码，哈希表才能找到它。</p>
+<h3 id="duplicate-values">重复值</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?index=5&amp;list=PL8FaHk7qbOD637Q-6p7nn5dKz1tK6WAjJ&amp;v=3HmCkRYsAGg">https://www.youtube.com/watch?index=5&amp;list=PL8FaHk7qbOD637Q-6p7nn5dKz1tK6WAjJ&amp;v=3HmCkRYsAGg</a>" %}</p>
+<h4 id="overriding-equals-but-not-hashcode">重写 <code>equals()</code> 但不重写 <code>hashCode()</code></h4>
+<p>假设有相同的 <code>equals()</code> 方法（比较 <code>num</code>），但未重写 <code>hashCode()</code>。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">o</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="p">...</span><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">num</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">otherCn</span><span class="p">.</span><span class="na">num</span><span class="p">;</span><span class="w"> </span><span class="p">...</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>添加 0 至 19 的结果如下：</p>
+<p><img alt="" src="/files/gpIvSgJCkMl7Di5JPvsR" /></p>
+<div class="codehilite"><pre><span></span><code><span class="n">ColoredNumber</span><span class="w"> </span><span class="n">zero</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ColoredNumber</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="n">hs</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">zero</span><span class="p">);</span><span class="w"> </span><span class="c1">// 会出现另一个零吗？</span>
+</code></pre></div>
+
+<p>{% hint style="info" %}
+调用 add(zero) 时可能发生什么？</p>
+<p>答案选项：</p>
+<ol>
+<li>我们向第 0 个桶加入一个 0。</li>
+<li>我们向第 1 个桶加入另一个 0。</li>
+<li>我们向其他某个桶加入一个 0。</li>
+<li>不会得到重复的零。
+   {% endhint %}</li>
+</ol>
+<details>
+
+<summary>答案</summary>
+
+3 个选项正确：
+
+\#1, #3, #4.
+
+我们向第 0 个桶添加一个 0，向其他某个桶添加一个 0，并且不会得到重复的 0。
+
+新的 0 最终位于随机的桶中。
+
+* 5/6 的概率：在第 0、2、3、4 或 5 个桶中。重复！
+* 1/6 的概率：在第 1 个桶中，不重复！（`equals()` 阻止它）
+
+</details>
+
+<h3 id="key-takeaway-equals-and-hashcode">关键要点：<code>equals()</code> 和 <code>hashCode()</code></h3>
+<p>归根结底：若类重写 equals，也应以一致方式重写 hashCode。</p>
+<ul>
+<li>若两个对象相等，它们必须始终具有相同哈希码。</li>
+</ul>
+<p>若不这样做，一切都会坏掉：</p>
+<ul>
+<li><code>Contains</code> 无法找到对象（除非碰巧成功）。</li>
+<li><code>Add</code> 会产生重复项。</li>
+</ul>
+<h2 id="204-mutable-vs-immutable-types">20.4 可变类型与不可变类型</h2>
+<h3 id="immutable-data-types">不可变数据类型</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?index=6&amp;list=PL8FaHk7qbOD637Q-6p7nn5dKz1tK6WAjJ&amp;v=fHuU2zeBwIs">https://www.youtube.com/watch?index=6&amp;list=PL8FaHk7qbOD637Q-6p7nn5dKz1tK6WAjJ&amp;v=fHuU2zeBwIs</a>" %}</p>
+<p>不可变数据类型是指实例化后其任何可观察方式都不能改变的类型。</p>
+<p>示例：</p>
+<ul>
+<li>可变：ArrayDeque、Percolation。</li>
+<li>不可变：Integer、String、Date。</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Date</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="kd">public</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">month</span><span class="p">;</span>
+<span class="w">   </span><span class="kd">public</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">day</span><span class="p">;</span>
+<span class="w">   </span><span class="kd">public</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">year</span><span class="p">;</span>
+<span class="w">   </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">contrived</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">   </span><span class="kd">public</span><span class="w"> </span><span class="nf">Date</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">       </span><span class="n">month</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="p">;</span><span class="w"> </span><span class="n">day</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">;</span><span class="w"> </span><span class="n">year</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">y</span><span class="p">;</span>
+<span class="w">   </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>final</code> 关键字可帮助编译器确保不可变性。</p>
+<ul>
+<li><code>final</code> 变量意味着你可以赋值一次（在类的构造器或初始化器中），之后永远不能改变。</li>
+<li>对于类不可变，<code>final</code> 既非充分条件也非必要条件。</li>
+</ul>
+<h4 id="advantages-vs-disadvantages-of-immutability">不可变性的优点与缺点：</h4>
+<p>优点：需要思考的更少；避免错误并使调试更容易。</p>
+<ul>
+<li>类比：不可变类有一些可以按的按钮／可以向内看的窗口。无论如何，结果始终相同。</li>
+</ul>
+<p>缺点：任何内容改变时都必须创建一个新对象。</p>
+<ul>
+<li>示例：String 拼接很慢！</li>
+</ul>
+<figure><img src="/files/qw6FLS6JQxrXS3AwJmJy" alt=""><figcaption></figcaption></figure>
+
+<h3 id="mutable-types">可变类型</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?index=7&amp;list=PL8FaHk7qbOD637Q-6p7nn5dKz1tK6WAjJ&amp;v=7lqlRGO_mGY">https://www.youtube.com/watch?index=7&amp;list=PL8FaHk7qbOD637Q-6p7nn5dKz1tK6WAjJ&amp;v=7lqlRGO_mGY</a>" %}</p>
+<h4 id="mutable-hashset-keys"><strong>可变的 HashSet 键</strong></h4>
+<p>原则上，可以创建 HashSet<List>.</p>
+<p>若发生下列情况，就会有奇怪的事：</p>
+<ul>
+<li>向 HashSet 插入一个 List。</li>
+<li>之后修改那个 List。</li>
+</ul>
+<p><strong>关键点</strong>：绝不修改作为键使用的对象。会产生错误结果，项目会丢失。<a href="https://docs.google.com/presentation/d/1U_-RQCJB3j9B-k-kY8I4nS-FuxIvO8EgVIrOthx2InU/edit#slide=id.g2165b69ef3f_0_291">哈希 II 讲课的幻灯片</a>为此要点提供了非常全面的视觉示例。</p>
+<h4 id="actual-implementation-of-hashsetmap-in-java">Java 中 HashSet/Map 的实际实现</h4>
+<p>最后一节中，Hug 教授快速讲解 Java 官方实现中 HashSet 和 HashMap 的代码。</p>
+<p>{% embed url="<a href="https://youtu.be/pc5SDicUqWo">https://youtu.be/pc5SDicUqWo</a>" %}</p>
+<div class="nav">
+  <a href="chapters/19_19.-hashing-i.html"><span class="label">上一章</span>19. 哈希 I</a>
+  <a class="next" href="chapters/21_21.-heaps-and-priority-queues.html"><span class="label">下一章</span>21. 堆和优先队列</a>
+</div>
+</main>
+</div>
+</body>
+</html>

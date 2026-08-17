@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. 继承 II：extends、类型转换、高阶函数 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html" class="active">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="10-inheritance-ii-extends-casting-higher-order-functions">10. 继承 II：extends、类型转换、高阶函数</h1>
+<p>本节涵盖通过 extends 实现的继承，以及封装、类型转换和高阶函数。其内容对应第 9 讲。</p>
+<h2 id="101-implementation-inheritance-extends">10.1 实现继承：extends</h2>
+<h3 id="getting-started">入门</h3>
+<h3 id="the-extends-keyword">extends 关键字</h3>
+<p>到目前为止，我们一直在编写类和接口，你可能注意到，对于不同或相似的类，有些地方不得不编写冗余代码。因此，我们有了<strong>继承</strong>的概念：类／对象不必重新定义其所有方法，而是可以使用父类的属性。</p>
+<p>当一个类是某个接口的下位词时，我们使用 implements。<strong>示例如下：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">SLList</span><span class="o">&lt;</span><span class="n">Blorp</span><span class="o">&gt;</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">List61B</span><span class="o">&lt;</span><span class="n">Blorp</span><span class="o">&gt;</span>
+</code></pre></div>
+
+<p>如果希望一个类成为另一个类（而不是接口）的下位词，则使用 extends。</p>
+<h3 id="rotating-sllist">可旋转 SLList</h3>
+<p>我们希望构建 RotatingSLList，它能够执行任意 SLList 操作，并能执行：rotateRight()：将末尾项目移动到前端。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">RotatingSLList</span><span class="o">&lt;</span><span class="n">Blorp</span><span class="o">&gt;</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">SLList</span><span class="o">&lt;</span><span class="n">Blorp</span><span class="o">&gt;</span><span class="p">{</span>
+<span class="w">       </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">rotateRight</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">              </span><span class="n">Blorp</span><span class="w"> </span><span class="n">oldBack</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">removeLast</span><span class="p">();</span>
+<span class="w">              </span><span class="n">addFirst</span><span class="p">(</span><span class="n">oldBack</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>由于 extends，RotatingSLList 继承了 SLList 的所有成员：</p>
+<ul>
+<li>所有实例变量和静态变量。</li>
+<li>所有方法。</li>
+<li>所有嵌套类。</li>
+<li>构造函数<strong>不会</strong>被继承！</li>
+</ul>
+<p><strong>示例：</strong>假设有 [5, 9, 15, 22]。执行 rotateRight 后：[22, 5, 9, 15]。</p>
+<h3 id="video-example">视频示例</h3>
+<h3 id="another-example-vengefulsllist">另一个示例：VengefulSLList</h3>
+<p>假设我们希望构建一个 SLList，它：</p>
+<ul>
+<li>记住所有被 removeLast 删除的 Item。</li>
+<li>具有额外的方法 printLostItems()，用于打印所有已删除的项目。</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">VengefulSLList</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">SLList</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">SLList</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="w"> </span><span class="n">deletedItems</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">VengefulSLList</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">       </span><span class="n">deletedItems</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SLList</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Item</span><span class="w"> </span><span class="nf">removeLast</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">Item</span><span class="w"> </span><span class="n">oldBack</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">super</span><span class="p">.</span><span class="na">removeLast</span><span class="p">();</span><span class="w"> </span><span class="cm">/* 调用超类的 </span>
+<span class="cm">removeLast() 版本 */</span>
+<span class="w">            </span><span class="n">deletedItems</span><span class="p">.</span><span class="na">addLast</span><span class="p">(</span><span class="n">oldBack</span><span class="p">);</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">oldBack</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">printLostItems</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">deletedItems</span><span class="p">.</span><span class="na">print</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">VengefulSLList</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">vs1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">VengefulSLList</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="w">        </span><span class="n">vs1</span><span class="p">.</span><span class="na">addLast</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="w">        </span><span class="n">vs1</span><span class="p">.</span><span class="na">addLast</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+<span class="w">        </span><span class="n">vs1</span><span class="p">.</span><span class="na">addLast</span><span class="p">(</span><span class="mi">10</span><span class="p">);</span>
+<span class="w">        </span><span class="n">vs1</span><span class="p">.</span><span class="na">addLast</span><span class="p">(</span><span class="mi">13</span><span class="p">);</span><span class="w">      </span><span class="cm">/* [1, 5, 10, 13] */</span>
+<span class="w">        </span><span class="n">vs1</span><span class="p">.</span><span class="na">removeLast</span><span class="p">();</span><span class="w">     </span><span class="cm">/* 删除 13。 */</span>
+<span class="w">        </span><span class="n">vs1</span><span class="p">.</span><span class="na">removeLast</span><span class="p">();</span><span class="w">     </span><span class="cm">/* 删除 10。 */</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="s">&quot;The fallen are: &quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="n">vs1</span><span class="p">.</span><span class="na">printLostItems</span><span class="p">();</span><span class="w"> </span><span class="cm">/* 应打印 10 和 13。 */</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="constructor-behavior">构造函数行为</h3>
+<p>构造函数<strong>不会</strong>被继承。不过，Java 规则规定，所有构造函数都必须以调用超类的某个构造函数开始。</p>
+<ul>
+<li>思路：如果每个 VengefulSLList 都是 SLList，每个 VengefulSLList 都必须像 SLList 一样完成设置。</li>
+<li>如果不调用 SLList 构造函数，sentinel 将为 null。这很糟糕。</li>
+<li>可以使用关键字 super（没有点号）显式调用构造函数。</li>
+</ul>
+<p>如果不显式调用构造函数，Java 会自动为你调用。</p>
+<p>下面这些构造函数完全等价：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="nf">VengefulSLList</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="n">deletedItems</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SLList</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="nf">VengefulSLList</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="kd">super</span><span class="p">();</span>
+<span class="w">   </span><span class="n">deletedItems</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SLList</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>另一方面，如果希望使用除无参数构造函数以外的 super 构造函数，可以向 super 传递参数。</p>
+<p>下面这些构造函数<strong>并不</strong>等价！下方代码隐式调用的是 super()，而不是 super(x)。这是因为只会调用空参数的 super()。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="nf">VengefulSLList</span><span class="p">(</span><span class="n">Item</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="kd">super</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+<span class="w">   </span><span class="n">deletedItems</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SLList</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="nf">VengefulSLList</span><span class="p">(</span><span class="n">Item</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="n">deletedItems</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SLList</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="is-a-vs-has-a">Is-a 与 Has-a</h3>
+<p>重要说明：<strong>extends</strong> 只能用于<strong>is-a</strong>（上位词）关系！</p>
+<p>常见错误是将其用于 “has-a” 关系（又称部分整体关系）。</p>
+<ul>
+<li>可以将 SLList 子类化来构建 Set，但从概念上很奇怪，例如 get(i) 没有意义，因为集合并不有序。</li>
+</ul>
+<h3 id="the-object-class">Object 类</h3>
+<p>事实上，Java 中的每种类型都是 Object 类的后代。</p>
+<ul>
+<li>VengefulSLList extends SLList。</li>
+<li>SLList extends Object（隐式）。</li>
+</ul>
+<p>Object 类的文档：<a href="https://docs.oracle.com/javase/9/docs/api/java/lang/Object.html">Object (Java SE 9 &amp; JDK 9 )</a></p>
+<p><strong>抽象：</strong>正如你将在本课程后面学到的，程序非常庞大时会变得有些令人困惑。使程序更容易处理的一种方法是使用抽象。抽象是隐藏人们不需要看到的程序组件。隐藏方法的使用者应能在不知道它们如何工作的情况下使用它们。</p>
+<h2 id="102-encapsulation">10.2 封装</h2>
+<h3 id="complexity">复杂性</h3>
+<p>构建大型程序时，我们的敌人是复杂性。</p>
+<p>管理复杂性的一些工具：</p>
+<ul>
+<li>层次化抽象。</li>
+<li>创建抽象层，并设置清晰的抽象屏障！</li>
+<li>“为变化而设计”（D. Parnas）</li>
+<li>围绕对象组织程序。</li>
+<li>让对象决定如何完成事情。</li>
+<li>隐藏其他人不需要的信息。</li>
+</ul>
+<p>对于大型项目，管理复杂性极其重要！</p>
+<h3 id="modules-and-encapsulation">模块与封装</h3>
+<p><strong>模块：</strong>一组作为整体协同工作、以执行某项任务或一组相关任务的方法。如果模块的实现被完全隐藏，并且只能通过有文档记录的接口访问，则称该模块被<strong>封装</strong>。</p>
+<h2 id="103-casting">10.3 类型转换</h2>
+<h3 id="dynamic-method-selection-and-type-checking-puzzle">动态方法选择与类型检查难题</h3>
+<p><strong>静态类型与动态类型回顾：</strong>Java 中的每个变量都有静态类型。这是在声明变量时指定并在编译时检查的类型。每个变量也有动态类型；该类型在实例化变量时指定，并在运行时检查。</p>
+<h3 id="compile-time-type-checking-and-expressions">编译时类型检查与表达式</h3>
+<p>编译器基于变量的编译时类型允许方法调用。编译器也基于编译时类型允许赋值。</p>
+<p>表达式具有编译时类型：</p>
+<ul>
+<li>使用 new 关键字的表达式具有指定的编译时类型。示例：</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="n">SLList</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">sl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">VengefulSLList</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="p">();</span>
+</code></pre></div>
+
+<ul>
+<li>右侧（RHS）表达式的编译时类型是 VengefulSLList。</li>
+<li>VengefulSLList 是一个 SLList，因此允许赋值。</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="n">VengefulSLList</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">vsl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SLList</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="p">();</span>
+</code></pre></div>
+
+<ul>
+<li>RHS 表达式的编译时类型是 SLList。</li>
+<li>SLList 不一定是 VengefulSLList，因此会产生编译错误。</li>
+</ul>
+<p>表达式具有编译时类型：</p>
+<ul>
+<li>方法调用的编译时类型等于其声明类型。</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">Dog</span><span class="w"> </span><span class="nf">maxDog</span><span class="p">(</span><span class="n">Dog</span><span class="w"> </span><span class="n">d1</span><span class="p">,</span><span class="w"> </span><span class="n">Dog</span><span class="w"> </span><span class="n">d2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">…</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+
+<ul>
+<li>对 maxDog 的任何调用都将具有编译时类型 Dog！</li>
+</ul>
+<p>示例：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">Poodle</span><span class="w"> </span><span class="n">frank</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Poodle</span><span class="p">(</span><span class="s">&quot;Frank&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+<span class="n">Poodle</span><span class="w"> </span><span class="n">frankJr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Poodle</span><span class="p">(</span><span class="s">&quot;Frank Jr.&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">);</span>
+
+<span class="n">Dog</span><span class="w"> </span><span class="n">largerDog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">maxDog</span><span class="p">(</span><span class="n">frank</span><span class="p">,</span><span class="w"> </span><span class="n">frankJr</span><span class="p">);</span>
+<span class="n">Poodle</span><span class="w"> </span><span class="n">largerPoodle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">maxDog</span><span class="p">(</span><span class="n">frank</span><span class="p">,</span><span class="w"> </span><span class="n">frankJr</span><span class="p">);</span>
+</code></pre></div>
+
+<ul>
+<li>编译错误！RHS 具有编译时类型 Dog。</li>
+</ul>
+<h3 id="casting">类型转换</h3>
+<p>Java 具有一种特殊语法，用于指定任何表达式的编译时类型。</p>
+<ul>
+<li>将所需类型放在表达式前的圆括号中。</li>
+<li>告诉编译器假装它看到的是特定类型。</li>
+</ul>
+<p>类型转换是强大但危险的工具。</p>
+<ul>
+<li>告诉 Java 将表达式视为具有不同的编译时类型。</li>
+<li>在下方示例中，这实际上告诉编译器忽略其类型检查职责。</li>
+<li>它实际上不会改变任何东西：太阳镜并不会让世界变暗。</li>
+</ul>
+<h2 id="104-higher-order-functions-in-java">10.4 Java 中的高阶函数</h2>
+<p><strong>高阶函数：</strong>将另一个函数视作数据的函数。</p>
+<ul>
+<li>例如，以函数为输入。</li>
+<li>Python 中的示例：</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">tenX</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+   <span class="k">return</span> <span class="mi">10</span><span class="o">*</span><span class="n">x</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">do_twice</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+   <span class="k">return</span> <span class="n">f</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">do_twice</span><span class="p">(</span><span class="n">tenX</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+</code></pre></div>
+
+<h3 id="higher-order-functions-in-java-7">Java 7 中的高阶函数</h3>
+<p>旧式方式（Java 7 及更早版本）</p>
+<ul>
+<li>根本问题：内存盒子（变量）不能包含指向函数的指针。</li>
+<li>改为使用接口：</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">IntUnaryFunction</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">TenX</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">IntUnaryFunction</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>上面的代码与如下 Python 代码相同：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">tenX</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mi">10</span><span class="o">*</span><span class="n">x</span>
+</code></pre></div>
+
+<p>现在，用 Java 完成其余 Python 代码：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">IntUnaryFunction</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">TenX</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">IntUnaryFunction</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">HoFDemo</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">do_twice</span><span class="p">(</span><span class="n">IntUnaryFunction</span><span class="w"> </span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="n">f</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="n">x</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">do_twice</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">TenX</span><span class="p">(),</span><span class="w"> </span><span class="mi">2</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>上面的代码等价于之前提供的 Python 代码。</p>
+<h2 id="105-exercises">10.5 练习</h2>
+<h3 id="factual">事实性问题</h3>
+<p>回想 <code>maxDog</code> 方法具有以下签名：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">Dog</span><span class="w"> </span><span class="nf">maxDog</span><span class="p">(</span><span class="n">Dog</span><span class="w"> </span><span class="n">d1</span><span class="p">,</span><span class="w"> </span><span class="n">Dog</span><span class="w"> </span><span class="n">d2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">…</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+
+<ol>
+<li><code>Dog.maxDog(dogC, dogD)</code> 的静态类型是什么？</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="n">ShowDog</span><span class="w"> </span><span class="n">dogC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ShowDog</span><span class="p">(</span><span class="s">&quot;Franklin&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Malamute&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">180</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">);</span>
+<span class="n">ShowDog</span><span class="w"> </span><span class="n">dogD</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ShowDog</span><span class="p">(</span><span class="s">&quot;Gargamel&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Corgi&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">44</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">);</span>
+
+<span class="n">Dog</span><span class="p">.</span><span class="na">maxDog</span><span class="p">(</span><span class="n">dogC</span><span class="p">,</span><span class="w"> </span><span class="n">dogD</span><span class="p">);</span>
+</code></pre></div>
+
+<ol start="2">
+<li>以下哪些（如果有）能够编译：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="n">Dog</span><span class="w"> </span><span class="n">md</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Dog</span><span class="p">.</span><span class="na">maxDog</span><span class="p">(</span><span class="n">dogC</span><span class="p">,</span><span class="w"> </span><span class="n">dogD</span><span class="p">);</span>
+<span class="n">ShowDog</span><span class="w"> </span><span class="n">msd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Dog</span><span class="p">.</span><span class="na">maxDog</span><span class="p">(</span><span class="n">dogC</span><span class="p">,</span><span class="w"> </span><span class="n">dogD</span><span class="p">);</span>
+</code></pre></div>
+
+<ol start="3">
+<li>在下方代码中，<code>o</code>、<code>d</code>、<code>stuff[0]</code> 和 <code>stuff[1]</code> 的动态类型是什么？</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="n">Object</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dog</span><span class="p">(</span><span class="s">&quot;Hammy&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Beagle&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">);</span>
+<span class="n">Dog</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ShowDog</span><span class="p">(</span><span class="s">&quot;Ammo&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Labrador&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">54</span><span class="p">);</span>
+<span class="n">Object</span><span class="w"> </span><span class="n">stuff</span><span class="o">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Object</span><span class="o">[</span><span class="mi">5</span><span class="o">]</span><span class="p">;</span>
+<span class="n">stuff</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">o</span><span class="p">;</span>
+<span class="n">stuff</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">;</span>
+<span class="n">studd</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+</code></pre></div>
+
+<details>
+<summary>问题 1</summary>
+
+静态类型为 `Dog`，即 `maxDog` 方法声明的返回类型。
+
+</details>
+
+<details>
+<summary>问题 2</summary>
+
+只有第一行能够编译。`maxDog` 的静态返回类型为 `Dog`，它是 `ShowDog` 的超类，因此编译器假定此方法调用的返回值对于声明的变量 `msd` 来说过于宽泛。
+
+
+<div class="codehilite"><pre><span></span><code><span class="n">Dog</span><span class="w"> </span><span class="n">md</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Dog</span><span class="p">.</span><span class="na">maxDog</span><span class="p">(</span><span class="n">dogC</span><span class="p">,</span><span class="w"> </span><span class="n">dogD</span><span class="p">);</span>
+<span class="c1">// ShowDog msd = Dog.maxDog(dogC, dogD);</span>
+</code></pre></div>
+
+
+
+</details>
+
+<details>
+<summary>问题 3</summary>
+
+* `o`：`Dog`，因为它被实例化为 `Dog`。
+* `d`：`ShowDog`，因为它被实例化为 `ShowDog`。
+* `stuff[0]`：`Dog`，因为它指向与 `o` 相同的对象，其动态类型为 `Dog`。
+* `stuff[1]`：`ShowDog`，因为它指向与 `d` 相同的对象，其动态类型为 `ShowDog`。
+
+</details>
+
+<h3 id="conceptual">概念性问题</h3>
+<ol>
+<li>接口可以扩展类吗？请论证其可行或不可行的原因。</li>
+<li><code>extends</code> 与 <code>implements</code> 继承有什么区别？有没有某个特定情形下你会想使用其中一个而非另一个？</li>
+</ol>
+<details>
+<summary>问题 1</summary>
+
+这在 Java 中不可能实现。从概念上说，原因是类具有每个方法的实现细节，而接口不实现方法。因此，接口无法从超类“继承”实现。
+
+</details>
+
+<details>
+<summary>问题 2</summary>
+
+主要区别是，`extends` 继承实现，允许子类复用超类中的代码；而 `implements` 仅作为类将实现某些方法的“契约”。
+
+当希望子类在某些方法中具有与超类相同的行为时，使用 `extends`。当子类对相同概念方法具有不同实现，或需要从多个超类型继承时，使用 `implements`。
+
+</details>
+
+<h3 id="procedural">过程性问题</h3>
+<ol>
+<li>假设有一个从 <code>Dog</code> 继承的类 <code>Poodle</code>。Dog 类如下所示：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Dog</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">weight</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Dog</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">weight_in_pounds</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">weight_in_pounds</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Poodle 类如下所示：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Poodle</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Dog</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="kd">public</span><span class="w"> </span><span class="nf">Poodle</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>这是有效的吗？如果有效，请解释原因。如果无效，请解释如何使其有效。</p>
+<ol start="2">
+<li><code>Monkey</code> 类是 <code>Animal</code> 类的子类，<code>Dog</code> 类也是 <code>Animal</code> 类的子类。但是，Dog 不是 Monkey，Monkey 也不是 Dog。对于以下代码会发生什么？假设所有构造函数的格式都正确。</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="n">Monkey</span><span class="w"> </span><span class="n">jimmy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Monkey</span><span class="p">(</span><span class="s">&quot;Jimmy&quot;</span><span class="p">);</span>
+<span class="n">Dog</span><span class="w"> </span><span class="n">limmy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">Dog</span><span class="p">)</span><span class="w"> </span><span class="n">jimmy</span><span class="p">;</span>
+</code></pre></div>
+
+<ol start="3">
+<li>这段代码又如何？请简要解释你认为答案正确的原因。</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="n">Monkey</span><span class="w"> </span><span class="n">orangutan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Monkey</span><span class="p">(</span><span class="s">&quot;fruitful&quot;</span><span class="p">);</span>
+<span class="n">Dog</span><span class="w"> </span><span class="n">mangotan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">Dog</span><span class="p">)</span><span class="w"> </span><span class="p">((</span><span class="n">Animal</span><span class="p">)</span><span class="w"> </span><span class="n">orangutan</span><span class="p">));</span>
+</code></pre></div>
+
+<details>
+<summary>问题 1</summary>
+
+这将无法编译，因为 `Poodle` 构造函数隐式调用 `Dog` 构造函数（通过 `super`），但 `Dog` 类没有无参数构造函数。
+
+要使其有效，可以添加一个无参数 `Dog` 构造函数，或者让 `Poodle` 构造函数接受一个 `int` 参数并调用 `super(weight_in_pounds)`。
+
+</details>
+
+<details>
+<summary>问题 2</summary>
+
+这将无法编译，因为转换为“兄弟”类（具有相同父类但彼此无关）会在编译时出错。
+
+</details>
+
+<details>
+<summary>问题 3</summary>
+
+这能编译，因为静态类型匹配：`mangotan` 被声明为 `Dog`，右侧也转换为 `Dog`。但是，`orangutan` 的动态类型是 monkey，而 `Monkey` 类与 `Dog` 类无关，因此会遇到类型转换错误。
+
+</details>
+
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>2018 年春季期中考试 1 的<a href="https://drive.google.com/file/d/14yQDPQVcsWAG-QBPxlrX3N-YDRyR2c_C/view">问题 1</a></li>
+<li>2017 年春季期中考试 1 的<a href="https://drive.google.com/file/d/12KqULT9XIb3KHQqOdGQprsKELYTrAXN5/view?usp=sharing">问题 1</a></li>
+</ol>
+<details>
+<summary>问题 1</summary>
+
+[解答](https://drive.google.com/file/d/1hnRfUh2ImLGqwOSS28hFUxnpZ_cjMaQT/view)和[讲解](https://www.youtube.com/playlist?list=PLnp31xXvnfRqAfvA4R9Oh09PstFymwCif)链接在此处和课程网站上。
+
+</details>
+
+<details>
+<summary>问题 2</summary>
+
+[解答](https://drive.google.com/file/d/15Vnd9z34Wlp-D9boc4ZezgpyH_ul65qZ/view?usp=sharing)和[讲解](https://www.youtube.com/playlist?list=PLnp31xXvnfRr58vXF7T9I2HZ1LrVlxCtG)链接在此处和课程网站上。
+
+</details>
+<div class="nav">
+  <a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html"><span class="label">上一章</span>9. 继承 I：接口继承与实现继承</a>
+  <a class="next" href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html"><span class="label">下一章</span>11. 继承 III：子类型多态、Comparator、Comparable</a>
+</div>
+</main>
+</div>
+</body>
+</html>

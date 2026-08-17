@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9. 继承 I：接口继承与实现继承 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html" class="active">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="9-inheritance-i-interface-and-implementation-inheritance">9. 继承 I：接口继承与实现继承</h1>
+<h3 id="the-problem">问题</h3>
+<p>回忆上周创建的两个列表类：SLList 和 AList。若查看它们的文档，会发现它们非常相似。事实上，所有支持的方法都相同！</p>
+<p>假设想编写一个 <code>WordUtils</code> 类，它包含可在单词列表上运行的函数，其中包括计算 SLList 中最长字符串的方法。</p>
+<p><strong>练习 4.1.1。</strong>尝试自行编写此方法。该方法应接受一个字符串 SLList，并返回列表中最长的字符串。</p>
+<p>这是我们想出的该方法。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">longest</span><span class="p">(</span><span class="n">SLList</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">list</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">maxDex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">list</span><span class="p">.</span><span class="na">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">longestString</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">list</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">maxDex</span><span class="p">);</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">thisString</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">list</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">thisString</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">longestString</span><span class="p">.</span><span class="na">length</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">maxDex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">list</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">maxDex</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>如何让此方法也适用于 AList？</p>
+<p>实际上只需更改方法签名：将参数</p>
+<div class="codehilite"><pre><span></span><code><span class="n">SLList</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">list</span>
+</code></pre></div>
+
+<p>改为</p>
+<div class="codehilite"><pre><span></span><code><span class="n">AList</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">list</span>
+</code></pre></div>
+
+<p>现在，<code>WordUtils</code> 类中有两个名称完全相同的方法。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">longest</span><span class="p">(</span><span class="n">SLList</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">list</span><span class="p">)</span>
+</code></pre></div>
+
+<p>以及</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">longest</span><span class="p">(</span><span class="n">AList</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">list</span><span class="p">)</span>
+</code></pre></div>
+
+<p>这在 Java 中实际上是允许的！它称为<em>方法重载</em>。调用 WordUtils.longest 时，Java 根据提供的参数类型知道运行哪一个。若提供 AList，它会调用 AList 方法；SLList 也是如此。</p>
+<p>Java 足够聪明，知道如何处理不同类型的两个同名方法，这很好；不过重载有几个缺点：</p>
+<ul>
+<li>它非常重复且难看，因为现在有两个几乎完全相同的代码块。</li>
+<li>需要维护更多代码，这意味着若想对 <code>longest</code> 方法做小改动，例如修正 bug，就必须在每种列表类型的方法中修改它。</li>
+<li>若想创建更多列表类型，就必须为每个新列表类复制该方法。</li>
+</ul>
+<h3 id="hypernyms-hyponyms-and-interface-inheritance">上位词、下位词与接口继承</h3>
+<p>在英语和一般生活中，词语和对象存在逻辑层级。</p>
+<p>Dog 是 poodle、malamute、husky 等的<em>上位词</em>。反过来，poodle、malamute 和 husky 是 dog 的<em>下位词</em>。</p>
+<p>这些词形成“是一种”的关系层级：</p>
+<ul>
+<li>poodle“是一种”dog。</li>
+<li>dog“是一种”canine。</li>
+<li>canine“是一种”animal。</li>
+<li>carnivore“是一种”animal。</li>
+</ul>
+<p><img alt="hierarchy" src="https://joshhug.gitbooks.io/hug61b/content/assets/hierarchy.png" /></p>
+<p>相同层级也适用于 SLList 和 AList！SLList 和 AList 都是更一般的列表的下位词。</p>
+<p>将在 Java 中形式化此关系：若 SLList 是 List61B 的下位词，则 SLList 类是 List61B 类的<strong>子类</strong>，List61B 类是 SLList 类的<strong>超类</strong>。</p>
+<p><strong>图 4.1.1</strong> <img alt="subclass" src="https://joshhug.gitbooks.io/hug61b/content/assets/subclass.png" /></p>
+<p>在 Java 中，要<em>表达</em>此层级，需要做<strong>两件事</strong>：</p>
+<ul>
+<li>步骤 1：为一般列表上位词定义类型——选择名称 List61B。</li>
+<li>步骤 2：指定 SLList 和 AList 是该类型的下位词。</li>
+</ul>
+<p>新的 List61B 是 Java 所称的<strong>接口</strong>。它本质上是一份契约，规定列表必须能够做什么，但不为这些行为提供任何实现。能想到原因吗？</p>
+<p>这是我们的 List61B 接口。至此，已完成建立关系层级的第一步：创建上位词。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">List61B</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">addFirst</span><span class="p">(</span><span class="n">Item</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">add</span><span class="w"> </span><span class="nf">Last</span><span class="p">(</span><span class="n">Item</span><span class="w"> </span><span class="n">y</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Item</span><span class="w"> </span><span class="nf">getFirst</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Item</span><span class="w"> </span><span class="nf">getLast</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Item</span><span class="w"> </span><span class="nf">removeLast</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Item</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">insert</span><span class="p">(</span><span class="n">Item</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">position</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">size</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>现在，为完成步骤 2，需要指定 AList 和 SLList 是 List61B 类的下位词。在 Java 中，在类定义中定义此关系。</p>
+<p>将向以下内容添加：</p>
+<p><code>public class AList&lt;Item&gt; {...}</code></p>
+<p>一个定义关系的词：implements。</p>
+<p><code>public class AList&lt;Item&gt; implements List61B&lt;Item&gt;{...}</code></p>
+<p><code>implements List61B&lt;Item&gt;</code> 本质上是一个承诺。AList 表示：“我承诺将拥有并定义 List61B 接口规定的所有属性和行为。”</p>
+<p>现在可编辑 <code>WordUtils</code> 中的 <code>longest</code> 方法，使其接受 List61B。因为 AList 和 SLList 共享“是一种”关系。</p>
+<h3 id="overriding">重写</h3>
+<p>我们承诺在 AList 和 SLList 类中实现 List61B 指定的方法，因此现在来完成它。</p>
+<p>在子类中实现所需函数时，在方法签名正上方包含 <code>@Override</code> 标记很有用（实际上 61B 要求这么做）。这里仅对一个方法这样做。</p>
+<div class="codehilite"><pre><span></span><code><span class="nd">@Override</span>
+<span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">addFirst</span><span class="p">(</span><span class="n">Item</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">insert</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>值得注意的是，即使不包含此标记，<em>仍然</em>是在重写该方法。因此，从技术上讲，<em>不必</em>包含它。不过，包含此标记可作为程序员的保障，提醒编译器你打算重写此方法。为什么有帮助？它有点像校对员！若过程中出现问题，编译器会告诉你。</p>
+<p>假设想重写 <code>addLast</code> 方法。如果拼写错误，不小心写成 <code>addLsat</code>，会怎样？若未包含 @Override 标记，可能不会发现错误，从而使调试过程更困难、更痛苦。若包含 @Override，编译器会在程序运行前停止并提示你修正错误。</p>
+<h3 id="interface-inheritance">接口继承</h3>
+<p>接口继承指子类继承超类所有方法/行为的关系。如在<strong>下位词与上位词</strong>部分定义的 List61B 类中，接口包含所有方法签名，但不包含实现。实际提供这些实现由子类负责。</p>
+<p>这种继承也是多代的。这意味着，如果像<strong>图 4.1.1</strong>那样有很长的超类/子类关系谱系，AList 不仅继承来自 List61B 的方法，还继承其上方的每个类，一直到最高超类；即 AList 继承自 Collection。</p>
+<h2 id="groe">GRoE</h2>
+<p>回忆第一章介绍的相等黄金法则。这意味着每当进行赋值 <code>a = b</code> 时，会将 b 的比特复制到 a，要求 b 与 a 类型相同。不能赋值 <code>Dog b = 1</code> 或 <code>Dog b = new Cat()</code>，因为 1 不是 Dog，Cat 也不是。</p>
+<p>让我们尝试将此规则应用于本章前面编写的 <code>longest</code> 方法。</p>
+<p><code>public static String longest(List61B&lt;String&gt; list)</code> 接受一个 List61B。我们说它也可接受 AList 和 SLList，但 AList 和 List61B 是不同类，这怎么可能？请回忆，AList 与 List61B 共享“是一种”关系，这意味着 AList 应能放入 List61B 盒中！</p>
+<p><strong>练习 4.1.2</strong> 你认为下面的代码会编译吗？若会，运行时发生什么？</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">List61B</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">someList</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SLList</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="w">    </span><span class="n">someList</span><span class="p">.</span><span class="na">addFirst</span><span class="p">(</span><span class="s">&quot;elk&quot;</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>以下是可能的答案：</p>
+<ul>
+<li>不会编译。</li>
+<li>会编译，但会在<strong>new</strong> 行导致错误。</li>
+<li>运行时，创建一个 SLList 并将其地址存储在 someList 变量中，但在 someList.addFirst() 处崩溃，因为 List 类未实现 addFirst；</li>
+<li>运行时，创建一个 SLList 并将其地址存储在 someList 变量中。随后，字符串 "elk" 被插入 addFirst 所指的 SLList。</li>
+</ul>
+<h3 id="implementation-inheritance">实现继承</h3>
+<p>此前，我们有一个仅包含方法头的 List61B 接口，用于指明 List61B 应该做<strong>什么</strong>。但现在会看到，可以在 List61B 中编写已经填入实现的方法。这些方法指明 List61B 的上位词应当<strong>如何</strong>行为。</p>
+<p>要做到这一点，必须在方法签名中包含 <code>default</code> 关键字。</p>
+<p>如果在 List61B 中定义此方法：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">default</span><span class="w"> </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">print</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">get</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>那么，实现 List61B 类的所有内容都可以使用该方法！</p>
+<p>不过，此方法有一个小小的低效之处。能发现吗？</p>
+<p>对于 SLList，<code>get</code> 方法在每次调用时都需要跳过整个列表。直接在跳过时打印要好得多！</p>
+<p>我们希望 SLList 以不同于接口所指定的方式打印。为此，需要重写它。在 SLList 中，实现此方法：</p>
+<div class="codehilite"><pre><span></span><code><span class="nd">@Override</span>
+<span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">print</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sentinel</span><span class="p">.</span><span class="na">next</span><span class="p">;</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="na">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="na">item</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>现在，每当在 SLList 上调用 print() 时，它将调用此方法而非 List61B 中的方法。</p>
+<p>你可能想知道，Java 如何知道调用哪个 print()？问得好。Java 能做到这一点，是因为称为<strong>动态方法选择</strong>的机制。</p>
+<p>我们知道 Java 中的变量具有类型。</p>
+<p><code>List61B&lt;String&gt; lst = new SLList&lt;String&gt;();</code></p>
+<p>在上述声明和实例化中，lst 的类型是“List61B”。这称为“静态类型”。</p>
+<p>不过，对象本身也有类型。lst 指向的对象类型为 SLList。虽然该对象本质上是 SLList（因为如此声明），但它也是 List61B，因为前面探讨的“是一种”关系。不过，因为对象本身使用 SLList 构造函数实例化，所以称此为其“动态类型”。</p>
+<p>旁注：“动态类型”这个名称在其来源上实际上很有语义！若将 lst 重新赋值为指向另一种类型的对象，例如 AList 对象，lst 的动态类型现在将是 AList 而不是 SLList！它是动态的，因为它会根据当前引用对象的类型改变。</p>
+<p>当 Java 运行被重写的方法时，会在其<strong>动态类型</strong>中搜索相应方法签名并运行它。</p>
+<p><strong>重要：这不适用于重载方法！</strong></p>
+<p>假设同一个类中有两个方法：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">peek</span><span class="p">(</span><span class="n">List61B</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">list</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">list</span><span class="p">.</span><span class="na">getLast</span><span class="p">());</span>
+<span class="p">}</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">peek</span><span class="p">(</span><span class="n">SLList</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">list</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">list</span><span class="p">.</span><span class="na">getFirst</span><span class="p">());</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>并运行此代码：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">SLList</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">SP</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SLList</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="n">List61B</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">LP</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SP</span><span class="p">;</span>
+<span class="n">SP</span><span class="p">.</span><span class="na">addLast</span><span class="p">(</span><span class="s">&quot;elk&quot;</span><span class="p">);</span>
+<span class="n">SP</span><span class="p">.</span><span class="na">addLast</span><span class="p">(</span><span class="s">&quot;are&quot;</span><span class="p">);</span>
+<span class="n">SP</span><span class="p">.</span><span class="na">addLast</span><span class="p">(</span><span class="s">&quot;cool&quot;</span><span class="p">);</span>
+<span class="n">peek</span><span class="p">(</span><span class="n">SP</span><span class="p">);</span>
+<span class="n">peek</span><span class="p">(</span><span class="n">LP</span><span class="p">);</span>
+</code></pre></div>
+
+<p>第一次对 peek() 的调用会使用接受 SLList 的第二个 peek 方法。第二次对 peek() 的调用会使用接受 List61B 的第一个 peek 方法。这是因为两个重载方法之间唯一的区别是参数类型。Java 检查要调用哪个方法时，会检查<strong>静态类型</strong>，并调用参数具有相同类型的方法。</p>
+<h3 id="interface-inheritance-vs-implementation-inheritance">接口继承与实现继承</h3>
+<p>如何区分“接口继承”和“实现继承”？可以使用以下简单区别：</p>
+<ul>
+<li>接口继承（做什么）：仅说明子类应该能够做什么。</li>
+<li>例如，所有列表都应能打印自己，如何打印由它们自己决定。</li>
+<li>实现继承（如何做）：说明子类应如何行为。</li>
+<li>例如，列表应严格以这种方式打印自己：按顺序取得每个元素，然后打印它们。</li>
+</ul>
+<p>创建这些层级时，请记住，子类与超类之间的关系应是“是一种”关系。即 Cat 只应实现 Animal，因为 Cat<strong>是一种</strong> Animal。不应使用“有一个”关系来定义它们。Cat<strong>有一个</strong> Claw，但 Cat 绝不应实现 Claw。</p>
+<p>最后，实现继承听起来可能很好，但有一些缺点：</p>
+<ul>
+<li>我们是会犯错的人，无法追踪一切，因此可能重写了一个方法却忘了这样做。</li>
+<li>若两个接口给出相冲突的默认方法，可能很难解决冲突。</li>
+<li>它会鼓励过于复杂的代码。</li>
+</ul>
+<div class="nav">
+  <a href="chapters/08_8.-arraylist.html"><span class="label">上一章</span>8. ArrayList</a>
+  <a class="next" href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html"><span class="label">下一章</span>10. 继承 II：extends、类型转换、高阶函数</a>
+</div>
+</main>
+</div>
+</body>
+</html>

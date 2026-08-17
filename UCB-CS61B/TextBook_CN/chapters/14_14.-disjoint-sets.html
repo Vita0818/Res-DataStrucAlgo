@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14. 不交集 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html" class="active">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="14-disjoint-sets">14. 不交集</h1>
+<h2 id="141-introduction">14.1 简介</h2>
+<p>像你我这样的人居住在各自的国家。可以把每个国家看作一个集合，把其中所有人看作该集合中的元素。同一个人不能同时居住在两个不同国家。刚刚建模的就是<strong>不交集</strong>。</p>
+<blockquote>
+<p>如果两个集合没有共同元素，就称为<em>不交集</em>。不交集（或并查集）数据结构跟踪固定数量的元素，这些元素被划分为若干<em>不交集</em>。该数据结构有两个操作：</p>
+</blockquote>
+<ol>
+<li><code>connect(x, y)</code>：连接 <code>x</code> 和 <code>y</code>。也称为 <code>union</code>。</li>
+<li><code>isConnected(x, y)</code>：如果 <code>x</code> 和 <code>y</code> 连通（即属于同一集合），返回 true。</li>
+</ol>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=JNa8BRRs8L4&amp;ab_channel=JoshHug">https://www.youtube.com/watch?v=JNa8BRRs8L4&amp;ab_channel=JoshHug</a>" %}
+Hug 教授对不交集简介的讲解
+{% endembed %}</p>
+<p>不交集数据结构具有固定数量的元素，它们每个最初都在自己的子集中。通过对某些元素 <code>x</code> 和 <code>y</code> 调用 <code>connect(x, y)</code>，可以将子集合并。</p>
+<p>例如，假设有四个元素，称它们为 A、B、C、D。一开始，每个元素都在自己的集合中：</p>
+<figure><img src="/files/sEfO1znBF8cHNLKadKVm" alt=""><figcaption><p>{A} {B} {C} {D}</p></figcaption></figure>
+
+<p>调用 <code>connect(A, B)</code> 后：</p>
+<p>\ <br></p>
+<figure><img src="/files/JeThkH46F32T6wrjpFop" alt=""><figcaption><p>{A, B} {C} {D}</p></figcaption></figure>
+
+<p>请注意，子集 A 和 B 被合并了。让我们检查一些 <code>isConnected</code> 调用的输出：</p>
+<p>\
+<code>isConnected(A, B) -&gt; true</code></p>
+<p><code>isConnected(A, C) -&gt; false</code></p>
+<p>调用 <code>connect(A, D)</code> 后：</p>
+<p>\ <br></p>
+<figure><img src="/files/rhg9c68VjDpaUoSGMDBq" alt=""><figcaption><p>{A, B, D} {C}</p></figcaption></figure>
+
+<p>\
+找到 A 所属的集合并将其与 D 所属的集合合并，形成一个大的 A、B、D 集合。C 保持单独。</p>
+<p><code>isConnected(A, D) -&gt; true</code>\
+<code>isConnected(A, C) -&gt; false</code></p>
+<p><br></p>
+<p>有了这个直觉，让我们正式定义 DisjointSets 接口的样子。回顾一下，<strong>接口</strong>决定数据结构应具有<em>什么</em>行为（而非<em>如何</em>实现）。因此，任何实现 <code>DisjointSets</code> 接口的类都知道必须包含如下所示的函数：<code>connect(int p, int q)</code> 和 <code>isConnected(int p, int q)</code>。目前，我们只处理非负整数的集合。这并非限制，因为在生产中可以为想要表示的任何事物赋予整数值。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">DisjointSets</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="cm">/** 连接两个项目 P 和 Q */</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">connect</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">q</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/** 检查两个项目是否连通 */</span>
+<span class="w">    </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isConnected</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">q</span><span class="p">);</span><span class="w"> </span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>\
+但是，如何存储这些不交集的数据，以查看哪个成员属于相应集合？将用什么数据结构表示这个出色的数据结构？除学习如何实现一个引人入胜的数据结构外，本章还将展示一个数据结构的实现如何演进。在满意之前，我们将讨论不交集设计的四次迭代：<a href="/cs61b-textbook/14.-disjoint-sets/14.2-quick-find.md"><em>Quick Find</em></a> <em>→</em> <a href="/cs61b-textbook/14.-disjoint-sets/14.3-quick-union.md"><em>Quick Union</em></a> <em>→</em> <a href="/cs61b-textbook/14.-disjoint-sets/14.4-weighted-quick-union-wqu.md"><em>加权 Quick Union（WQU）</em></a> <em>→</em> <a href="/cs61b-textbook/14.-disjoint-sets/14.5-weighted-quick-union-with-path-compression.md"><em>带路径压缩的 WQU</em></a>。<strong>将看到设计决策如何极大影响渐近运行时间和代码复杂度。</strong></p>
+<h2 id="142-quick-find">14.2 Quick Find</h2>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=W6Dckcv8PIo&amp;ab_channel=JoshHug">https://www.youtube.com/watch?v=W6Dckcv8PIo&amp;ab_channel=JoshHug</a>" %}
+Hug 教授对 Quick Find 的讲解
+{% endembed %}</p>
+<h4 id="list-of-sets">集合列表</h4>
+<p>直观上，可能首先考虑将不交集表示为集合列表，例如 <code>List&lt;Set&lt;Integer&gt;&gt;</code>。</p>
+<p>例如，如果有 N=6 个元素且尚未连接任何元素，集合列表看起来是：<code>[{0}, {1}, {2}, {3}, {4}, {5}, {6}]</code>。看起来不错。不过，考虑如何完成 <code>connect(5, 6)</code> 之类的操作。必须迭代最多 <code>N</code> 个集合以找到 5，并迭代 <code>N</code> 个集合以找到 6。运行时间变为 <code>O(N)</code>。而且，如果尝试实现它，代码会非常复杂。</p>
+<blockquote>
+<p>应吸取的教训是：<strong>初始设计决策决定代码复杂度和运行时间。</strong></p>
+</blockquote>
+<h4 id="quick-find">Quick Find</h4>
+<p>让我们考虑另一种使用<em>单个整数数组</em>的方法。</p>
+<ul>
+<li><strong>数组的索引</strong>表示集合的元素。</li>
+<li><strong>索引处的值</strong>是它所属的集合编号。</li>
+</ul>
+<p>例如，将 <code>{0, 1, 2, 4}, {3, 5}, {6}</code> 表示为：<br></p>
+<figure><img src="/files/82QHyK0p7Lh5D1BBIcfY" alt=""><figcaption><p>集合 4：{0, 1, 2, 4} | 集合 5：{3, 5} | 集合 6：{6}</p></figcaption></figure>
+
+<p>数组索引（0…6）是元素。<code>id[i]</code> 处的值是其所属集合。<em>具体集合编号并不重要，只要同一集合中的所有元素共享相同 id。</em></p>
+<h4 id="connectx-y"><strong><code>connect(x, y)</code></strong></h4>
+<p>让我们看看 connect 操作如何工作。当前，<code>id[2] = 4</code>，<code>id[3] = 5</code>。调用 <code>connect(2, 3)</code> 后，所有 id 为 4 和 5 的元素都应有相同 id。暂且给它们都赋值 5：<br></p>
+<figure><img src="/files/9goSenveWQsPIEbPrEwC" alt=""><figcaption><p>集合 5：{0, 1, 2, 3, 4, 5} | 集合 6：{6}</p></figcaption></figure>
+
+<p><strong><code>isConnected(x, y)</code></strong></p>
+<p>要检查 <code>isConnected(x, y)</code>，只需检查 <code>id[x] == id[y]</code>。请注意，这是常数时间操作！</p>
+<p>\
+我们将此实现称为 “Quick Find”，因为判断元素是否连通耗时为常数时间。</p>
+<h4 id="code-runtimes">代码与运行时间</h4>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">QuickFindDS</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">DisjointSets</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+
+<span class="w">    </span><span class="cm">/* Θ(N) */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">QuickFindDS</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">N</span><span class="p">){</span>
+<span class="w">        </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="n">N</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">N</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">){</span>
+<span class="w">            </span><span class="n">id</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/* 需要遍历数组 =&gt; Θ(N) */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">connect</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">q</span><span class="p">){</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">pid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">id</span><span class="o">[</span><span class="n">p</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">qid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">id</span><span class="o">[</span><span class="n">q</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">id</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">){</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">id</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">pid</span><span class="p">){</span>
+<span class="w">                </span><span class="n">id</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">qid</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/* Θ(1) */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isConnected</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">q</span><span class="p">){</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">id</span><span class="o">[</span><span class="n">p</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">id</span><span class="o">[</span><span class="n">q</span><span class="o">]</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>N = 不交集数据结构中的元素数量<br></p>
+<table>
+<thead>
+<tr>
+<th>实现</th>
+<th>构造函数</th>
+<th><code>connect</code></th>
+<th><code>isConnected</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ListOfSets</td>
+<td>Θ(N)<a href="#note">¹</a></td>
+<td>O(N)</td>
+<td>O(N)</td>
+</tr>
+<tr>
+<td>QuickFind</td>
+<td>Θ(N)</td>
+<td>Θ(N)</td>
+<td>Θ(1)</td>
+</tr>
+</tbody>
+</table>
+<h4 id="note">注释</h4>
+<p>1. 我们没有讨论这一点，但可以推断，最初必须创建 N 个不同集合的操作是 Θ(N)<a href="https://joshhug.gitbooks.io/hug61b/content/chap9/chap92.html#reffn_1"> ↩</a></p>
+<h2 id="143-quick-union">14.3 Quick Union</h2>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=RY7UCusguGg">https://www.youtube.com/watch?v=RY7UCusguGg</a>" %}
+Hug 教授对 Quick Union 的讲解
+{% endembed %}</p>
+<p>假设我们优先使 <code>connect</code> 操作快速。仍将使用数组表示集合。不同于 id，我们给每个项目赋予其父项的索引。如果项目没有父项，则它是“根”，我们给它赋予负值。</p>
+<p>这种方法让我们可以将每个集合想象成树。例如，将 <code>{0, 1, 2, 4}, {3, 5}, {6}</code> 表示为：</p>
+<p>&#x20;请注意，我们<strong>只使用数组</strong>表示集合。树是我们自己对其进行的可视化。</p>
+<figure><img src="https://joshhug.gitbooks.io/hug61b/content/chap9/9.3.1.png" alt=""><figcaption></figcaption></figure>
+
+<p>对于 QuickUnion，我们定义辅助函数 <code>find(int item)</code>，它返回 <code>item</code> 所在树的根。例如，对于上方集合，<code>find(4) == 0</code>、<code>find(1) == 0</code>、<code>find(5) == 3</code> 等。每个元素都有唯一根。</p>
+<p><strong><code>connect(x, y)</code></strong></p>
+<p>要连接两个项目，先找到每个项目所属集合（各自树的根），并使其中一个成为另一个的子节点。示例：</p>
+<p><code>connect(5, 2)</code>:</p>
+<ol>
+<li><code>find(5)</code> -&gt; 3</li>
+<li><code>find(2)</code> -&gt; 0</li>
+<li>将 <code>find(5)</code> 的值设为 <code>find(2)</code>，即 <code>parent[3] = 0</code></li>
+</ol>
+<p>&#x20;注意元素 3 现在指向元素 0，将两棵树／集合合并为一个。</p>
+<figure><img src="https://joshhug.gitbooks.io/hug61b/content/chap9/9.3.2.png" alt=""><figcaption></figcaption></figure>
+
+<p>在最佳情况下，如果 <code>x</code> 和 <code>y</code> 都是各自树的根，<code>connect(x, y)</code> 只会使 <code>x</code> 指向 <code>y</code>，是 Θ(1) 操作！（因此称为 QuickUnion）</p>
+<p><strong><code>isConnected(x, y)</code></strong></p>
+<p>如果两个元素属于同一集合，则它们在同一棵树中。因此，它们有相同根。对于 <code>isConnected(x, y)</code>，只需检查 <code>find(x) == find(y)</code>。</p>
+<h4 id="performance">性能</h4>
+<p>QuickUnion 存在潜在性能问题：树可能会变得很长。在这种情况下，找到项目的根（<code>find(item)</code>）会变得非常昂贵。考虑下方的树：</p>
+<p><img alt="" src="https://joshhug.gitbooks.io/hug61b/content/chap9/9.3.3.png" /></p>
+<p>在最坏情况下，必须遍历所有项目才能到达根，其运行时间为 Θ(N)。由于对 <code>connect</code> 和 <code>isConnected</code> 都必须调用 <code>find</code>，两者的运行时间上界都是 O(N)。</p>
+<h4 id="summary-and-code">总结与代码</h4>
+<p>N = 不交集数据结构中的元素数量</p>
+<table>
+<thead>
+<tr>
+<th>实现</th>
+<th>构造函数</th>
+<th><code>connect</code></th>
+<th><code>isConnected</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QuickUnion</td>
+<td>Θ(N)</td>
+<td>O(N)</td>
+<td>O(N)</td>
+</tr>
+<tr>
+<td>QuickFind</td>
+<td>Θ(N)</td>
+<td>Θ(N)</td>
+<td>Θ(1)</td>
+</tr>
+<tr>
+<td>QuickUnion</td>
+<td>Θ(N)</td>
+<td>O(N)</td>
+<td>O(N)</td>
+</tr>
+</tbody>
+</table>
+<p>从运行时间图表看，QuickUnion 似乎比 QuickFind 差！不过请注意，O(N) 是<strong>上界</strong>。当树平衡时，<code>connect</code> 和 <code>isConnected</code> 都表现得相当好。下一节将看到如何<em>保证</em>它们表现良好。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">QuickUnionDS</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">DisjointSets</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">parent</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">QuickUnionDS</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">num</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="n">num</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">num</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">parent</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">find</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">parent</span><span class="o">[</span><span class="n">p</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parent</span><span class="o">[</span><span class="n">p</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">connect</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">q</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">find</span><span class="p">(</span><span class="n">p</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="o">=</span><span class="w"> </span><span class="n">find</span><span class="p">(</span><span class="n">q</span><span class="p">);</span>
+<span class="w">        </span><span class="n">parent</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">j</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isConnected</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">q</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">find</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">find</span><span class="p">(</span><span class="n">q</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="144-weighted-quick-union-wqu">14.4 加权 Quick Union（WQU）</h2>
+<p>改进 Quick Union 依赖一个关键洞见：每当调用 <code>find</code>，都必须爬升到树根。因此，树越短，所需时间越少！</p>
+<p><strong>新规则：</strong>每当调用 <code>connect</code>，总是将较小树的根连接到较大树。</p>
+<p>遵循此规则将使树的最大高度为 $$log N$$，其中 N 是不交集中的元素数量。这如何影响 <code>connect</code> 和 <code>isConnected</code> 的运行时间？</p>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=xc9s9wdaSdU">https://www.youtube.com/watch?v=xc9s9wdaSdU</a>" %}
+Hug 教授对加权 Quick Union 的讲解
+{% endembed %}</p>
+<p>让我们用示例说明这种做法的好处。考虑连接下方两个集合 T1 和 T2：</p>
+<p><img alt="" src="https://joshhug.gitbooks.io/hug61b/content/chap9/9.4.1.png" /></p>
+<p>连接它们有两种选择：</p>
+<p>&#x20;第一种选择是将 T1 连接到 T2。第二种选择是将 T2 连接到 T1。</p>
+<figure><img src="https://joshhug.gitbooks.io/hug61b/content/chap9/9.4.2.png" alt=""><figcaption></figcaption></figure>
+
+<p><strong>第二种选择更可取</strong>，因为它的高度仅为 2，而不是 3。根据新规则，也会选择第二种选择，因为 T2 比 T1 小（大小 3 对比 6）。</p>
+<p>我们通过树中的项目数量确定较小／较大。因此，连接两棵树时需要知道它们的大小（或权重）。可以通过将 <code>-1</code> 替换为 <code>-(size of tree)</code>，在树根中存储此信息。</p>
+<p><strong>最大高度：Log N</strong></p>
+<p>遵循上述规则可确保任何树的<em>最大</em>高度为 Θ(log N)。N 是不交集中的元素数量。<strong>由此，<code>connect</code> 和 <code>isConnected</code> 的运行时间上界为 O(log N)。</strong></p>
+<p>为什么是 $$logN$$？上方视频给出了更直观的解释。以下是最大高度为何为 $$log_{2}N$$ 的可选数学解释。想象树 $$T1$$ 中的任意元素 $$x$$。只有当 $$T1$$ 放在另一棵树 $$T2$$ 下方时，$$x$$ 的深度才增加 1。发生这种情况时，所得树的大小至少是 $$T1$$ 大小的两倍，因为 $$size(T2)\geq size(T1)$$。包含 $$x$$ 的树最多能加倍 $$log_{2}N$$ 次，直到达到总共 N 个项目（$$2^{log_{2}N} = N$$）。因此最多可加倍 $$log_{2}N$$​​ 次，每次树增加一层 → 最大为 $$log_{2}N$$ 层。</p>
+<p>你可能想知道，为什么不根据高度而不是权重连接树。事实证明，这实现起来更复杂，并且得到相同的 Θ(log N) 高度限制。</p>
+<h4 id="summary">总结</h4>
+<table>
+<thead>
+<tr>
+<th>实现</th>
+<th>构造函数</th>
+<th><code>connect</code></th>
+<th><code>isConnected</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QuickUnion</td>
+<td>Θ(N)</td>
+<td>O(N)</td>
+<td>O(N)</td>
+</tr>
+<tr>
+<td>QuickFind</td>
+<td>Θ(N)</td>
+<td>Θ(N)</td>
+<td>Θ(1)</td>
+</tr>
+<tr>
+<td>QuickUnion</td>
+<td>Θ(N)</td>
+<td>O(N)</td>
+<td>O(N)</td>
+</tr>
+<tr>
+<td>加权 Quick Union</td>
+<td>Θ(N)</td>
+<td>O(log N)</td>
+<td>O(log N)</td>
+</tr>
+</tbody>
+</table>
+<p>N = 不交集数据结构中的元素数量</p>
+<h2 id="145-weighted-quick-union-with-path-compression">14.5 带路径压缩的加权 Quick Union</h2>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=DZKzDebT4gU">https://www.youtube.com/watch?v=DZKzDebT4gU</a>" %}
+Hug 教授对带路径压缩的加权 Quick Union 的讲解
+{% endembed %}</p>
+<p>巧妙的洞见是意识到，每当调用 <code>find(x)</code>，都必须遍历从 <code>x</code> 到根的路径。因此，可以在途中将访问到的所有项目连接到它们的根，而无需额外的渐近成本。</p>
+<p>将途中所有项目连接到根，有助于每次调用 <code>find</code> 时使树变短。</p>
+<p>回想一下，<strong><code>connect(x, y)</code> 和 <code>isConnected(x, y)</code> 都总会调用 <code>find(x)</code> 和 <code>find(y)</code>。</strong>因此，在充分调用 <code>connect</code> 或 <code>isConnected</code> 后，实际上所有元素都会直接指向其根。</p>
+<p>由此，长期来看 <code>connect</code> 和 <code>isConnected</code> 的平均运行时间变得<strong>近似常数</strong>！这称为<em>均摊运行时间</em>。</p>
+<p>更具体地说，对于 N 个元素上的 M 次操作，带路径压缩的 WQU 的复杂度为 $$O(N + M (lg* N))$$。lg* 是<a href="https://en.wikipedia.org/wiki/Iterated_logarithm">迭代对数</a>，对于任何现实世界输入都小于 5。</p>
+<h4 id="summary_1">总结</h4>
+<p>N：不交集中的元素数量</p>
+<table>
+<thead>
+<tr>
+<th>实现</th>
+<th><code>isConnected</code></th>
+<th><code>connect</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quick Find</td>
+<td>Θ(1)</td>
+<td>Θ(N)</td>
+</tr>
+<tr>
+<td>Quick Union</td>
+<td>O(N)</td>
+<td>O(N)</td>
+</tr>
+<tr>
+<td>加权 Quick Union（WQU）</td>
+<td>O(log N)</td>
+<td>O(log N)</td>
+</tr>
+<tr>
+<td>带路径压缩的 WQU</td>
+<td>O(α(N))*</td>
+<td>O(α(N))*</td>
+</tr>
+</tbody>
+</table>
+<p>*长期表现为常数。</p>
+<h2 id="146-exercises">14.6 练习</h2>
+<h3 id="factual">事实性问题</h3>
+<ol>
+<li>2016 年春季期中考试 2 的<a href="https://drive.google.com/file/d/1GuTG5O-2SSudWgm47rIi4orkmmpU4Apa/view?usp=share_link">问题 2</a>。</li>
+<li>2015 年春季期中考试 2 的<a href="https://drive.google.com/file/d/1uE1QlF4YguWVp8m8UJ97R2xPC4b1NnQ5/view?usp=sharing">问题 1d</a>。</li>
+<li>假设有以下带路径压缩的 WQU。调用 <code>isConnected(8, 9)</code> 后，树的高度是什么？</li>
+</ol>
+<figure><img src="/files/oIeRtsicZwne58esAGvZ" alt=""><figcaption></figcaption></figure>
+
+<details>
+
+<summary>问题 1</summary>
+
+[解答](https://drive.google.com/file/d/1KXLkjx1e8QPiu-waBJFwmcT5IToMHQK5/view?usp=sharing)链接在此处和课程网站上。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+[解答](https://drive.google.com/file/d/1IYt4VbzdX4dTekh6cYAC8tigpJ_LgljV/view?usp=sharing)链接在此处和课程网站上。
+
+</details>
+
+<details>
+
+<summary>问题 3</summary>
+
+所得树的高度为 1。从 `0` 到 `9` 路径上的每个节点现在都以 `0` 为父节点，同样，从 `0` 到 `8` 路径上的每个节点也以 `0` 为父节点。
+
+</details>
+
+<h3 id="conceptual">概念性问题</h3>
+<ol>
+<li>以下哪些数组可以表示有效的加权 quick union 结构？
+   * [ ] <code>[8, 0, 4, 0, 0, 4, 0, 4, 2, 0]</code>
+   * [ ] <code>[4, -8, 8, 2, 1, -2, 1, 1, 4, 5]</code>
+   * [ ] <code>[3, 3, 5, 9, 3, 6, 3, 4, 1, -10]</code>
+   * [ ] <code>[2, -10, 1, 1, 1, 1, 1, 2, 1, 7]</code></li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+* [ ] `[8, 0, 4, 0, 0, 4, 0, 4, 2, 0]`：无效。存在环 8 --> 2 --> 4 --> 0 --> 8。
+* [ ] `[4, -8, 8, 2, 1, -2, 1, 1, 4, 5]`：无效。最大高度为 $$4 > \log\_2 (10)$$。
+* [ ] `[3, 3, 5, 9, 3, 6, 3, 4, 1, -10]`：无效。以 9 为根的树的大小（不包括以 3 为根的子树）小于以 3 为根的树的大小。因此，连接这两棵树时，3 应为 9 的父节点，而非相反。
+* [ ] `[2, -10, 1, 1, 1, 1, 1, 2, 1, 7]`：有效。
+
+</details>
+
+<h3 id="procedural">过程性问题</h3>
+<ol>
+<li>将<em>完全连通</em> WQU 定义为所有元素都在同一集合中的 WQU。具有 6 个元素的完全连通 WQU 的最大和最小高度分别是多少？</li>
+<li>假设有高度为 H 的 WQU。WQU 中必须有的最少元素数是多少？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+最小高度始终为 1（所有元素都连接到根）。最大高度为 2（取 $$\log\_2 6$$ 的下整）。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+我们知道 $$H \leq \log\_2 N$$，其中 $$N$$ 是 WQU 中的元素数量。因此，$$N \geq 2^H$$。
+
+</details>
+
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>2017 年春季期中考试 2 的<a href="https://drive.google.com/file/d/1yWyRp7QTizspTp9dsKz5yxE6bSf9YUIi/view?usp=sharing">问题 3</a>。</li>
+<li>假设创建具有 $$N$$ 个项目的 WQU，然后执行 $$M_C$$ 次 union 操作和 $$M_U$$ 次 union 操作。使用大 O 记号，此操作序列的运行时间是什么？</li>
+<li>使用与问题 2 相同的变量，描述一个会得到 $$O(N + M_U + M_C)$$ 运行时间的操作序列。</li>
+<li>为带路径压缩的 WQU 编写 <code>int find(int p)</code> 方法。它应执行课程中所描述的路径压缩：从根到目标节点路径上的任何节点都应将其父节点重设为根。它接受目标节点 <code>p</code>，并返回 <code>p</code> 所在树的根。</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+[解答](https://drive.google.com/file/d/1b99XARlZxg3NMfeSAVt2yzDzwSEcASq3/view?usp=sharing)链接在此处和课程网站上。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+$$O(N + (M\_U + M\_C)\log N)$$。每项操作耗时 $$\log N$$，而初始化大小为 $$N$$ 的空数组需要 $$N$$ 时间。
+
+</details>
+
+<details>
+
+<summary>问题 3</summary>
+
+照常初始化数组。然后依序连接项目：`connect(0, 1)`、`connect(0, 2)`、`connect(0, 3)`，直至 `connect(0, N)`。这会得到高度为 1 的树，在其上 `connect` 和 `isConnected` 以常数时间运行。
+
+</details>
+
+<details>
+
+<summary>问题 4</summary>
+
+
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">find</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">root</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">parent</span><span class="o">[</span><span class="n">root</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parent</span><span class="o">[</span><span class="n">root</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">root</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">newp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parent</span><span class="o">[</span><span class="n">p</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="n">parent</span><span class="o">[</span><span class="n">p</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">root</span><span class="p">;</span>
+<span class="w">        </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">newp</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">root</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+</details>
+<div class="nav">
+  <a href="chapters/13_13.-asymptotics-i.html"><span class="label">上一章</span>13. 渐近分析 I</a>
+  <a class="next" href="chapters/15_15.-asymptotics-ii.html"><span class="label">下一章</span>15. 渐近分析 II</a>
+</div>
+</main>
+</div>
+</body>
+</html>

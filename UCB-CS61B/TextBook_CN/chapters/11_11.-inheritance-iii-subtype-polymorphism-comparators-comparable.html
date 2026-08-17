@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11. 继承 III：子类型多态、Comparator、Comparable · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html" class="active">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="11-inheritance-iii-subtype-polymorphism-comparators-comparable">11. 继承 III：子类型多态、Comparator、Comparable</h1>
+<p>在本教材章节中，我们将：</p>
+<ul>
+<li>回顾动态方法选择</li>
+<li>定义子类型多态，并将其与显式高阶函数对比</li>
+<li>了解子类型多态在以下方面的应用：</li>
+<li>Comparator</li>
+<li>Comparable</li>
+</ul>
+<h2 id="111-a-review-of-dynamic-method-selection">11.1 动态方法选择回顾</h2>
+<p>在之前的课程中，我们讲过类扩展其他类；为了理解这一点，我们会考虑子类是否与超类具有“is-a 关系”。例如，假设有两个类：</p>
+<ul>
+<li>Dog：实现 bark() 方法</li>
+<li>ShowDog：扩展 Dog，并重写 bark 方法</li>
+</ul>
+<p>这是有效的扩展，因为 ShowDog 是 Dog，Dog 是 Object。这些关系满足子类是超类实例的条件。</p>
+<h3 id="with-this-in-mind-what-are-the-rules-to-decide-if-the-code-would-run-or-run-into-errors">基于此，如何判断代码会运行还是会出错？</h3>
+<p>这是一个特别棘手的问题，但应注意的规则包括：</p>
+<ul>
+<li>编译器允许内存盒子持有其任何子类型。</li>
+<li>例如，编译器允许 Dog 内存盒子持有 ShowDog 对象，因为 ShowDog 是 Dog 类的子类型。</li>
+<li>编译器允许基于静态类型的调用。</li>
+<li>例如，如果变量声明为 Dog，它的静态类型就是 Dog，编译器将允许它调用 bark()。</li>
+<li><strong>重写的非静态方法在运行时根据动态类型选择。</strong></li>
+<li><strong>其他一切都基于静态类型，</strong>包括重载方法。</li>
+</ul>
+<h3 id="static-type-vs-dynamic-type">静态类型与动态类型</h3>
+<p>Java 中的每个变量都有“编译时类型”，也称为“静态类型”。</p>
+<ul>
+<li>这是声明时指定的类型，永远不会改变！</li>
+</ul>
+<p>变量也有“运行时类型”，也称为“动态类型”。</p>
+<ul>
+<li>这是实例化时指定的类型（例如使用 new 时）。</li>
+<li>等于所指向对象的类型。</li>
+</ul>
+<h2 id="112-subtype-polymorphism-vs-explicit-higher-order-functions">11.2 子类型多态与显式高阶函数</h2>
+<p>我们已经了解，继承如何让我们复用超类中的现有代码，同时通过重写超类方法或在子类中编写全新方法来实现小幅修改。继承也使我们可以使用<em>多态</em>来设计通用数据结构和方法。</p>
+<p>多态的核心含义是“多种形式”。在 Java 中，多态是指对象如何能具有多种形式或类型。在面向对象编程中，多态涉及一个对象如何可被视为自身类的实例、其超类的实例、其超类的超类的实例，依此类推。</p>
+<p>考虑一个静态类型为 Deque 的变量 <code>deque</code>。对 <code>deque.addFirst()</code> 的调用将在执行时决定，取决于调用 <code>addFirst</code> 时 <code>deque</code> 的运行时类型或动态类型。正如我们在上一章看到的，Java 使用动态方法选择来选取要调用的方法。</p>
+<p>假设我们要编写一个 Python 程序，打印两个对象中较大者的字符串表示。有两种方法可以做到这一点。</p>
+<ol>
+<li>显式 HoF 方法</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">print_larger</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">compare</span><span class="p">,</span> <span class="n">stringify</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">compare</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">stringify</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">stringify</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+</code></pre></div>
+
+<ol start="2">
+<li>子类型多态方法</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">print_larger</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">largerThan</span><span class="p">(</span><span class="n">y</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">str</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">y</span><span class="o">.</span><span class="n">str</span><span class="p">()</span>
+</code></pre></div>
+
+<p>使用显式高阶函数方法，可以采用一种通用方式打印两个对象中较大的一个。相比之下，在子类型多态方法中，对象<em>自身</em>作出选择。所调用的 <code>largerFunction</code> 取决于 x 和 y 实际上是什么。</p>
+<h2 id="113-comparables">11.3 Comparable</h2>
+<h3 id="max-function">max 函数</h3>
+<p>假设我们希望编写一个 <code>max</code> 函数，它接受任何数组——无论类型为何——并返回数组中的最大项目。</p>
+<p><strong>练习 4.3.1。</strong>你的任务是确定下方代码中有多少个编译错误。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="nf">max</span><span class="p">(</span><span class="n">Object</span><span class="o">[]</span><span class="w"> </span><span class="n">items</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">maxDex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">items</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">items</span><span class="o">[</span><span class="n">maxDex</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">maxDex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">items</span><span class="o">[</span><span class="n">maxDex</span><span class="o">]</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Dog</span><span class="o">[]</span><span class="w"> </span><span class="n">dogs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="k">new</span><span class="w"> </span><span class="n">Dog</span><span class="p">(</span><span class="s">&quot;Elyse&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dog</span><span class="p">(</span><span class="s">&quot;Sture&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dog</span><span class="p">(</span><span class="s">&quot;Benjamin&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">)};</span>
+<span class="w">    </span><span class="n">Dog</span><span class="w"> </span><span class="n">maxDog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">Dog</span><span class="p">)</span><span class="w"> </span><span class="n">max</span><span class="p">(</span><span class="n">dogs</span><span class="p">);</span>
+<span class="w">    </span><span class="n">maxDog</span><span class="p">.</span><span class="na">bark</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>上方代码中只有 1 个错误，位于这一行：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">items</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">items</span><span class="o">[</span><span class="n">maxDex</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</code></pre></div>
+
+<p>这会导致编译错误的原因是，这一行假设 <code>&gt;</code> 运算符适用于任意 Object 类型，而实际上并非如此。</p>
+<p>作为替代，我们可以在 Dog 类中定义 <code>maxDog</code> 函数，并放弃编写可接受任意类型数组的“唯一真正的 max 函数”。可以定义如下内容：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">Dog</span><span class="w"> </span><span class="nf">maxDog</span><span class="p">(</span><span class="n">Dog</span><span class="o">[]</span><span class="w"> </span><span class="n">dogs</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">dogs</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">dogs</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">Dog</span><span class="w"> </span><span class="n">maxDog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dogs</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Dog</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">dogs</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="na">size</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">maxDog</span><span class="p">.</span><span class="na">size</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">maxDog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">maxDog</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>虽然这目前可行，但如果我们放弃创建通用 <code>max</code> 函数的愿望，让 Dog 类定义自己的 <code>max</code> 函数，那么之后定义的任何类都必须同样做。我们将需要编写 <code>maxCat</code> 函数、<code>maxPenguin</code> 函数、<code>maxWhale</code> 函数等，导致不必要的重复工作和大量冗余代码。</p>
+<p>导致这一问题的根本原因是 Object 不能使用 <code>&gt;</code> 进行比较。这很合理，因为 Java 如何知道应使用对象的 String 表示、大小还是其他指标来进行比较？在 Python 或 C++ 中，<code>&gt;</code> 运算符的工作方式可以重新定义，使其应用于不同类型时以不同方式工作。遗憾的是，Java 不具备此能力。相反，我们转向接口继承来帮助解决此问题。</p>
+<h3 id="solution-comparables">解决方案：Comparable</h3>
+<p>我们可以创建一个接口，保证任何实现该接口的类（如 Dog）都包含一个比较方法，称为 <code>compareTo</code>。</p>
+<p>让我们编写该接口。我们将指定一个方法 <code>compareTo</code>。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">OurComparable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">o</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>我们将如下定义其行为：</p>
+<ul>
+<li>如果 <code>this</code> &lt; o，返回 -1。</li>
+<li>如果 <code>this</code> 等于 o，返回 0。</li>
+<li>如果 <code>this</code> &gt; o，返回 1。</li>
+</ul>
+<p>现在我们已创建 <code>OurComparable</code> 接口，可以要求 Dog 类实现 <code>compareTo</code> 方法。首先，更改 Dog 的类头以包含 <code>implements OurComparable</code>，然后根据上方定义的行为编写 <code>compareTo</code> 方法。</p>
+<p><strong>练习 4.3.2。</strong>为 Dog 类实现 <code>compareTo</code> 方法。</p>
+<p>刚构建的 <code>OurComparable</code> 接口可以工作，但并不完美。它有以下一些问题：</p>
+<ul>
+<li>转换到／从 Object 的方式很笨拙。</li>
+<li>它是我们杜撰的。</li>
+<li>没有现有类实现 OurComparable（例如 String 等）。</li>
+<li>没有现有类使用 OurComparable（例如没有使用 OurComparable 的内置 max 函数）。</li>
+</ul>
+<p>解决方案是什么？我们将利用一个名为 <code>Comparable</code> 的已有接口。<code>Comparable</code> 已由 Java 定义，并被无数库使用。</p>
+<p><code>Comparable</code> 看起来与我们创建的 OurComparable 接口非常相似，但有一个主要区别。你能发现吗？</p>
+<p>注意，<code>Comparable&lt;T&gt;</code> 表示它接受一个泛型类型。这将帮助我们避免不得不将对象转换为特定类型！现在，我们将重写 Dog 类以实现 Comparable 接口，并务必将泛型类型 <code>T</code> 更新为 Dog：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Dog</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Comparable</span><span class="o">&lt;</span><span class="n">Dog</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">Dog</span><span class="w"> </span><span class="n">uddaDog</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">size</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">uddaDog</span><span class="p">.</span><span class="na">size</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>现在剩下的只是将 Maximizer 类中每个 OurComparable 实例改为 Comparable。现在，我们将重写 Dog 类以实现 Comparable 接口，并务必将泛型类型 <code>T</code> 更新为 Dog：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Dog</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">OurComparable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">Dog</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+<span class="w">        </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">bark</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; says: bark&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">o</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Dog</span><span class="w"> </span><span class="n">uddaDog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">Dog</span><span class="p">)</span><span class="w"> </span><span class="n">o</span><span class="p">;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="na">size</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">uddaDog</span><span class="p">.</span><span class="na">size</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="na">size</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">uddaDog</span><span class="p">.</span><span class="na">size</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>注意，由于 <code>compareTo</code> 接受任意 Object o，为了使用 <code>size</code> 实例变量进行比较，必须将输入<em>转换</em>为 Dog。</strong></p>
+<p>现在可以将练习 4.3.1 中定义的 <code>max</code> 函数泛化：它不接受任意对象数组，而是接受 <code>OurComparable</code> 对象——我们确定它们全部实现了 <code>compareTo</code> 方法。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">OurComparable</span><span class="w"> </span><span class="nf">max</span><span class="p">(</span><span class="n">OurComparable</span><span class="o">[]</span><span class="w"> </span><span class="n">items</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">maxDex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">cmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">items</span><span class="o">[</span><span class="n">maxDex</span><span class="o">]</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cmp</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">maxDex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">items</span><span class="o">[</span><span class="n">maxDex</span><span class="o">]</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>很好！现在 <code>max</code> 函数可以接受任何 <code>OurComparable</code> 类型对象的数组，并返回数组中最大的对象。诚然，这段代码相当长，因此可以通过修改 <code>compareTo</code> 方法的行为使其简洁得多：</p>
+<ul>
+<li>如果 <code>this</code> &lt; o，返回负数。</li>
+<li>如果 <code>this</code> 等于 o，返回 0。</li>
+<li>如果 <code>this</code> &gt; o，返回正数。</li>
+</ul>
+<p>现在可以只返回大小之间的差值。如果我的大小为 2，而 uddaDog 的大小为 5，<code>compareTo</code> 将返回 -3，一个表示我更小的负数。</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">o</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Dog</span><span class="w"> </span><span class="n">uddaDog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">Dog</span><span class="p">)</span><span class="w"> </span><span class="n">o</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">size</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">uddaDog</span><span class="p">.</span><span class="na">size</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>使用继承，我们能够泛化最大化函数。这种方法有什么好处？</p>
+<ul>
+<li>不需要在每个类中编写最大化代码（即不需要 <code>Dog.maxDog(Dog[])</code> 函数）。</li>
+<li>我们拥有可（大部分情况下）优雅地作用于多种类型的代码。</li>
+</ul>
+<h3 id="interfaces-quiz">接口测验</h3>
+<p><strong>练习 4.3.3。</strong>给定 <code>Dog</code> 类、<code>DogLauncher</code> 类、<code>OurComparable</code> 接口和 <code>Maximizer</code> 类，如果从 Dog 类中省略 compareTo() 方法，哪个文件将无法编译？</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">DogLauncher</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">...</span>
+<span class="w">        </span><span class="n">Dog</span><span class="o">[]</span><span class="w"> </span><span class="n">dogs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dog</span><span class="o">[]</span><span class="p">{</span><span class="n">d1</span><span class="p">,</span><span class="w"> </span><span class="n">d2</span><span class="p">,</span><span class="w"> </span><span class="n">d3</span><span class="p">};</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Maximizer</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="n">dogs</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Dog</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">OurComparable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">o</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Dog</span><span class="w"> </span><span class="n">uddaDog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">Dog</span><span class="p">)</span><span class="w"> </span><span class="n">o</span><span class="p">;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="na">size</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">uddaDog</span><span class="p">.</span><span class="na">size</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="na">size</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">uddaDog</span><span class="p">.</span><span class="na">size</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Maximizer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">OurComparable</span><span class="w"> </span><span class="nf">max</span><span class="p">(</span><span class="n">OurComparable</span><span class="o">[]</span><span class="w"> </span><span class="n">items</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">...</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">cmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">items</span><span class="o">[</span><span class="n">maxDex</span><span class="o">]</span><span class="p">);</span>
+<span class="w">        </span><span class="p">...</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>在这种情况下，<code>Dog</code> 类无法编译。通过声明它 <code>implements OurComparable</code>，Dog 类声称它“是一个” OurComparable。因此，编译器会检查此声明是否确实为真，却发现 Dog 没有实现 <code>compareTo</code>。</p>
+<p>如果从 Dog 类头中省略 <code>implements OurComparable</code> 呢？这将由于这一行导致 DogLauncher 出现编译错误：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Maximizer</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="n">dogs</span><span class="p">));</span>
+</code></pre></div>
+
+<p>如果 Dog 没有实现 OurComparable 接口，那么尝试将 Dog 数组传递给 Maximizer 的 <code>max</code> 函数将不会被编译器批准。<code>max</code> 只接受 OurComparable 对象的数组。</p>
+<p>现在我们不使用自己创建的 <code>OurComparable</code> 接口，而使用真正的内置接口 <code>Comparable</code>。因此，可以利用所有已经存在且使用 <code>Comparable</code> 的库。</p>
+<h2 id="114-comparators">11.4 Comparator</h2>
+<p>我们刚刚学习了 Comparable 接口，它将每只 Dog 与另一只 Dog 比较自身的能力嵌入其中。现在，我们将介绍一个看起来非常相似的新接口，称为 <code>Comparator</code>。</p>
+<p>让我们先定义一些术语。</p>
+<ul>
+<li>自然顺序——用于指代特定类的 <code>compareTo</code> 方法所隐含的排序。</li>
+</ul>
+<p>举例来说，如前所述，Dog 的自然顺序由 size 的值定义。如果我们希望按不同于其自然顺序的方式排序 Dog，例如按其名称的字母顺序，该怎么办？</p>
+<p>Java 实现此目标的方式是使用 <code>Comparator</code>。由于比较器是对象，我们将通过在 Dog 内部编写一个实现 <code>Comparator</code> 接口的嵌套类来使用 <code>Comparator</code>。</p>
+<p>不过首先，该接口中有什么？</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">Comparator</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="nf">compare</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">o1</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">o2</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>这表明 <code>Comparator</code> 接口要求任何实现类都实现 <code>compare</code> 方法。<code>compare</code> 的规则与 <code>compareTo</code> 相同：</p>
+<ul>
+<li>如果 o1 &lt; o2，返回负数。</li>
+<li>如果 o1 等于 o2，返回 0。</li>
+<li>如果 o1 &gt; o2，返回正数。</li>
+</ul>
+<p>让我们为 Dog 提供 NameComparator。为此，可以直接使用 <code>String</code> 已定义的 <code>compareTo</code> 方法。</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Comparator</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Dog</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Comparable</span><span class="o">&lt;</span><span class="n">Dog</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">Dog</span><span class="w"> </span><span class="n">uddaDog</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">size</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">uddaDog</span><span class="p">.</span><span class="na">size</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">class</span> <span class="nc">NameComparator</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Comparator</span><span class="o">&lt;</span><span class="n">Dog</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compare</span><span class="p">(</span><span class="n">Dog</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">Dog</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">name</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="na">name</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">Comparator</span><span class="o">&lt;</span><span class="n">Dog</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">getNameComparator</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">NameComparator</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Comparator</span><span class="o">&lt;</span><span class="n">Dog</span><span class="o">&gt;</span><span class="w"> </span><span class="n">nc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Dog</span><span class="p">.</span><span class="na">getNameComparator</span><span class="p">();</span>
+</code></pre></div>
+
+<p>请注意，我们将 NameComparator 声明为静态类。这是一个细微区别，但这样做是因为不需要实例化 Dog 就能获得 NameComparator。让我们看看这个 Comparator 如何实际工作。</p>
+<p>如你所见，可以如下获取 NameComparator：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">Comparator</span><span class="o">&lt;</span><span class="n">Dog</span><span class="o">&gt;</span><span class="w"> </span><span class="n">nc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Dog</span><span class="p">.</span><span class="na">getNameComparator</span><span class="p">();</span>
+</code></pre></div>
+
+<p>总而言之，我们有一个 Dog 类，它有私有的 NameComparator 类，以及返回 NameComparator 的方法，可用它按名称的字母顺序比较 Dog。</p>
+<p>让我们看看一切如何在继承层级中运作——我们有一个 Java 内置的 Comparator 接口，可以实现它，从而在 Dog 内部定义自己的 Comparator（<code>NameComparator</code>、<code>SizeComparator</code> 等）。</p>
+<p>总之，Java 中的接口提供了创建<strong>回调</strong>的能力。有时，一个函数需要另一个可能尚未编写的函数的帮助（例如，<code>max</code> 需要 <code>compareTo</code>）。回调函数就是该辅助函数（在此情景中为 <code>compareTo</code>）。在某些语言中，这通过显式传递函数实现；在 Java 中，我们将所需函数包装在接口中。</p>
+<p>Comparable 表示“我想将自己与另一个对象比较”。它嵌入对象本身，并定义一种类型的<strong>自然顺序</strong>。另一方面，Comparator 更像是将两个对象相互比较的第三方机器。由于只有一个 <code>compareTo</code> 方法的空间，如果希望拥有多种比较方式，就必须使用 Comparator。</p>
+<h2 id="115-chapter-summary">11.5 章节总结</h2>
+<p><strong>回顾：类型规则</strong></p>
+<ul>
+<li>编译器允许内存盒子持有任何子类型。</li>
+<li>编译器允许基于静态类型的调用。</li>
+<li>重写的非静态方法在运行时根据动态类型选择。</li>
+<li>对于重载方法，方法在编译时选择。</li>
+</ul>
+<p><strong>子类型多态</strong>考虑一个静态类型为 <code>Deque</code> 的变量。调用 <code>deque.method()</code> 的行为取决于动态类型。因此，可以有许多实现 <code>Deque</code> 接口的子类，它们都能够调用 <code>deque.method()</code>。</p>
+<p><strong>子类型多态示例</strong>假设我们希望编写函数 <code>max()</code>，使其无论类型为何都能返回任意数组的最大值。如果编写方法 <code>max(Object[] items)</code>，并在其中使用 '&gt;' 运算符比较数组中的每个元素，这将无法工作！为什么？</p>
+<p>这是因为它假定所有对象都可以比较，但某些对象无法比较！或者，可以在 Dog 类中编写 <code>max()</code> 函数，但现在对于希望比较的每个类都要编写一个 <code>max()</code> 函数！请记住，我们的目标是编写一个适用于所有可比较对象的“唯一真正的 max 方法”。</p>
+<p><strong>解决方案：OurComparable 接口</strong>解决方案是创建包含 <code>compareTo(Object)</code> 方法的接口；让我们将其称为 <code>OurComparable</code>。现在，<code>max()</code> 方法可以接受 <code>OurComparable[]</code> 参数；因为保证任何扩展该接口的对象都拥有接口中的全部方法，便保证始终能够调用 <code>compareTo</code> 方法，并且该方法会正确返回对象的某种排序。</p>
+<p>现在，我们可以指定一个“唯一真正的 max 方法”。当然，任何需要比较的对象都必须实现 <code>compareTo</code> 方法。但是，不必在每个类中重新实现 <code>max</code> 逻辑；给定两个对象，只需实现挑选对象顺序的逻辑。</p>
+<p><strong>更好：Java 的内置 Comparable</strong>Java 有内置的 <code>Comparable</code> 接口，使用泛型避免任何奇怪的转换问题。此外，Comparable 已可用于 <code>Integer</code>、<code>Character</code> 和 <code>String</code> 等；而且这些对象已经为你实现了 <code>max</code>、<code>min</code> 等方法。因此，不需要重复已经完成的工作！</p>
+<p><strong>Comparator</strong>术语“自然顺序”用于指代 <code>Comparable</code> 的 <code>compareTo</code> 方法隐含的排序。但如果想按 <code>size</code> 以外的内容对 <code>Dog</code> 对象排序呢？我们将改为传入要求 <code>compare()</code> 方法的 <code>Comparator&lt;T&gt;</code> 接口。然后可以按希望的任何方式实现 <code>compare()</code> 方法来达到排序目的。</p>
+<h2 id="116-exercises">11.6 练习</h2>
+<h3 id="exercises">练习</h3>
+<ol>
+<li>以下哪些是子类型多态的示例？
+   * [ ] 在同一类中有 <code>sqrt(int)</code> 和 <code>sqrt(double)</code> 方法。
+   * [ ] 让 <code>Dog</code> 重写从 <code>Animal</code> 继承的 <code>makeSound</code> 方法。
+   * [ ] 创建一个实现内置 <code>Comparable</code> 接口的类。</li>
+<li>在 Java 中如何按字母顺序比较两个字符串？</li>
+<li>假设我们为整数正确地定义了一个名为 <code>SixComparator</code> 的 <code>Comparator</code> 类，它根据整数所含 <code>6</code> 的数量进行比较。代码 <code>(new SixComparator()).compare(12345678, 45666678)</code> 将返回什么？</li>
+<li><code>Comparable</code> 与 <code>Comparator</code> 接口的主要区别是什么？</li>
+</ol>
+<h3 id="solutions">解答</h3>
+<p><strong>让 <code>Dog</code> 重写从 <code>Animal</code> 继承的 <code>makeSound</code> 方法。</strong></p>
+<p>重写 <code>makeSound</code> 允许我们通过子类型为同一方法提供不同实现。</p>
+<p><strong>创建一个实现内置 <code>Comparable</code> 接口的类。</strong></p>
+<p>实现 Comparable 接口涉及重写 Comparable 的方法，从而允许同一方法在不同类型中具有不同的行为。</p>
+<p><code>s1.compareTo(s2)</code></p>
+<p>它将返回某个负数，因为 <code>12345678</code> 含有的 <code>6</code> 少于 <code>45666678</code>。请注意，并不保证这个负数的具体值，只保证它小于 0。</p>
+<p>实现 <code>Comparable</code> 的对象可以将另一个对象与自身比较，而 Comparator 比较两个并非自身的对象。</p>
+<p>一种很好的记忆方式是，<code>Comparable</code> 具有<em>能够</em><em>被比较</em>的内在属性，而 <code>Comparator</code> 是外部的判断依据。</p>
+<div class="nav">
+  <a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html"><span class="label">上一章</span>10. 继承 II：extends、类型转换、高阶函数</a>
+  <a class="next" href="chapters/12_12.-inheritance-iv-iterators-object-methods.html"><span class="label">下一章</span>12. 继承 IV：迭代器、Object 方法</a>
+</div>
+</main>
+</div>
+</body>
+</html>

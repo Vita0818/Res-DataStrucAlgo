@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17. B 树 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html" class="active">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="17-b-trees">17. B 树</h1>
+<h2 id="171-bst-performance">17.1 BST 性能</h2>
+<h3 id="tree-height">树高</h3>
+<p>BST 的一个不幸特征是，其形态范围从最佳情况下“茂密”的树，到最坏情况下“细长”的树。</p>
+<p>最佳情况下，树的高度为 $$\Theta(log N)$$；最坏情况下，树的高度为 $$\Theta(N)$$，此时它基本上变成了链表。例如，在“细长”的 BST 上执行 <code>contains</code> 会花费线性时间。</p>
+<p>下方两棵树的高度均为 H = 3，然而左树能容纳的项比右树多得多。</p>
+<figure><img src="/files/6hMv6ifFeMbFSnpuxcP8" alt=""><figcaption></figcaption></figure>
+
+<h2 id="172-big-o-vs-worst-case">17.2 大 O 与最坏情况</h2>
+<p>考虑以下关于 BST 的陈述。哪些是正确的？</p>
+<ol>
+<li>BST 的最坏情况高度是 $$\Theta(N)$$。</li>
+<li>BST 高度是 $$O(N)$$。</li>
+<li>BST 高度是 $$O(N^2)$$。</li>
+</ol>
+<p>答案是三条陈述都正确。BST 的高度始终是线性或更好，而线性高度显然“小于”最后一条中的二次上界。</p>
+<p>不过，一个更棘手的问题是，三条陈述中哪一条<em>信息量最大</em>。</p>
+<p>答案是第一条：与其他陈述不同，它给出了<em>精确</em>的上界和下界。$$O(N)$$ 可以表示线性、对数、平方根或常数，而 $$\Theta(N)$$ 只能表示线性。</p>
+<p>作个类比，考虑以下关于酒店房间最坏情况费用的陈述：</p>
+<ol>
+<li>最贵的房间是每晚 $639。</li>
+<li>最贵的房间每晚小于或等于 $2000。</li>
+</ol>
+<p>这里可以看到，第一条陈述提供了精确信息，而第二条没有。在第二条陈述中，最贵的房间可能是每晚 $2000、$10，或介于两者之间的任何值。</p>
+<p>不过，<em>两者都是关于最坏情况的陈述</em>。将此应用于渐近记号，意味着可以用 $$\Theta$$、$$O$$，甚至 $$\Omega$$ 来指称最坏情况。<strong>大 O 不等同于最坏情况！</strong></p>
+<h3 id="using-big-o">使用大 O</h3>
+<p>如果 $$\Theta$$ 总是比 $$O$$ 更具信息量，为何还要使用大 O 记号？有几个原因：</p>
+<ul>
+<li>可作出更广泛的陈述。例如，说“二分搜索是 $$O(\log N)$$”是正确的，但说“二叉搜索树是 $$\Theta(log N)$$”则不正确，因为在某些情形下它可以是常数。</li>
+<li>有时，不可能或极其困难确定精确运行时间。在这种情况下，仍希望提供一个广义上界。</li>
+</ul>
+<h2 id="173-b-tree-operations">17.3 B 树操作</h2>
+<h3 id="height-and-depth">高度与深度</h3>
+<p>BST 的平均高度和平均深度是决定性能的重要属性。<strong>高度</strong>指最深叶节点的深度，是整棵树的属性；而<strong>深度</strong>指特定节点距根节点的距离，是节点特有的属性。</p>
+<p>树的<strong>平均深度</strong>是每个节点深度的均值。</p>
+<figure><img src="/files/GmfT14dJWtB8jvkgCaJx" alt=""><figcaption><p>二叉树的高度和深度</p></figcaption></figure>
+
+<h4 id="bsts-in-practice">实践中的 BST</h4>
+<p>高度和平均深度决定 BST 操作的运行时间。高度决定查找节点的最坏情况运行时间，而平均深度决定搜索操作的平均情况运行时间。</p>
+<p>插入节点的顺序会对 BST 的高度和平均深度产生重大影响。例如，考虑插入节点 <code>1, 2, 3, 4, 5, 6, 7</code>。这会产生一棵高度为 6、平均深度为 3 的细长 BST。若按 <code>4, 2, 1, 3, 6, 5, 7</code> 的顺序插入相同节点，则会得到更好的高度 2 和平均深度 1.43。</p>
+<figure><img src="/files/flG9lOUhxdkq5GCRsIsi" alt=""><figcaption><p>基于插入顺序的高度和深度变化</p></figcaption></figure>
+
+<h4 id="real-world-bsts">现实世界中的 BST</h4>
+<p>考虑 BST 在现实应用中的运行方式时，可以先考虑随机化 BST。</p>
+<p>幸运的是，平均而言，随机生成的插入顺序具有 $$\log N$$ 高度和平均深度。事实上，可以证明 $$E[d] = 2 \ln N$$ 且 $$E[h] = 4.311 \ln N$$（这种证明超出本课程范围）。即使同时考虑插入和删除，此类性质也成立。</p>
+<p>不过，插入顺序并非总能随机化。例如，如果有按顺序实时到达的数据，由于无法同时获得全部数据点，因此不能打乱数据。</p>
+<p>因此，需要另一种方式来维持搜索树的“茂密性”。</p>
+<h3 id="b-trees">B 树</h3>
+<h4 id="avoiding-imbalance">避免不平衡</h4>
+<p>如果能在 BST 中简单地避免添加新叶节点，高度就永远不会增加。不过，这种想法不可行，因为总得在某时插入值。</p>
+<p>一种可采用的想法是“过度填充”叶节点。插入时不添加新节点，而是简单地将新值堆叠到现有叶节点中的适当位置。</p>
+<figure><img src="/files/Ar1QTvlOfKLdrXxlGHJK" alt=""><figcaption><p>执行 <code>insert(17)</code> 时过度填充节点</p></figcaption></figure>
+
+<p>不过，此方法明显的问题是它会产生大的叶节点，叶节点基本变成值列表，又回到线性搜索问题。</p>
+<h4 id="moving-items-up">上移项</h4>
+<p>为缓解叶节点过度填充的问题，可考虑当叶节点达到一定数量的值时，将一个值“上移”。</p>
+<figure><img src="/files/ksiuARqgMHjrOa5K6jPi" alt=""><figcaption><p>将 <code>17</code> 从叶节点上移至其父节点</p></figcaption></figure>
+
+<p>不过，这会遇到二分搜索性质不再保持的问题——<code>16</code> 位于 <code>17</code> 的右侧。因此，需要第二项修复：</p>
+<figure><img src="/files/aSz5VEDaPBunfXdXDd9P" alt=""><figcaption><p>分割过度填充节点的子节点</p></figcaption></figure>
+
+<p>上图中，将过度填充节点的子节点分割为范围：$$(-\infty, 15)$$、$$[15, 17]$$ 和 $$(18, \infty)$$。在此结构上搜索的方式与 BST 完全相同，但对于 15 和 17 之间的值，会转向中间子节点，而非左或右子节点。</p>
+<p>若设定某个常数 $$L$$ 作为节点大小上限，搜索时间只会增加一个常数因子（换言之，渐近上没有变化）。</p>
+<p>向节点添加项可能引发级联链式反应，如下图添加 <code>25</code> 和 <code>26</code> 所示。</p>
+<figure><img src="/files/DbE4cVuzPeeWWgK11wrG" alt=""><figcaption><p>添加 <code>25</code> 和 <code>26</code> 导致多次节点分裂</p></figcaption></figure>
+
+<p>当根节点超过上限时，被迫增加树高。</p>
+<figure><img src="/files/1W6QPac73SLC75eL1PAb" alt=""><figcaption><p>根节点有四个项</p></figcaption></figure>
+
+<figure><img src="/files/HEpbUXTxZF2szqC41eIE" alt=""><figcaption><p>分割根节点</p></figcaption></figure>
+
+<h4 id="perfect-balance">完美平衡</h4>
+<p>请注意，新分裂树数据结构具有完美平衡。</p>
+<p>若分割根节点，每个节点都会向下移动一层。若分割叶节点或内部节点，高度不变。绝不会发生导致不平衡的变化。</p>
+<p>此数据结构的真正名称是<strong>B 树</strong>。每个节点上限为 3 个项的 B 树也称为<strong>2-3-4 树</strong>或<strong>2-4</strong> 树（一个节点可以有 2、3 或 4 个子节点）。每个节点上限为 2 个项时，得到一棵<strong>2-3 树</strong>。</p>
+<h4 id="b-tree-usage">B 树的使用</h4>
+<p>B 树主要用于两种特定场景：第一，使用较小的 L 来在概念上平衡搜索树；第二，对具有大记录的数据库和文件系统使用数千量级的 L。</p>
+<h2 id="174-b-tree-invariants">17.4 B 树不变量</h2>
+<h3 id="b-tree-invariants">B 树不变量</h3>
+<p>由于 B 树的构造方式，它们有两个不变量：</p>
+<ol>
+<li>所有叶节点距根节点的距离相同。</li>
+<li>有 k 个项的非叶节点必须恰好有 k + 1 个子节点。</li>
+</ol>
+<p>这两个不变量保证了一棵高度为 $$\log N$$ 的“茂密”树。</p>
+<h2 id="175-b-tree-performance">17.5 B 树性能</h2>
+<h3 id="b-tree-runtime-analysis">B 树运行时间分析</h3>
+<p>为考虑 B 树的运行时间，令 $$L$$ 为每个节点的最大项数。根据不变量，最大高度必定位于 $$\log_{L + 1} N$$（最佳情况，所有节点都有 $$L$$ 个项）与 $$\log_2 N$$（最坏情况，每个节点有 1 个项）之间。</p>
+<p>因此，整体高度始终为 $$\Theta(\log N)$$ 的量级。</p>
+<figure><img src="/files/Rw1IOSb1bDWcQXTKaVNM" alt=""><figcaption><p>最坏情况 B 树高度</p></figcaption></figure>
+
+<figure><img src="/files/6MM462acI6yMjJLLlk44" alt=""><figcaption><p>最佳情况 B 树高度</p></figcaption></figure>
+
+<h4 id="runtime-for-contains"><code>contains</code> 的运行时间</h4>
+<p>最坏情况下，必须检查每个节点最多 $$L$$ 个项。已知高度是对数级的，因此 <code>contains</code> 的运行时间受 $$O(L \log N)$$ 限制。由于 $$L$$ 是常数，可去掉乘法因子，得到 $$O(\log N)$$ 的运行时间。</p>
+<h4 id="runtime-for-add"><code>add</code> 的运行时间</h4>
+<p>可对 <code>add</code> 进行类似分析，但必须考虑需要分裂叶节点的情形。由于树高为 $$O(\log N)$$，最坏情况下会进行 $$\log N$$ 次分裂操作（从叶节点级联到根节点）。这只是给运行时间添加了 $$\log N$$ 的加法因子，整体运行时间仍为 $$O(\log N)$$。</p>
+<h2 id="176-summary">17.6 总结</h2>
+<ul>
+<li>BST 的最佳情况高度为 $$\Theta(\log N)$$，最坏情况高度为 $$\Theta(N)$$。</li>
+<li>大 O <em>不</em>等同于最坏情况！</li>
+<li>B 树是 BST 的一种修改，在最坏情况下为 <code>add</code> 和 <code>contains</code> 保持 $$\Theta(\log N)$$ 运行时间。它们在插入期间保持完美平衡。</li>
+<li>B 树对节点可容纳的值数设有上限 $$L$$，而不是像 BST 一样每个节点仅有一个项。</li>
+<li>在 B 树中执行 <code>add</code> 时，只需将值添加到现有叶节点的正确位置，而非创建新叶节点。若节点过满，它会分裂并向上推送一个值。</li>
+</ul>
+<h2 id="177-exercises">17.7 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>以下哪些是有效的 2-3 树？</li>
+</ol>
+<p>&#x20;</p>
+<figure><img src="/files/VYqU3npB4MbNnkzuQfC0" alt=""><figcaption></figcaption></figure>
+
+<details>
+
+<summary>问题 1</summary>
+
+只有 (a)。
+
+2-3 树只允许最多 3 个子节点，这意味着一个节点最多只能有 2 个值。(b) 的最右节点有一个额外值。
+
+2-3 树还必须完全平衡。(c) 不平衡。
+
+B 树节点的子节点数始终比值数多一。因而在 2-3 树中，有 1 个值的节点有 2 个子节点，有 2 个值的节点有 3 个子节点。(d) 中节点 `21` 违反此规则：它有一个值却有 3 个子节点。
+
+</details>
+
+<h3 id="procedural">程序性</h3>
+<ol>
+<li>画出按顺序插入 <code>1, 2, 3, 4, 5, 6, 7</code> 后得到的 2-3 树。</li>
+<li>2018 年春季期中考试 2 的<a href="https://drive.google.com/file/d/1Vo8p4vbOGt7eY5TtalvAEnk4ignpTVvm/view?usp=sharing">问题 1</a></li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+使用这个[交互式可视化工具](https://www.cs.usfca.edu/~galles/visualization/BTree.html)检查答案。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+[解答](https://drive.google.com/file/d/1LIyFXwHYCWXNqIgKTsTyKiOYnB79_ykk/view?usp=sharing)和[讲解](https://www.youtube.com/watch?v=nMZn4EV0gGw)已在此处和课程网站链接。
+
+</details>
+<div class="nav">
+  <a href="chapters/16_16.-adts-and-bsts.html"><span class="label">上一章</span>16. ADT 与 BST</a>
+  <a class="next" href="chapters/18_18.-red-black-trees.html"><span class="label">下一章</span>18. 红黑树</a>
+</div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>32. 更多快速排序、排序总结 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html" class="active">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="32-more-quick-sort-sorting-summary">32. 更多快速排序、排序总结</h1>
+<h2 id="321-quicksort-flavors-vs-mergesort">32.1 快速排序变体与归并排序</h2>
+<h3 id="quicksort-flavors-motivation">快速排序变体：动机</h3>
+<p>在深入了解如何改进快速排序算法的精彩思路之前，以下是关于快速排序（或划分排序）工作方式的<a href="/cs61b-textbook/30.-quicksort/30.2-quicksort-algorithm.md">回顾</a>。</p>
+<p>回忆一下，我们的快速排序版本具有以下性质：</p>
+<ul>
+<li>最左侧项目始终为枢轴</li>
+<li>划分算法始终保持 &lt;= 和 &gt;= 项目的相对顺序。</li>
+</ul>
+<p>还请记住，即使总能拥有“好”的枢轴，从而得到 $$\theta(NlogN)$$ 的最佳情况运行时间，罕见的 $$\theta(N^2)$$ 最坏情况运行时间在实践中仍然<em>可能</em>发生。因此，快速排序的运行时间会比<a href="/cs61b-textbook/15.-asymptotics-ii/15.4-mergesort.md">归并排序</a>更差，失去“最快排序算法”的头衔。&#x20;</p>
+<p>因此，自然会问：<strong>我们能做什么来避免遇到快速排序的最坏情况？</strong>从而肯定战胜归并排序？这将是本节探索的主要动机。</p>
+<h3 id="quicksort-flavors-philosophies">快速排序变体：理念</h3>
+<p>以下是集思广益改进快速排序方法时可遵循的一些总体理念&#x20;</p>
+<h4 id="philosophy-1-randomness">理念 1：随机性</h4>
+<p>罕见最坏情况运行时间仍在实践中发生的一些可能原因包括：</p>
+<ul>
+<li>糟糕顺序：数组已排序</li>
+<li>糟糕元素：数组中全是重复项</li>
+</ul>
+<p>在上述两个示例中，假设使用“最左侧项目始终为枢轴”的策略，围绕枢轴的每次元素划分都<strong>无法显著&#x20;</strong><strong><em>减小</em></strong>所得子数组的大小，导致反复遍历项目许多次。&#x20;</p>
+<p>糟糕顺序问题的一种解决方案是随机性，它编码为以下两种策略：</p>
+<ol>
+<li>随机选择枢轴。</li>
+<li>排序前打乱项目。</li>
+</ol>
+<p>注：策略 2 要求谨慎编写划分代码，以避免在含重复项的数组上出现 $$\theta(N^2)$$ 行为。</p>
+<p>事实证明，这个随机化快速排序版本是所能得到的性能极佳的最佳排序方法。&#x20;</p>
+<p>就像 1992 年电视剧 <em>Renegade</em> 中无忧无虑的摩托车骑手一样，这个快速排序算法版本即使没有奢华的头发，也能以毫不在乎的态度蓬勃发展。&#x20;</p>
+<figure><img src="/files/Gp6ehPVVHdJFuj6Z1fO6" alt=""><figcaption><p>随机化快速排序算法的精神。</p></figcaption></figure>
+
+<h4 id="philosophy-2-smarter-pivot-selection">理念 2：更聪明的枢轴选择</h4>
+<p>解决问题的另一种方法是以某种方式有效选择一个“好”的枢轴。&#x20;</p>
+<h5 id="2a-constant-time-pivot-pick">2a. 常数时间枢轴选择</h5>
+<p>其中一种方法是选择若干项目，然后从中选择“最佳”的一个作为枢轴。这种方法体现了一类既<em>确定性</em>又为<em>常数</em>时间的枢轴选择过程。</p>
+<p>然而，这种过程的一个重大缺点是，所得快速排序有一类“危险输入”——会导致最坏情况运行时间或破坏算法的输入——对手可轻易生成这些输入。</p>
+<h5 id="2b-linear-time-pivot-pick">2b. 线性时间枢轴选择</h5>
+<p>由于要进行多次划分，始终选择中位数作为枢轴似乎是个好主意，因为每次划分都能将所得子数组的大小减半。&#x20;</p>
+<p>因此，为改进 a 部分的想法，可以计算给定数组的<em>中位数</em>（可在线性时间内完成），然后将其选为枢轴。</p>
+<p>“精确中位数快速排序”算法不会具有 2a 方法的技术脆弱性，运行时间为 $$\theta(NlogN)$$。然而，它仍然比归并排序慢。</p>
+<h4 id="philosophy-3-introspection">理念 3：内省</h4>
+<p>这种理念仅依赖于检查算法的递归深度，一旦达到深度阈值就切换到归并排序。&#x20;</p>
+<p>尽管这是一种合理方法，但实践中并不常用。</p>
+<h3 id="quicksort-flavors-vs-mergesort-whos-the-best">快速排序变体与归并排序：谁是最佳？</h3>
+<h4 id="candidate-one-quicksort-l3s"><strong>候选一：快速排序 L3S</strong></h4>
+<p>快速排序 L3S 是上次介绍的快速排序，具有以下性质：</p>
+<ul>
+<li>始终选择最左侧枢轴</li>
+<li>划分</li>
+<li>开始前打乱</li>
+</ul>
+<figure><img src="/files/IN9ARaITY21sBCaoHqCj" alt=""><figcaption></figcaption></figure>
+
+<p>不幸的是，0 : 1，归并排序领先。&#x20;</p>
+<h4 id="candidate-two-quicksort-lths">候选二：快速排序 LTHS</h4>
+<p>快速排序 LTHS 与快速排序 L3S 非常相似，只是使用不同的划分方案：<a href="https://docs.google.com/presentation/d/1DOnWS59PJOa-LaBfttPRseIpwLGefZkn450TMSSUiQY/pub?start=false&amp;loop=false&amp;delayms=3000&amp;slide=id.g12b16fb6b6_0_2"><strong>Tony Hoare 的原地划分方案</strong></a>。</p>
+<h5 id="tony-hoares-partioning">Tony Hoare 的划分</h5>
+<p>想象两个指针，分别位于项目数组两端，彼此相向而行：</p>
+<ul>
+<li>左指针喜欢小项目。</li>
+<li>右指针喜欢大项目。</li>
+<li>核心思想：彼此相向移动，交换任何它们不喜欢的项目；当两个指针交叉时停止。&#x20;</li>
+<li>左指针讨厌较大或相等的项目</li>
+<li>右指针讨厌较小或相等的项目</li>
+<li>新枢轴 = 右指针处的项目。</li>
+<li>最终结果是，枢轴（原本是最左侧项目）左侧的项目“小”，枢轴右侧的项目“大”。</li>
+</ul>
+<h5 id="th-partioning-an-intuitive-analogy">TH 划分：直觉类比</h5>
+<p>直觉上，可以将每个指针看作“低于枢轴”领地和“高于枢轴”领地的小“警察”。将枢轴看作两个领地之间的“边界线”。&#x20;</p>
+<p>它们的工作是找到并逮捕任何不属于各自领地的“嫌疑人”（项目），并将逮捕的嫌疑人与另一侧的“警察”交换。&#x20;</p>
+<p>具体而言，左指针是“低于枢轴”领地的“警察”，寻找任何本不应在边界线这一侧的“嫌疑人”（大于或等于枢轴的项目）。类似地，右指针在“大于枢轴”领地中寻找“嫌疑人”（小于或等于枢轴的项目）。&#x20;</p>
+<p>当两个“警察”会面时，任务便完成，因为它们都已充分搜索各自代表的领地。</p>
+<h5 id="all-this-work-for-nothing">所有这些工作白费了吗？</h5>
+<p>完全不是！使用新划分方案的所有这些工作确实取得了回报，使用 TH 划分方案会得到非常快的快速排序：比归并排序还快！</p>
+<p>还要注意：</p>
+<ul>
+<li>之后发现了更快的方案。</li>
+<li>总体运行时间仍然关键地取决于枢轴选择策略！</li>
+</ul>
+<figure><img src="/files/PH5Ut4bzL2JLud5xDOAg" alt=""><figcaption></figcaption></figure>
+
+<p>1 : 1，快速排序变体获胜！&#x20;</p>
+<h4 id="candidate-three-quicksort-pickth">候选三：快速排序 PickTH</h4>
+<h5 id="median-identification-linear-time">中位数识别：线性时间</h5>
+<p>回忆理念 2b，识别中位数并将其用作枢轴的想法效率不高，因为寻找中位数本身是成本高昂的过程。（运行时间：$$\theta(NlogN)$$</p>
+<p>事实证明，可以改为通过名为“<a href="https://www.cs.princeton.edu/~wayne/cs423/lectures/selection-4up.pdf">PICK</a>”的算法在 $$\theta(N)$$ 时间内找到中位数。</p>
+<p>这个改进的精确中位数快速排序版本会比归并排序表现更好吗？</p>
+<figure><img src="/files/wgyElyYFQpQvNWVXdLgW" alt=""><figcaption></figcaption></figure>
+
+<p>遗憾的是，不会。而且表现很糟！可能原因如下：</p>
+<ul>
+<li>计算中位数的成本太高。</li>
+<li>如果想要良好的实际性能，就必须接受最坏情况 $$\theta(N^2)$$。</li>
+</ul>
+<p>1 : 2，归并排序获胜。&#x20;</p>
+<h2 id="322-quick-select">32.2 快速选择</h2>
+<p>不满足于快速排序无法完全击败归并排序、真正获得“最快基于比较的排序”算法头衔的结果，让我们做最后一次尝试来扭转结果：使用快速选择识别中位数。&#x20;</p>
+<h3 id="quick-select-algorithm">快速选择算法</h3>
+<p>目标：使用划分寻找中位数。&#x20;</p>
+<p>关键思想：长度为 n 的数组的中位数位于索引 n /2 左右。</p>
+<ol>
+<li>初始化数组，以最左侧项目作为枢轴。&#x20;</li>
+</ol>
+<figure><img src="/files/6dt1mY8w4g4L74l2k6Cj" alt=""><figcaption><p>初始数组</p></figcaption></figure>
+
+<p>对于此示例，中位数的索引应为 9 / 2 = 4。&#x20;</p>
+<ol start="2">
+<li>围绕枢轴划分。&#x20;</li>
+</ol>
+<figure><img src="/files/saxcs3xx5aUSlO1k39e0" alt=""><figcaption><p>枢轴落在索引 2</p></figcaption></figure>
+
+<p>由于枢轴位于索引 2，并非中位数，因此需要继续。不过，只划分<strong>右侧</strong>子问题，因为中位数不可能在左侧！（索引 n/2 &gt; 2）</p>
+<ol start="3">
+<li>划分子问题。重复该过程。</li>
+</ol>
+<figure><img src="/files/MZ2s7h0zs6yIfwOtPBUK" alt=""><figcaption></figcaption></figure>
+
+<p>枢轴位于索引 6，这意味着它不在中位数位置。继续。&#x20;</p>
+<ol start="4">
+<li>当枢轴位于中位数索引时停止。&#x20;</li>
+</ol>
+<figure><img src="/files/poGV8yxDyEwkDrEC83Ez" alt=""><figcaption></figcaption></figure>
+
+<p>由于枢轴位于索引 4，完成。&#x20;</p>
+<h3 id="quick-select-performance">快速选择性能</h3>
+<h4 id="worst-case-runtime">最坏情况运行时间</h4>
+<p>最坏情况是数组已排序，会产生 $$\theta(N^2)$$ 的运行时间。</p>
+<p><img alt="" src="/files/400afku3BgagpnYn9vOo" /></p>
+<h4 id="expected-runtime">期望运行时间</h4>
+<p>快速选择算法的期望运行时间为 $$\theta(N)$$。下面的直觉图说明了这个结果：&#x20;</p>
+<figure><img src="/files/GdbN5rlQOjGMJqOouNL3" alt=""><figcaption></figcaption></figure>
+
+<p>使用我们最喜欢的求和之一，可以看到运行时间为：</p>
+<p>$$
+N + N/2 + N/4 +.... + 1 = \theta(N)
+$$</p>
+<h3 id="compared-to-mergesort">与归并排序比较？</h3>
+<p>不幸的是，即使使用快速选择来找到精确中位数，所得算法仍然相当慢。&#x20;</p>
+<p>归并排序队获胜，遗憾。&#x20;</p>
+<h2 id="323-stability-adaptiveness-and-optimization">32.3 稳定性、适应性与优化</h2>
+<h3 id="stability">稳定性</h3>
+<p>如果保留等价元素的顺序，则排序是稳定的。以下是稳定排序的示例。按分区排序后，请注意 Bas、Jana、Jouni 和 Rosella 的顺序与排序前相同。如果希望记录按分区排序，然后在每个分区内按名称排序，可以如下先按名称再按分区排序。</p>
+<figure><img src="/files/GgdcllB6DUBNREv6Zcpw" alt=""><figcaption></figcaption></figure>
+
+<p>以下示例是不稳定排序。它会使事情非常恼人！如果希望记录按分区排序，然后在每个分区内按名称排序，就不能像之前一样仅先按名称再按分区排序。不稳定排序后，之前的顺序不再保持。</p>
+<figure><img src="/files/PtYFQteD6Q3uqjrPZTeZ" alt=""><figcaption></figcaption></figure>
+
+<p>我们学过的某些排序稳定吗？插入排序是稳定的！等价元素会经过等价的同伴。归并排序稳定。堆排序不稳定。快速排序能否稳定取决于其划分方案，但不能假定其稳定性，因为许多流行的划分方案，例如 Hoare，都不稳定。</p>
+<h3 id="optimizations">优化</h3>
+<p>适应性——适应性排序利用数组现有顺序。示例包括 InsertionSort、SmoothSort 和 TimSort。</p>
+<p>切换到插入排序——当子问题达到大小 15 或更小时，使用插入排序。它对小规模输入非常非常快。</p>
+<p>利用键集合的限制——例如，如果键数量是某个常数，可应用三路快速排序利用此约束来更快排序。</p>
+<p>从快速排序切换——如果递归太深，则切换到另一种排序。</p>
+<h2 id="324-summary">32.4 总结</h2>
+<h3 id="quicksort">快速排序</h3>
+<p>可以做什么来避免快速排序 $$\theta(N^2)$$ 的最坏情况运行时间？&#x20;</p>
+<ol>
+<li>随机性：选择随机枢轴点，排序前打乱项目</li>
+<li>更聪明的枢轴选择：常数时间枢轴选择（例如选几个并从中选最佳者），线性时间枢轴选择（例如中位数）</li>
+<li>内省：如果当前排序达到递归深度阈值，则切换到另一种排序</li>
+</ol>
+<p>快速排序与归并排序</p>
+<ul>
+<li>归并排序快于快速排序 L3S（最左侧枢轴、三扫描划分）和快速排序 PickTH（中位数枢轴、Tony Hoare 划分）</li>
+<li>快速排序 LTHS（最左侧枢轴、Tony Hoare 划分）快于归并排序！</li>
+<li>Tony Hoare 的划分：</li>
+<li>两个指针，分别在项目数组两端，彼此相向而行</li>
+<li>左指针讨厌较大或相等的项目，右指针讨厌较小或相等的项目</li>
+<li>交换任何它们不喜欢的项目；当两个指针交叉时停止</li>
+<li>新枢轴 = 右指针处的项目。</li>
+</ul>
+<h3 id="quick-select">快速选择</h3>
+<p>快速选择帮助我们通过划分快速找到中位数。长度为 n 的数组的中位数位于索引 n /2 左右。&#x20;</p>
+<ol>
+<li>初始化数组，以最左侧项目作为枢轴。&#x20;</li>
+<li>围绕枢轴划分。&#x20;</li>
+<li>划分子问题。重复该过程。</li>
+<li>当枢轴位于中位数索引时停止。&#x20;</li>
+</ol>
+<p>期望运行时间：$$\theta(N)$$。最坏情况运行时间（当数组已排序时）：$$\theta(N^2)$$。</p>
+<h3 id="stability-adaptiveness-and-optimization">稳定性、适应性与优化</h3>
+<p>稳定性：如果保留等价元素顺序，则排序稳定。</p>
+<p>优化：&#x20;</p>
+<ul>
+<li>适应性——利用数组现有顺序的排序。</li>
+<li>切换到插入排序——当子问题达到大小 15 或更小时</li>
+<li>利用键集合的限制</li>
+<li>从快速排序切换——如果递归太深</li>
+</ul>
+<h2 id="325-exercises">32.5 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>假设有数组 <code>[17, 15, 19, 32, 2, 26, 41, 17, 17]</code>，并使用以 <code>17</code> 为枢轴的三扫描划分进行划分。最终得到什么数组？</li>
+<li>假设有数组 <code>[17, 15, 19, 32, 2, 26, 41, 17, 17]</code>，并使用以 17 为枢轴的 Tony Hoare 划分进行划分。最终得到什么数组？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+`[15, 2, 17, 17, 17, 19, 32, 26, 41]`。首先扫描较小元素（15、2），然后是相等元素（17、17、17），最后是较大元素（19、32、26、41），按它们在原数组中从左到右出现的顺序排列。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+`[2, 15, 17, 17, 17, 26, 41, 32, 19]`。有关演示，请参阅[这里](https://docs.google.com/presentation/d/1DOnWS59PJOa-LaBfttPRseIpwLGefZkn450TMSSUiQY/pub?start=false&loop=false&delayms=3000&slide=id.g463de7561_042)。
+
+</details>
+
+<h3 id="conceptual">概念性</h3>
+<ol>
+<li>如果使用始终以最左侧项目为枢轴并采用稳定划分策略的快速排序，下列哪些数组会产生 $$N^2$$ 行为？
+   * [ ] <code>[1, 1, 1, 1, 1, 1, ..., 1]</code>
+   * [ ] <code>[1, 2, 3, 4, 5, 6, ..., N]</code>
+   * [ ] <code>[N, N - 1, N - 2, N - 3, ... 2, 1]</code></li>
+<li>重复上述练习，但假设在划分前打乱数组。</li>
+<li>假设尝试使用快速选择找到 <code>[17, 15, 19, 32, 2, 26, 41, 5, 9]</code> 的中位数。需要完成多少次总划分操作才能找到中位数？</li>
+<li>下列哪些排序稳定？
+   * [ ] 插入排序
+   * [ ] 快速排序 L3 - 使用最左侧项目作为枢轴，使用三扫描划分
+   * [ ] 快速排序 L3S - 使用最左侧项目作为枢轴，使用三扫描划分，开始前打乱
+   * [ ] 快速排序 LTH - 使用最左侧项目作为枢轴，使用 Tony Hoare 划分
+   * [ ] 快速排序 PickTH - 使用中位数（用 PICK 计算）作为枢轴，使用 Tony Hoare 划分</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+这三个数组都是快速排序的最坏情况输入，因为最大分区的大小在每轮划分中只会减少 1。
+
+* [x] `[1, 1, 1, 1, 1, 1, ..., 1]`
+* [x] `[1, 2, 3, 4, 5, 6, ..., N]`
+* [x] `[N, N - 1, N - 2, N - 3, ... 2, 1]`
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+如果打乱，包含最大到 `N` 的整数的两个数组不再保证有糟糕枢轴，因为枢轴可以以相同概率成为数组中任何项目。然而，全为 `1` 的数组仍将始终选择“糟糕”枢轴，因为数组中所有项目都相等，并将最终位于左分区。
+
+* [x] `[1, 1, 1, 1, 1, 1, ..., 1]`
+* [ ] `[1, 2, 3, 4, 5, 6, ..., N]`
+* [ ] `[N, N - 1, N - 2, N - 3, ... 2, 1]`
+
+</details>
+
+<details>
+
+<summary>问题 3</summary>
+
+1；经过一次划分操作后，17 位于数组中间。因此，我们会将 17 放入该中间位置并立即完成。请注意，使用何种划分策略并不重要。
+
+</details>
+
+<details>
+
+<summary>问题 4</summary>
+
+如前面章节所述，插入排序稳定。
+
+单独的三扫描稳定。
+
+打乱后，无法保证项目的任何顺序，因此任何涉及打乱的划分策略都不稳定。此外，Hoare 划分本质上不稳定，因此任何涉及 Hoare 划分的排序也不是稳定排序。
+
+* [x] 插入排序
+* [x] 快速排序 L3——使用最左侧项目作为枢轴，使用三扫描划分
+* [ ] 快速排序 L3S——使用最左侧项目作为枢轴，使用三扫描划分，开始前打乱
+* [ ] 快速排序 LTH——使用最左侧项目作为枢轴，使用 Hoare 划分
+* [ ] 快速排序 PickTH——使用中位数（用 PICK 计算）作为枢轴，使用 Hoare 划分
+
+</details>
+
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>为什么 Java 内置的 <code>Array.sort</code> 方法对 <code>int</code>、<code>long</code>、<code>char</code> 或其他原始类型数组使用快速排序，而对所有 <code>Object</code> 数组使用归并排序？</li>
+<li>既然如果总能以某种方式选择中位数项目作为枢轴，快速排序运行最快，为什么不使用快速选择找到中位数来优化枢轴选择（而不是使用最左侧项目）？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+这是因为原始类型不需要稳定性——若两个 `int` 通过 `.equals()` 相等，一个 `int` 与任何其他 `int` 不可区分。然而，对 `Objects` 并非如此，因为位于不同内存地址的两个不同 `Objects` 仍可能相等，在对对象排序时可能希望保持稳定性。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+每次划分前寻找中位数的问题在于，这会使快速排序的运行时间增加一个显著的常数因子，导致实践中算法慢得多。遇到最坏情况快速排序的概率极低，这意味着在大多数排序情况下，使用耗时算法来寻找中位数并不值得。
+
+</details>
+<div class="nav">
+  <a href="chapters/31_31.-software-engineering-ii.html"><span class="label">上一章</span>31. 软件工程 II</a>
+  <a class="next" href="chapters/33_33.-software-engineering-iii.html"><span class="label">下一章</span>33. 软件工程 III</a>
+</div>
+</main>
+</div>
+</body>
+</html>

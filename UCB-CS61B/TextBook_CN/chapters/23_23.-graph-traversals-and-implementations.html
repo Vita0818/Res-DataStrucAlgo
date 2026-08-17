@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>23. 图遍历与实现 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html" class="active">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="23-graph-traversals-and-implementations">23. 图遍历与实现</h1>
+<h2 id="231-bfs-dfs">23.1 BFS 和 DFS</h2>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=YgPtwbWpLaM">https://www.youtube.com/watch?v=YgPtwbWpLaM</a>" %}
+Hug 教授关于图的讲课
+{% endembed %}</p>
+<p>在<a href="/cs61b-textbook/22.-tree-traversals-and-graphs/22.4-graph-problems.md">第 22.4 章</a>中，我们为图开发了 DFS（深度优先搜索）遍历。在 DFS 中，我们在开始查看第二个子节点前，先沿第一个子节点的整个谱系向下访问——我们确实是<strong><em>深度优先</em></strong>地搜索。</p>
+<p>这里将讨论 BFS（广度优先搜索，也称层序遍历）。在 BFS 中，我们在继续访问任何孙节点前先访问所有直接子节点。换言之，先访问距源 1 条边的所有节点，再访问距源 2 条边的所有节点，依此类推。</p>
+<p>BFS 伪代码如下：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">Initialize</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">fringe</span><span class="p">,</span><span class="w"> </span><span class="n">an</span><span class="w"> </span><span class="n">empty</span><span class="w"> </span><span class="n">queue</span>
+<span class="w">    </span><span class="k">add</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">starting</span><span class="w"> </span><span class="n">vertex</span><span class="w"> </span><span class="k">to</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">fringe</span>
+<span class="w">    </span><span class="n">mark</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">starting</span><span class="w"> </span><span class="n">vertex</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="n">fringe</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="nl">empty</span><span class="p">:</span>
+<span class="w">        </span><span class="n">remove</span><span class="w"> </span><span class="n">vertex</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">fringe</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="k">each</span><span class="w"> </span><span class="n">neighbor</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="n">vertex</span><span class="w"> </span><span class="nl">v</span><span class="p">:</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="nl">marked</span><span class="p">:</span>
+<span class="w">                </span><span class="k">add</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">to</span><span class="w"> </span><span class="n">fringe</span>
+<span class="w">                </span><span class="n">mark</span><span class="w"> </span><span class="n">n</span>
+<span class="w">                </span><span class="k">set</span><span class="w"> </span><span class="n">edgeTo</span><span class="o">[</span><span class="n">n</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span>
+<span class="w">                </span><span class="k">set</span><span class="w"> </span><span class="n">distTo</span><span class="o">[</span><span class="n">n</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">distTo</span><span class="o">[</span><span class="n">v</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+</code></pre></div>
+
+<p><em>边界</em>只是一个术语，指我们用于存储遍历发现过程前沿节点（即接下来等待考察的节点）的数据结构。对于 BFS，使用队列作为边界。</p>
+<p><code>edgeTo[...]</code> 是帮助我们跟踪如何到达节点 <code>n</code> 的映射；我们通过沿 <code>v</code> 到 <code>n</code> 的边到达它。</p>
+<p><code>distTo[...]</code> 是帮助跟踪 <code>n</code> 距起始顶点多远的映射。假设每条边的距离均为 <code>1</code>，那么到 <code>n</code> 的距离正好比到 <code>v</code> 的距离大一。为什么？可使用已知到达 <code>v</code> 的方式，然后付出一单位通过 <code>v</code> 和 <code>n</code> 之间必然存在的边到达 <code>n</code>（它必然存在，因为在 <code>for</code> 循环头中，<code>n</code> 被定义为 <code>v</code> 的邻居）。</p>
+<p>这份<a href="https://docs.google.com/presentation/d/1JoYCelH4YE6IkSMq_LfTJMzJ00WxDj7rEa49gYmAtc4/edit#slide=id.g76e0dad85_2_380">幻灯片</a>说明了如何在示例图上执行该伪代码。</p>
+<h5 id="dfs-vs-bfs">DFS vs BFS</h5>
+<details>
+
+<summary><strong>问题 18.1</strong>：哪种图遍历算法使用栈而非队列作为边界？</summary>
+
+**答案 18.1**：DFS 遍历。
+
+</details>
+
+<p>但请注意，DFS 和 BFS 的差异不只在边界数据结构。它们标记节点的顺序也不同。对于 DFS，只有访问节点时（即从边界中弹出时）才标记节点。因此，如果节点已入队但尚未访问，栈中可能同时有同一节点的多个实例。对于 BFS，节点一加入边界即被标记，因此不可能发生。</p>
+<p>递归 DFS 通过递归栈帧自然地实现此行为；迭代 DFS 手动实现它：</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">Initialize</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">fringe</span>,<span class="w"> </span><span class="nv">an</span><span class="w"> </span><span class="nv">empty</span><span class="w"> </span><span class="nv">stack</span>
+<span class="w">    </span><span class="nv">push</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">starting</span><span class="w"> </span><span class="nv">vertex</span><span class="w"> </span><span class="nv">on</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">fringe</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="nv">fringe</span><span class="w"> </span><span class="nv">is</span><span class="w"> </span><span class="nv">not</span><span class="w"> </span><span class="nv">empty</span>:
+<span class="w">        </span><span class="nv">pop</span><span class="w"> </span><span class="nv">a</span><span class="w"> </span><span class="nv">vertex</span><span class="w"> </span><span class="nv">off</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">fringe</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nv">vertex</span><span class="w"> </span><span class="nv">is</span><span class="w"> </span><span class="nv">not</span><span class="w"> </span><span class="nv">marked</span>:
+<span class="w">            </span><span class="nv">mark</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">vertex</span>
+<span class="w">            </span><span class="nv">visit</span><span class="w"> </span><span class="nv">vertex</span>
+<span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="nv">each</span><span class="w"> </span><span class="nv">neighbor</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">vertex</span>:
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="nv">neighbor</span><span class="w"> </span><span class="nv">not</span><span class="w"> </span><span class="nv">marked</span>:
+<span class="w">                    </span><span class="nv">push</span><span class="w"> </span><span class="nv">neighbor</span><span class="w"> </span><span class="nv">to</span><span class="w"> </span><span class="nv">fringe</span>
+</code></pre></div>
+
+<h2 id="232-representing-graphs">23.2 表示图</h2>
+<p>{% embed url="<a href="https://www.youtube.com/watch?v=YgPtwbWpLaM">https://www.youtube.com/watch?v=YgPtwbWpLaM</a>" %}
+Hug 教授关于图的讲课
+{% endembed %}</p>
+<p>我们将讨论对<strong> API</strong> 的选择，以及用于表示图的<strong>底层数据结构</strong>。这些决定可能深刻影响<em>运行时间</em>、<em>内存使用</em>以及<em>实现各种图算法的难度</em>。</p>
+<h4 id="graph-api">图 API</h4>
+<p>API（应用程序编程接口）是我们类的用户可使用的方法列表，包括方法签名（每个函数接受哪些实参／参数）及有关其行为的信息。你已经见过 Java 开发人员为其提供的类编写的 API，例如 <a href="https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/Deque.html">Deque</a>。</p>
+<p>对于图 API，使用将每个唯一节点分配一个整数的惯例。这可通过维护一个映射来完成，该映射能告诉我们为每个原始节点标签分配的整数。这样可将 API 定义为专门处理整数，而无需引入泛型类型。</p>
+<p>然后可以将 API 定义为大致如下：</p>
+<div class="codehilite"><pre><span></span><code>public class Graph {
+  public Graph(int V):               // 创建具有 v 个顶点的空图
+  public void addEdge(int v, int w): // 添加边 v-w
+  Iterable&lt;Integer&gt; adj(int v):      // 与 v 相邻的顶点
+  int V():                           // 顶点数
+  int E():                           // 边数
+...
+</code></pre></div>
+
+<p>客户端（希望使用我们图数据结构的人）随后可以使用我们提供的任何函数实现自己的算法。我们提供的方法会显著影响客户端实现特定算法的难易程度。</p>
+<p>既然知道如何在纸上画图并理解基本概念和定义，就可考虑图应如何在计算机内部表示。我们希望能快速回答以下有关图的问题：</p>
+<ul>
+<li>给定顶点 <code>u</code> 和 <code>v</code> 是否相邻？</li>
+<li>顶点 <code>v</code> 是否与特定边 <code>e</code> 关联？</li>
+<li>哪些顶点与 <code>v</code> 相邻？</li>
+<li>哪些边与 <code>v</code> 关联？</li>
+</ul>
+<p>假设要表示如下图：</p>
+<p><img alt="" src="/files/slXakqHkCATrDkPtxjRW" /></p>
+<p>可用于实现此图的一种数据结构称为<em>邻接表数组</em>。</p>
+<h3 id="the-adjacency-list">邻接表</h3>
+<p>在邻接表中，创建一个大小与图中顶点数相同的数组。数组每个位置表示图中的一个顶点。每个位置指向一个列表。这些列表称为邻接表，因为列表中的每个元素都表示该顶点的一个邻居。</p>
+<p>表示上图的邻接表数组如下：</p>
+<p><img alt="" src="/files/5ph95UTzdE9s92FQHfnG" /></p>
+<p>\
+另一种可用于表示图中边的数据结构称为<em>邻接矩阵</em>。</p>
+<h3 id="the-adjacency-matrix">邻接矩阵</h3>
+<p>在此数据结构中，有一个大小为 N×N（其中 N 是顶点数）的二维数组，包含布尔值。若从 <em>i</em> 到 <em>j</em> 有边，该矩阵的第（<em>i</em>，<em>j</em>）项为真；若不存在边则为假。因此，每个顶点在矩阵中都有一行和一列，表中值为真或假表示该边是否存在。</p>
+<p>表示上图的邻接矩阵如下：</p>
+<p><img alt="" src="/files/x6vSeqCoTUuzPWMWCv4l" /></p>
+<h3 id="efficiency">效率</h3>
+<p>你选择的底层数据结构会影响图的运行时间和内存使用。<a href="https://docs.google.com/presentation/d/11iacyiFt3QUrzo1yAU_xoXAjGTH4UzV7o6CR04HYRrI/edit#slide=id.g54593997ea_0_422">幻灯片</a>中的此表总结了各表示法进行不同操作时的效率。强烈不建议在未花时间理解这些界从何而来、如何得来的情况下，直接将它复制到考试小抄上。讲课中详细讲解了几个单元格背后的理由。</p>
+<p>此外，在以邻接表为底层的图上 DFS/BFS 的运行时间为 O(V+E)，而在以邻接矩阵为底层的图上为 O(V^2)。参见<a href="https://docs.google.com/presentation/d/11iacyiFt3QUrzo1yAU_xoXAjGTH4UzV7o6CR04HYRrI/">幻灯片</a>以帮助理解原因。</p>
+<h2 id="233-summary">23.3 总结</h2>
+<h3 id="graph-traversals-overview">图遍历概览</h3>
+<ul>
+<li>在树上使用的相同遍历可推广到图。给定源顶点，可按如下方式访问顶点：</li>
+<li>DFS 前序：对每个顶点调用 DFS 的顺序。</li>
+<li>DFS 后序：DFS 从每个顶点返回的顺序。</li>
+<li>BFS：距源节点的距离顺序（在树中即层序）。</li>
+</ul>
+<h3 id="bfs">BFS</h3>
+<ul>
+<li>不同于 DFS，BFS 有一种自然的迭代而非递归解法。BFS 访问源顶点 <code>s</code>，然后访问距 <code>s</code> 为 <code>1</code> 的每个顶点，再访问距 <code>s</code> 为 <code>2</code> 的每个顶点，依此类推。</li>
+<li>BFS 使用由接下来要探索的顶点组成的<em>边界</em>。在 BFS 中，这个边界是队列。新顶点在末尾入队，从前端出队顶点以访问。</li>
+<li>若要最小化源到每个其他顶点的边数，BFS 可用于解决最短路径问题。若要从 BFS 还原最短路径，遍历中需要跟踪每个顶点的 <code>edgeTo</code>。</li>
+</ul>
+<h3 id="graph-implementation">图实现</h3>
+<ul>
+<li>图 API 的选择决定客户端必须如何编写代码。某些 API 使一些任务更容易，另一些任务更难。API 的选择也会影响运行时间和内存。</li>
+<li>图实现的选择包括邻接矩阵、边列表和邻接表。邻接矩阵是表示任意一对顶点是否相邻的二维 boolean 数组。边列表是图中所有边的集合。</li>
+<li>最常见的图表示方式是邻接表。在此表示中，维护由顶点编号索引的列表数组；每个索引存储与给定顶点连接的所有顶点。</li>
+</ul>
+<h2 id="234-exercises">23.4 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>假设要寻找度数最小（邻居最少）的顶点。邻接矩阵还是邻接表更好？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+邻接表更好：可以在常数时间内评估每个列表的大小，而邻接矩阵需要遍历每一行的全部 $$V$$ 个顶点来计算邻居数量。
+
+</details>
+
+<h3 id="procedural">程序性</h3>
+<p><img alt="" src="/files/51ySBEXhF5aSjuSumVTT" /></p>
+<ol>
+<li>对于上图，写出邻接矩阵表示。</li>
+<li>对边列表表示重复（1）。</li>
+<li>对邻接表表示重复（1）。</li>
+<li>在上图中从 A 开始运行 BFS，列出顶点被访问的顺序。平局按字母顺序打破。</li>
+<li>在上图中从 A 开始运行 DFS，列出前序／后序遍历。平局按字母顺序打破。</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+<pre><code><strong>    A  B  C  D  E  F
+</strong><strong>
+</strong><strong>A   F  T  F  F  F  F
+</strong><strong>B   T  F  T  T  T  F
+</strong><strong>C   F  T  F  F  F  T
+</strong><strong>D   F  T  F  F  F  T
+</strong><strong>E   F  T  F  F  F  F
+</strong><strong>F   F  F  T  T  F  F
+</strong></code></pre>
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+
+<div class="codehilite"><pre><span></span><code>[{A, B},
+{B, A}, {B, C}, {B, D}, {B, E},
+{C, B}, {C, F},
+{D, B}, {D, F},
+{E, B},
+{F, C}, {F, D}]
+</code></pre></div>
+
+
+
+</details>
+
+<details>
+
+<summary>问题 3</summary>
+
+
+<div class="codehilite"><pre><span></span><code><span class="nl">A</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">B</span><span class="o">]</span>
+<span class="nl">B</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">A, C, D, E</span><span class="o">]</span>
+<span class="nl">C</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">B, F</span><span class="o">]</span>
+<span class="nl">D</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">B, F</span><span class="o">]</span>
+<span class="nl">E</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">B</span><span class="o">]</span>
+<span class="nl">F</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">C, D</span><span class="o">]</span>
+</code></pre></div>
+
+
+
+</details>
+
+<details>
+
+<summary>问题 4</summary>
+
+`[A, B, C, D, E, F]`
+
+</details>
+
+<details>
+
+<summary>问题 5</summary>
+
+前序：`[A, B, C, F, D, E]`
+
+后序：`[D, F, C, E, B, A]`
+
+</details>
+
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>假设使用 BFS 找到从 <code>a</code> 到 <code>b</code> 的某条最短路径。考虑位于 <code>a</code> 与 <code>b</code> 间路径上的顶点 <code>c</code>。从 <code>c</code> 到 <code>b</code> 的最短路径可以说什么？</li>
+<li><a href="https://drive.google.com/file/d/1uE1QlF4YguWVp8m8UJ97R2xPC4b1NnQ5/view?usp=sharing">2015 年春季期中考试 2</a>的第 4c 题。</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+将从 `a` 到 `b` 的原始最短路径记为 $$p\_{ab}$$，将该路径上从 `c` 到 `b` 的路径记为 $$p^{\*}*{cb}$$。如果 `c` 和 `b` 之间存在更短路径 $$p'*{cb}$$，那么可先沿原始 $$p\_{ab}$$ 中从 `a` 到 `c` 的路径，再走 $$p'\_{cb}$$，从而找到 `a` 和 `b` 之间更短路径。
+
+然而，先前表明 $$p\_{ab}$$ 是 `a` 和 `b` 之间的最短路径。这是矛盾。
+
+因此，`c` 到 `b` 的最短路径必须位于 `a` 到 `b` 的最短路径上。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+[解答](https://drive.google.com/file/d/1IYt4VbzdX4dTekh6cYAC8tigpJ_LgljV/view?usp=sharing)链接在此处和课程网站上。
+
+</details>
+<div class="nav">
+  <a href="chapters/22_22.-tree-traversals-and-graphs.html"><span class="label">上一章</span>22. 树遍历与图</a>
+  <a class="next" href="chapters/24_24.-shortest-paths.html"><span class="label">下一章</span>24. 最短路径</a>
+</div>
+</main>
+</div>
+</body>
+</html>

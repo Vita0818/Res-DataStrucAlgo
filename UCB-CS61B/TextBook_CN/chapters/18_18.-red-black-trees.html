@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18. 红黑树 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html" class="active">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="18-red-black-trees">18. 红黑树</h1>
+<h2 id="181-rotating-trees">18.1 树旋转</h2>
+<p>B 树虽然平衡得很好，实现起来却非常困难。需要跟踪不同节点，分裂过程也相当复杂。作为欣赏整洁代码和优秀挑战的计算机科学家，让我们寻找另一种创建平衡树的方式。</p>
+<h3 id="multiple-structures-of-bst">BST 的多种结构</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?index=3&amp;list=PL8FaHk7qbOD6aKgTz2W-foDiTeBEaBoS3&amp;v=kkd8d0QhiQ0">https://www.youtube.com/watch?index=3&amp;list=PL8FaHk7qbOD6aKgTz2W-foDiTeBEaBoS3&amp;v=kkd8d0QhiQ0</a>" %}</p>
+<p>对于任意 BST，有多种方式构造它并保持 BST 不变式。此前讨论过，以不同顺序<strong>插入</strong>元素会得到不同 BST。插入 BST 的序列会影响其结构。下方 BST 都由元素 1、2、3 组成，却具有不同结构。</p>
+<figure><img src="/files/GrFWGid4Ulhy9BNNCrlm" alt=""><figcaption></figcaption></figure>
+
+<details>
+
+<summary>练习：对上方每棵树，给出产生该结构的一种插入顺序。</summary>
+
+1. insert(1), insert(2), insert(3)
+2. insert(1), insert(3), insert(2)
+3. insert(2), insert(1), insert(3) 或 insert(2), insert(3), insert(1)
+4. insert(3), insert(1), insert(2)
+5. insert(3), insert(2), insert(1)
+
+</details>
+
+<h3 id="tree-rotation">树旋转</h3>
+<p>旋转的形式定义为：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">rotateLeft</span><span class="ss">(</span><span class="nv">G</span><span class="ss">)</span>:<span class="w"> </span><span class="nv">Let</span><span class="w"> </span><span class="nv">x</span><span class="w"> </span><span class="nv">be</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">right</span><span class="w"> </span><span class="nv">child</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">G</span>.<span class="w"> </span><span class="nv">Make</span><span class="w"> </span><span class="nv">G</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">new</span><span class="w"> </span><span class="nv">left</span><span class="w"> </span><span class="nv">child</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">x</span>.
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="k">rotateRight</span><span class="ss">(</span><span class="nv">G</span><span class="ss">)</span>:<span class="w"> </span><span class="nv">Let</span><span class="w"> </span><span class="nv">x</span><span class="w"> </span><span class="nv">be</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">left</span><span class="w"> </span><span class="nv">child</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">G</span>.<span class="w"> </span><span class="nv">Make</span><span class="w"> </span><span class="nv">G</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">new</span><span class="w"> </span><span class="nv">right</span><span class="w"> </span><span class="nv">child</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">x</span>.
+</code></pre></div>
+
+<p>接下来几段将逐步揭开此过程的神秘面纱。</p>
+<p>下方图示描述了对节点 G 左旋时发生的情况：</p>
+<figure><img src="/files/wtoCBd1mEqMSKvvv9k18" alt=""><figcaption><p>rotateLeft(G)</p></figcaption></figure>
+
+<p>上方发生情况的书面描述如下：</p>
+<ul>
+<li>G 的右子节点 P 与 G 合并，并带上其子节点。</li>
+<li>P 随后将左子节点交给 G，而 G 向下移到左侧，成为 P 的左子节点。</li>
+</ul>
+<p>可以看到树的结构和高度都改变。也可以对非根节点旋转。只需暂时将节点与父节点断开，旋转该节点处的子树，然后重新连接新根。</p>
+<h4 id="implementation">实现</h4>
+<p>以下是 <code>rotateRight</code> 和 <code>rotateLeft</code> 的实现：</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">private</span><span class="w"> </span><span class="nv">Node</span><span class="w"> </span><span class="k">rotateRight</span><span class="ss">(</span><span class="nv">Node</span><span class="w"> </span><span class="nv">h</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">    </span><span class="o">//</span><span class="w"> </span><span class="nv">assert</span><span class="w"> </span><span class="ss">(</span><span class="nv">h</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nv">null</span><span class="ss">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">isRed</span><span class="ss">(</span><span class="nv">h</span>.<span class="nv">left</span><span class="ss">)</span><span class="c1">;</span>
+<span class="w">    </span><span class="nv">Node</span><span class="w"> </span><span class="nv">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">h</span>.<span class="nv">left</span><span class="c1">;</span>
+<span class="w">    </span><span class="nv">h</span>.<span class="nv">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">x</span>.<span class="nv">right</span><span class="c1">;</span>
+<span class="w">    </span><span class="nv">x</span>.<span class="nv">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">h</span><span class="c1">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nv">x</span><span class="c1">;</span>
+}
+
+<span class="o">//</span><span class="w"> </span><span class="nv">使</span><span class="w"></span><span class="nv">右倾</span><span class="w"></span><span class="nv">链接</span><span class="o"></span><span class="nv">左倾</span><span class="w"></span><span class="nv"></span><span class="w"></span><span class="nv"></span><span class="w"></span><span class="nv"></span><span class="w"></span><span class="nv"></span><span class="w"></span><span class="nv"></span>
+<span class="nv">private</span><span class="w"> </span><span class="nv">Node</span><span class="w"> </span><span class="k">rotateLeft</span><span class="ss">(</span><span class="nv">Node</span><span class="w"> </span><span class="nv">h</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">    </span><span class="o">//</span><span class="w"> </span><span class="nv">assert</span><span class="w"> </span><span class="ss">(</span><span class="nv">h</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nv">null</span><span class="ss">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">isRed</span><span class="ss">(</span><span class="nv">h</span>.<span class="nv">right</span><span class="ss">)</span><span class="c1">;</span>
+<span class="w">    </span><span class="nv">Node</span><span class="w"> </span><span class="nv">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">h</span>.<span class="nv">right</span><span class="c1">;</span>
+<span class="w">    </span><span class="nv">h</span>.<span class="nv">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">x</span>.<span class="nv">left</span><span class="c1">;</span>
+<span class="w">    </span><span class="nv">x</span>.<span class="nv">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">h</span><span class="c1">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nv">x</span><span class="c1">;</span>
+}
+</code></pre></div>
+
+<p>你可能会问，旋转后父节点如何知道应指向哪个节点？这正是返回 x 的原因，代码的其他部分将利用此信息正确更新父节点的指针。</p>
+<h3 id="balancing-bsts-with-tree-rotation">用树旋转平衡 BST</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?index=2&amp;list=PL8FaHk7qbOD6aKgTz2W-foDiTeBEaBoS3&amp;v=b4-2-6R2gzU">https://www.youtube.com/watch?index=2&amp;list=PL8FaHk7qbOD6aKgTz2W-foDiTeBEaBoS3&amp;v=b4-2-6R2gzU</a>" %}</p>
+<p>通过旋转，实际上可以平衡一棵树。</p>
+<p>考虑下方示例：</p>
+<figure><img src="/files/slA6udEYr36zs9tjgMFH" alt=""><figcaption></figcaption></figure>
+
+<p>可以通过调用下列操作平衡左侧给定 BST：</p>
+<ol>
+<li><code>rotateRight(3)</code></li>
+<li><code>rotateLeft(1)</code></li>
+</ol>
+<p>树旋转的主要观察是，在保持搜索树性质的同时，可以<strong>缩短</strong>或<strong>加长</strong>树。</p>
+<p>更多示例请见<a href="https://docs.google.com/presentation/d/1pfkQENfIBwiThGGFVO5xvlVp7XAUONI2BwBqYxib0A4/edit#slide=id.g465b5392c_00">这些幻灯片</a>中的演示。</p>
+<h2 id="182-creating-llrb-trees">18.2 创建 LLRB 树</h2>
+<p>上一节说过，我们非常喜欢 2-3 树，因为它们始终保持平衡，但实现很困难。另一方面，BST 可能不平衡，但我们喜欢它们的简单直观。有没有办法集两者之长？为何不创建一棵使用 BST 实现、结构却与 2-3 树相同，因而保持平衡的树？</p>
+<p>（注意，本章将特别聚焦 2-3 树，而非 2-3-4 树。）</p>
+<h3 id="entering-red-black-trees">进入红黑树</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?index=3&amp;list=PL8FaHk7qbOD6aKgTz2W-foDiTeBEaBoS3&amp;v=q7sfCkdrtEs">https://www.youtube.com/watch?index=3&amp;list=PL8FaHk7qbOD6aKgTz2W-foDiTeBEaBoS3&amp;v=q7sfCkdrtEs</a>" %}</p>
+<h4 id="from-2-3-tree-to-what">从 2-3 树到什么？</h4>
+<p>我们将通过观察 2-3 树，并问自己应做什么修改以将其转换为 BST，来创建这种树。</p>
+<p>对于仅有 2-节点（有 2 个子节点的节点）的 2-3 树，我们已经有一棵 BST，故无需修改！</p>
+<p>但得到 3-节点时会怎样？</p>
+<p>可创建一个不持有任何信息的“胶水”节点，它仅用于表示两个子节点实际属于一个节点。</p>
+<figure><img src="/files/SuqnOHyt9YsnlMK1BGZx" alt=""><figcaption><p>朴素方案：虚拟“胶水”节点</p></figcaption></figure>
+
+<p>然而，这不是优雅方案，因为占用更多空间且代码难看。因此不使用胶水节点，而使用<strong>胶水链接</strong>！</p>
+<h4 id="to-llrb-tree">到 LLRB 树</h4>
+<p>要将虚拟胶水节点转换为胶水链接，我们任意选择使左元素成为右元素的子节点。这会得到一棵<strong>左倾</strong>树。</p>
+<figure><img src="/files/pi2duM3dajqTnL65Qnvl" alt=""><figcaption><p>左倾红黑树</p></figcaption></figure>
+
+<p>通过将链接设为红色来表示它是胶水链接。普通链接为黑色。因此称这些结构为<strong>左倾红黑树（LLRB）</strong>。本课程将使用左倾树。</p>
+<h4 id="one-to-one-correspondence">一一对应：</h4>
+<p>左倾红黑树与 2-3 树<strong>一一对应。</strong>每棵 2-3 树都有与之关联的<strong>唯一</strong> LLRB 红黑树。</p>
+<p>对于 2-3-4 树，它们与标准红黑树保持对应。</p>
+<h3 id="properties-of-llrbs">LLRB 的性质</h3>
+<p>{% embed url="<a href="https://www.youtube.com/watch?index=4&amp;list=PL8FaHk7qbOD6aKgTz2W-foDiTeBEaBoS3&amp;v=4nZFgj7t52E">https://www.youtube.com/watch?index=4&amp;list=PL8FaHk7qbOD6aKgTz2W-foDiTeBEaBoS3&amp;v=4nZFgj7t52E</a>" %}</p>
+<p>下方总结 LLRB 树的性质／不变式：</p>
+<ul>
+<li>与 2-3 树一一对应。</li>
+<li>没有节点有 2 条红链接。</li>
+<li>没有红色右链接。</li>
+<li>从根到叶的每条路径有相同数目的黑链接（因为 2-3 树到每个叶都有相同数目的链接）。</li>
+<li>高度不超过对应 2-3 树高度的 2 倍加 1。</li>
+<li>红黑树的高度与条目数的对数成正比。</li>
+</ul>
+<h2 id="183-inserting-llrb-trees">18.3 插入 LLRB 树</h2>
+<p>总可以通过向 2-3 树插入并像之前那样转换来插入 LLRB 树。然而，这违背了创建 LLRB 的最初目的，即避免 2-3 树的复杂实现！</p>
+<p>相反，我们<strong>像对普通 BST 那样插入 LLRB。</strong>但这可能破坏它与 2-3 树的一一映射，因此使用<strong>旋转</strong>将树调整回正确结构。</p>
+<p>{% embed url="<a href="https://www.youtube.com/watch?index=5&amp;list=PL8FaHk7qbOD6aKgTz2W-foDiTeBEaBoS3&amp;v=GjTDBrB7QV4">https://www.youtube.com/watch?index=5&amp;list=PL8FaHk7qbOD6aKgTz2W-foDiTeBEaBoS3&amp;v=GjTDBrB7QV4</a>" %}</p>
+<h3 id="maintaining-proper-structure">维护正确结构</h3>
+<p>插入 LLRB 树时，总是通过一条到父节点的<strong>红链接</strong>插入新节点。这是因为在 2-3 树中，总是向叶节点添加以插入，添加链接的颜色应始终为红色。</p>
+<p>但有时在某些位置插入红链接可能导致破坏 LLRB 的某个不变式。</p>
+<p>下方是三种情形，需要执行特定任务以维护 LLRB 树正确结构：</p>
+<ul>
+<li>
+<p>情形 1：<strong>插入导致右倾“3-节点” -&gt; 左倾违例</strong></p>
+</li>
+<li>
+<p><strong>任务 1：rotateLeft(node)</strong></p>
+</li>
+<li>回顾，我们使用<em>左倾</em>红黑树，这意味着永远不能有红色右链接。</li>
+<li>为解决此问题，需要使用<strong>旋转</strong>以维护 LLRB 不变式：“没有红色右链接”。</li>
+<li>若左子节点<em>也是</em>红链接，我们将暂时允许它，目的会在情形 2 中更清楚。</li>
+</ul>
+<figure><img src="/files/JHVHw4Bu2hoioUeMQf09" alt=""><figcaption><p>情形 1：插入红色右链接</p></figcaption></figure>
+<ul>
+<li>
+<p>情形 2：<strong>左侧双重插入 -&gt; 错误 4-节点违例</strong></p>
+</li>
+<li>
+<p><strong>任务 2：rotateRight(node)</strong></p>
+</li>
+<li>若有 2 条红色左链接，则得到非法的 4-节点。</li>
+<li>为解决此问题，先<strong>旋转</strong>以创建上方情形 1 所见的相同树。然后在两种情形中，将在情形 3 解决具有非法 4-节点的临时问题。</li>
+</ul>
+<figure><img src="/files/r4cFoNgntrynvhZvjb8d" alt=""><figcaption><p>情形 2：左侧双重插入</p></figcaption></figure>
+<ul>
+<li>
+<p>情形 3：<strong>节点有两个红色子节点 -&gt; 临时 4-节点</strong></p>
+</li>
+<li>
+<p><strong>任务 3：颜色翻转</strong></p>
+</li>
+<li>最后，通过<strong>翻转颜色</strong>解决具有非法 4-节点的问题：翻转上方触及 “S” 的所有边的颜色。</li>
+<li>这等同于在 2-3 树中上推中间节点。</li>
+</ul>
+<figure><img src="/files/NHFa57ufLlxXgG4OrBrv" alt=""><figcaption><p>情形 3：两条红链接</p></figcaption></figure>
+
+<p>注意：可能需要经过一系列旋转才能完成转换。一次操作可能导致额外 LLRB 规则违例，可用相应操作修复。</p>
+<p>过程是：当 LLRB 树不满足与 2-3 树的一一对应或破坏 LLRB 不变式时，根据树的状况执行任务 1、2 或 3，直至得到合法 LLRB。</p>
+<h4 id="summary-of-maintenance-operations">维护操作总结</h4>
+<ul>
+<li>插入时：使用<strong>红链接</strong>。以与插入 BST 相同的方式插入。</li>
+<li>若有右倾“3-节点”，就有<strong>左倾违例</strong>。</li>
+<li>对适当节点<strong>左旋</strong>以修复。</li>
+<li>若有两个连续的左链接，就有<strong>错误 4-节点违例</strong>。</li>
+<li>对适当节点<strong>右旋</strong>以修复。</li>
+<li>若有任意节点带两个红色子节点，就有<strong>临时 4-节点</strong>。</li>
+<li>对节点<strong>颜色翻转</strong>以模拟分裂操作。</li>
+</ul>
+<h2 id="184-runtime-analysis">18.4 运行时间分析</h2>
+<p>由于左倾红黑树与 2-3 树一一对应，且高度始终不超过其 2-3 树高度的 2 倍，操作运行时间为 $$log(N)$$。</p>
+<p>{% embed url="<a href="https://www.youtube.com/watch?index=8&amp;list=PL8FaHk7qbOD6aKgTz2W-foDiTeBEaBoS3&amp;v=uNrmQ_EwJLU">https://www.youtube.com/watch?index=8&amp;list=PL8FaHk7qbOD6aKgTz2W-foDiTeBEaBoS3&amp;v=uNrmQ_EwJLU</a>" %}</p>
+<p>以下是插入 LLRB 的抽象代码：</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">private</span><span class="w"> </span><span class="nv">Node</span><span class="w"> </span><span class="nv">put</span><span class="ss">(</span><span class="nv">Node</span><span class="w"> </span><span class="nv">h</span>,<span class="w"> </span><span class="nv">Key</span><span class="w"> </span><span class="nv">key</span>,<span class="w"> </span><span class="nv">Value</span><span class="w"> </span><span class="nv">val</span><span class="ss">)</span><span class="w"> </span>{
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="ss">(</span><span class="nv">h</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nv">null</span><span class="ss">)</span><span class="w"> </span>{<span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nv">new</span><span class="w"> </span><span class="nv">Node</span><span class="ss">(</span><span class="nv">key</span>,<span class="w"> </span><span class="nv">val</span>,<span class="w"> </span><span class="nv">RED</span><span class="ss">)</span><span class="c1">; }</span>
+
+<span class="w">    </span><span class="nv">int</span><span class="w"> </span><span class="nv">cmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">key</span>.<span class="nv">compareTo</span><span class="ss">(</span><span class="nv">h</span>.<span class="nv">key</span><span class="ss">)</span><span class="c1">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="ss">(</span><span class="nv">cmp</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="ss">)</span><span class="w">      </span>{<span class="w"> </span><span class="nv">h</span>.<span class="nv">left</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="nv">put</span><span class="ss">(</span><span class="nv">h</span>.<span class="nv">left</span>,<span class="w">  </span><span class="nv">key</span>,<span class="w"> </span><span class="nv">val</span><span class="ss">)</span><span class="c1">; }</span>
+<span class="w">    </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="ss">(</span><span class="nv">cmp</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="ss">)</span><span class="w"> </span>{<span class="w"> </span><span class="nv">h</span>.<span class="nv">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">put</span><span class="ss">(</span><span class="nv">h</span>.<span class="nv">right</span>,<span class="w"> </span><span class="nv">key</span>,<span class="w"> </span><span class="nv">val</span><span class="ss">)</span><span class="c1">; }</span>
+<span class="w">    </span><span class="k">else</span><span class="w">              </span>{<span class="w"> </span><span class="nv">h</span>.<span class="nv">val</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="nv">val</span><span class="c1">;                    }</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="ss">(</span><span class="nv">isRed</span><span class="ss">(</span><span class="nv">h</span>.<span class="nv">right</span><span class="ss">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="nv">isRed</span><span class="ss">(</span><span class="nv">h</span>.<span class="nv">left</span><span class="ss">))</span><span class="w">      </span>{<span class="w"> </span><span class="nv">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">rotateLeft</span><span class="ss">(</span><span class="nv">h</span><span class="ss">)</span><span class="c1">;  }</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="ss">(</span><span class="nv">isRed</span><span class="ss">(</span><span class="nv">h</span>.<span class="nv">left</span><span class="ss">)</span><span class="w">  </span><span class="o">&amp;&amp;</span><span class="w">  </span><span class="nv">isRed</span><span class="ss">(</span><span class="nv">h</span>.<span class="nv">left</span>.<span class="nv">left</span><span class="ss">))</span><span class="w"> </span>{<span class="w"> </span><span class="nv">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">rotateRight</span><span class="ss">(</span><span class="nv">h</span><span class="ss">)</span><span class="c1">; }</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="ss">(</span><span class="nv">isRed</span><span class="ss">(</span><span class="nv">h</span>.<span class="nv">left</span><span class="ss">)</span><span class="w">  </span><span class="o">&amp;&amp;</span><span class="w">  </span><span class="nv">isRed</span><span class="ss">(</span><span class="nv">h</span>.<span class="nv">right</span><span class="ss">))</span><span class="w">     </span>{<span class="w"> </span><span class="nv">flipColors</span><span class="ss">(</span><span class="nv">h</span><span class="ss">)</span><span class="c1">;      }</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nv">h</span><span class="c1">;</span>
+}
+</code></pre></div>
+
+<h2 id="185-summary">18.5 总结</h2>
+<ul>
+<li>二叉搜索树简单，却易不平衡，从而导致糟糕的运行时间。2-3 树（B 树）平衡，但实现痛苦。</li>
+<li>LLRB 插入实现简单（删除实现略难，本课程不讨论细节）。</li>
+<li>使用三个基本操作维护平衡结构：rotateLeft、rotateRight 和颜色翻转。</li>
+<li>LLRB 与 2-3 树保持对应，标准红黑树与 2-3-4 树保持对应。</li>
+<li>Java 的 <a href="https://github.com/AdoptOpenJDK/openjdk-jdk11/blob/999dbd4192d0f819cb5224f26e9e7fa75ca6f289/src/java.base/share/classes/java/util/TreeMap.java">TreeMap</a> 是对应 2-3-4 树的红黑树。</li>
+<li>2-3-4 树允许任一侧的胶水链接（参见<a href="http://en.wikipedia.org/wiki/Red%E2%80%93black_tree">红黑树</a>）。</li>
+<li>实现更复杂，但更快。</li>
+</ul>
+<h2 id="186-exercises">18.6 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>考虑下方树。若调用 <code>rotateLeft(C)</code>，哪个操作会将树还原为原始形态？</li>
+</ol>
+<p><img alt="" src="/files/SC6uvSQ3owr6hUqs32Pa" /></p>
+<ol start="2">
+<li>当旋转树中的节点时，下列哪些可能发生？
+   * [ ] 如果树先前是有效的搜索树，它可能变得无效。
+   * [ ] 高度可以保持不变。
+   * [ ] 高度可以增加。
+   * [ ] 高度可以减少。
+   * [ ] 节点数量可以改变。
+   * [ ] 树根可以改变。</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+`rotateRight(D)`。任意 `rotateLeft` 操作的逆操作，是对该节点左子节点执行 `rotateRight`。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+* [ ] **若树先前是有效的搜索树，它可能变得无效。**旋转始终保持搜索树性质。
+* [x] **高度可以保持不变。**若旋转不影响最底层的任何叶节点，高度将保持不变。
+* [x] **高度可以增加。**若旋转影响最底层的叶节点，高度可以增加。
+* [x] **高度可以减少。**若旋转影响最底层的叶节点，高度可以增加。
+* [ ] **节点数量可以改变。**旋转只改变树的结构，不改变节点。
+* [x] **树根可以改变。**例如，旋转树根。
+
+</details>
+
+<h3 id="procedural">程序性</h3>
+<ol>
+<li>考虑下方 LLRB。对应 2-3 树的高度是什么，它有多少个 3-节点？</li>
+</ol>
+<p><img alt="" src="/files/6xt4heU4BUKpFqpKn5HL" /></p>
+<ol start="2">
+<li>假设在上方 LLRB 中插入 <code>15</code>。为维护 LLRB 不变式，必须应用的第一个操作是什么？</li>
+<li>假设在插入过程中得到下列临时 4-节点。此节点对应的 LLRB 表示是什么？</li>
+</ol>
+<p><img alt="" src="/files/B06amLOvq8Ftnrh7nmhN" /></p>
+<details>
+
+<summary>问题 1</summary>
+
+![](/files/rUvs4nJKVuQyZT6vm0Bw)
+
+对应的 2-3 树高度为 1，并有两个 3-节点（`17 25` 和 `39 43`）。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+`15` 被插入到 `13` 的右侧。由于不能有右倾红链接，必须 `rotateLeft(13)`。
+
+</details>
+
+<details>
+
+<summary>问题 3</summary>
+
+![](/files/VrFI6X3IFuyZ7ZuV3igC)
+
+</details>
+
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>给出一个值范围，插入下方 LLRB 后会以 <code>rotateRight</code> 操作作为第一个平衡操作。假设值不同，但不一定是整数。</li>
+</ol>
+<p><img alt="" src="/files/6xt4heU4BUKpFqpKn5HL" /></p>
+<details>
+
+<summary>问题 1</summary>
+
+当连续出现两个红链接时会发生 `rotateRight`。这发生在向 `39` 左侧插入时。该值必须大于 `25`（因为它位于其右分支），但小于 `39`（因为它是 39 的左子节点）。因此最终范围为 $$(25, 39)$$。
+
+</details>
+<div class="nav">
+  <a href="chapters/17_17.-b-trees.html"><span class="label">上一章</span>17. B 树</a>
+  <a class="next" href="chapters/19_19.-hashing-i.html"><span class="label">下一章</span>19. 哈希 I</a>
+</div>
+</main>
+</div>
+</body>
+</html>

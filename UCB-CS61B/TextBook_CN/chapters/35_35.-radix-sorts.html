@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>35. 基数排序 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html" class="active">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="35-radix-sorts">35. 基数排序</h1>
+<h2 id="351-counting-sort">35.1 计数排序</h2>
+<p>想象一下，如果不再驾驶缓慢的 Honda Civic，而开始驾驶快速的 Ferrari。不幸的是，今天并不会真的开 Ferrari，但将见证一种同样风驰电掣的算法，叫做基数排序。&#x20;</p>
+<p>对数组排序时，最坏情况下（数组按降序排序）需要 $$\Omega(N \log N)$$ 次比较操作。因此，终极的基于比较的排序算法的最坏情况运行时间为 $$\Theta(N \log N)$$。</p>
+<p>从渐近的角度看，这意味着无论多么聪明，都无法击败归并排序的 $$\Theta(N \log N)$$ 最坏情况运行时间。但如果完全不进行比较呢？</p>
+<p>&#x20;</p>
+<figure><img src="/files/bvsYt1PLcbf8e6JVDXTy" alt=""><figcaption><p>左侧为原始输入，右侧为有序输出</p></figcaption></figure>
+
+<p>刚才发生的事情本质上是：首先创建一个同样大小的新数组，然后将所有 # 索引复制到正确位置。因此，先查看 5 Sandra Vanilla Grimes，然后将其复制到新数组的第 5 个索引。</p>
+<p>这确实保证了 $$\Theta(N)$$ 的最坏情况时间。然而，如果处理的是以下情况呢：&#x20;</p>
+<ul>
+<li>非唯一键。</li>
+<li>非连续键。</li>
+<li>非数值键。</li>
+</ul>
+<p>这些都是不那么容易处理的复杂情况。本质上，可以创建一种更简单的方法，即：</p>
+<ul>
+<li>统计每个项的出现次数。</li>
+<li>遍历列表，使用计数数组决定每一项放在哪里。</li>
+</ul>
+<p>总之，可以使用计数排序在 $$\Theta(N)$$ 时间内排序 $$N$$ 个对象。&#x20;</p>
+<h2 id="352-lsd-radix-sort">35.2 LSD 基数排序</h2>
+<figure><img src="/files/SYzLyXTXkekMfevLEXFr" alt=""><figcaption><p>最低有效位基数排序——使用计数排序</p></figcaption></figure>
+
+<p>请注意上图中，输入数字 22、34、41 等完全随机。随后，在第二个框中按最右位排序，因此 41、41、31 会排在前面，因为 1 是最低的最右位。接着是 32、22、12，因为 2 是第二低的最右位。请注意，仍须处理 32、22、12 的排序，因此在最后一个框中转向第二个最右位，此时一切都已排序。&#x20;</p>
+<p>LSD 排序的运行时间是多少？</p>
+<ul>
+<li>$$\Theta(WN+WR)$$</li>
+<li>$$N$$：项数，$$R$$：字母表大小，$$W$$：每项的位数宽度</li>
+</ul>
+<figure><img src="/files/e2CTRh3w6ue4VLU93MAx" alt=""><figcaption><p>不等长键</p></figcaption></figure>
+
+<h2 id="353-msd-radix-sort">35.3 MSD 基数排序</h2>
+<details>
+
+<summary>假设先按最高位、再按中间位、最后按最右位排序。会得到正确结果吗？    </summary>
+
+不会，因为没有保留最高位和中间位，这将导致数组仅按最右位排序。
+
+</details>
+
+<figure><img src="/files/BG3pkLJG6ZLhoUADMiLu" alt=""><figcaption><p>MSD 基数排序（正确版本）</p></figcaption></figure>
+
+<p>请注意，首先按最左位排序。然后按最左位对数据分组，因此一个组以 a 开头，下一组以 b 开头，依此类推。接着在子组内按中间位排序，并创建更细的子组。最后继续拆分成更细的子组，直到得到所有独立子问题。最终结果便已排序。</p>
+<h4 id="runtimes">运行时间</h4>
+<p>最佳情况。&#x20;</p>
+<ul>
+<li>只查看最高位，在一次计数排序遍历中完成：$$\Theta(N+R)$$</li>
+</ul>
+<p>最坏情况。</p>
+<ul>
+<li>必须查看每个字符，退化为 LSD 排序：$$\Theta(WN+WR)$$</li>
+</ul>
+<h4 id="summary-of-runtimes">运行时间总结</h4>
+<figure><img src="/files/268UMC0GMvhM26j8wRAc" alt=""><figcaption></figcaption></figure>
+
+<h2 id="354-summary">35.4 总结</h2>
+<p><strong>术语。</strong></p>
+<ul>
+<li>基数（Radix）——即数制中的“底”。例如，用小写英文字母写成的单词的基数是 26。用阿拉伯数字写成的数字的基数是 10。</li>
+<li>基数排序（Radix sort）——一次处理一个字符的排序（将同一位置具有相同数字的对象分组）。</li>
+<li>注意：在本学习指南中，“字符”和“数字”将交替使用。</li>
+</ul>
+<p><strong>计数排序。</strong>允许在 $$\Theta(N+R)$$ 时间内排序 $$N$$ 个介于 $$0$$ 和 $$R-1$$ 之间的整数键。通过避免任何二元比较，它突破了线性对数下界。这是一种完全不同的排序理念，是本讲最重要的概念。</p>
+<p><strong>LSD。</strong>在 LSD 算法中，按每个数字排序，从右向左处理。需要检查 $$\Theta(WN)$$ 个数字，其中 $$W$$ 是最长键的长度。运行时间是 $$\Theta(WN+WR)$$，尽管通常将 $$R$$ 视为常数，只说 $$\Theta(WN)$$。运行时间中的 $$\Theta(WR)$$ 部分源于为计数排序创建长度为 $$R$$ 的箭头。通常将计数排序作为子程序来进行 LSD 排序，但也值得思考其他排序能否同样适用。</p>
+<p><strong>LSD 与比较排序。</strong>比较排序尽管需要 $$\Theta(N*logN)$$ 时间，仍可能快于 LSD 排序。对于极大的 N，LSD 排序自然会胜出，但 log N 通常很小。应了解在极长且差异很大的字符串与极长且几乎相同的字符串这两种极端情形下，哪种算法最佳。</p>
+<p><strong>MSD。</strong>在 MSD 排序中，从左向右工作，独立解决每个产生的子问题。因此，对于每个问题，最多可能有 $$R$$ 个子问题。最坏情况运行时间与 LSD 排序完全相同，都是 $$\Theta(WN+WR)$$，但可以好得多。在只需查看最高字符的最佳情况（仅当 $$R&gt;N$$ 时可能），运行时间为 $$\Theta(N+R)$$。</p>
+<h2 id="355-exercises">35.5 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>如果使用计数排序按 61B 所有学生拥有的兄弟姐妹数进行排序，计数数组有多长？令 $$N$$ 为学生总数，$$M$$ 为某个学生拥有的最大兄弟姐妹数。</li>
+<li>进行 LSD 或 MSD 等基数排序时，以下哪些排序算法可用于每一位？
+   * [ ] 计数排序
+   * [ ] 堆排序
+   * [ ] 归并排序
+   * [ ] 选择排序</li>
+<li>如果使用 MSD 排序对 N 个小写英文字符串排序，只考虑最高有效位后，子问题的最大数量是多少？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+计数数组将有 $$M$$ 个条目。一般而言，对于计数排序，计数数组的长度只需等于所计数的唯一元素的最大数目。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+请回忆，每一位的子排序必须稳定。这排除了堆排序和选择排序。
+
+* [x] 计数排序
+* [ ] 堆排序
+* [x] 归并排序
+* [ ] 选择排序
+
+</details>
+
+<details>
+
+<summary>问题 3</summary>
+
+26，因为正在排序的第一位有 26 个可能的值。
+
+</details>
+
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>计数排序相较于快速排序有哪些优点？</li>
+<li>为什么使用 LSD 而不是计数排序？</li>
+<li>如果使用 MSD 基数排序，从一个大小为 N 的单一问题开始，其中 N 是字符串数。根据最高有效位的结果，会得到更多规模更小的子问题，即进行某种分治。最坏情况下，只得到一个同样大小为 N 的子问题。这在何时发生？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+正确答案很多，但一些优点包括：
+
+* 对于足够大的 N，计数排序更快（因为它是线性的，而非 N log N）。
+* 计数排序是稳定的，因为从第一个元素扫描到最后一个元素。
+* 计数排序不使用元素之间的比较；若元素不可比较，这可能很有用。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+从技术上讲，计数排序比 LSD 更快，因为它不要求按数字/字母拆分项。不过，计数排序在某些情况下可能需要极大的内存（例如，对 `String` 排序时，数组中每个可能的 `String` 都需要一个条目）。&#x20;
+
+</details>
+
+<details>
+
+<summary>问题 3</summary>
+
+当项以相同数字开头时会发生这种情况。此时，所有项在 MSD 的第一次迭代后都落入同一子组，并在一个大小为 N 的问题上递归。
+
+</details>
+<div class="nav">
+  <a href="chapters/34_34.-sorting-and-algorithmic-bounds.html"><span class="label">上一章</span>34. 排序与算法界</a>
+  <a class="next" href="chapters/36_36.-sorting-and-data-structures-conclusion.html"><span class="label">下一章</span>36. 排序与数据结构总结</a>
+</div>
+</main>
+</div>
+</body>
+</html>

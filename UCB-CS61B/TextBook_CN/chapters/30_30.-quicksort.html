@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30. 快速排序 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html" class="active">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="30-quicksort">30. 快速排序</h1>
+<h2 id="301-partitioning">30.1 划分</h2>
+<p>此前已介绍<strong>选择排序、堆排序、归并排序和插入排序</strong>。</p>
+<p>这些排序各有一个基本思想驱动它们：&#x20;</p>
+<ul>
+<li>选择排序：找出最小项，将其放到前面。</li>
+<li>堆排序：使用 MaxPQ 找出最大元素，将其放到前面。</li>
+<li>归并排序：将两个已排序的半部分合并成一个完整有序序列。&#x20;</li>
+<li>插入排序：确定当前位置项的插入位置。</li>
+</ul>
+<p>快速排序背后的核心思想是<strong>划分</strong>。&#x20;</p>
+<p>具体而言，要划分数组 a[]，首先选择元素 x = a[i] 作为枢轴。&#x20;</p>
+<figure><img src="https://lh6.googleusercontent.com/uFsnl6huFGAYsN7Tsk4-0F3mBDUDZ9Cobaeq3cWeDs4kWvE3d2-4Zyp3QLzNxuUipSOMJvSUmTlQWqpnasgMNkBqv6s4Cu-ndfIv-tkLJ8QhjibVJYwTEBmOQM6utO8z8M8S58wvuxMgiedvLqcllFY" alt=""><figcaption><p>在此数组中，x = 10，是枢轴元素。此数组尚未围绕 x = 10 划分。</p></figcaption></figure>
+
+<p>围绕该枢轴元素 (x) 划分涉及重新排列 a[]，使得：&#x20;</p>
+<ol>
+<li>x 移至某个位置 j（可以是 i 的原始位置）。</li>
+<li>x 左侧的所有数组元素小于或等于 x（&lt;= x）。&#x20;</li>
+<li>x 右侧的所有数组元素大于或等于 x（&gt;= x）。</li>
+</ol>
+<p>在以下数组中，A、B、C 代表有效划分（枢轴为 x = 10），而 D 代表无效划分。</p>
+<figure><img src="https://lh5.googleusercontent.com/SFSKi0Tx5zqOkkBagtljRD__IHEeIoGzOa3jipkmRt_lxYZKFh5mqEMOsLjy1LvSzgA4wXW5qHvMfx7im3vhw6fD-er0XTA9cc-fTmASeB1oeYksBPVaGFRkIt0JLjorRdsG8TDWguvHDad9NM4MTRg" alt=""><figcaption><p>D 是无效划分，因为 4 小于 10，却在划分后位于枢轴右侧。</p></figcaption></figure>
+
+<p><br></p>
+<h2 id="302-quicksort-algorithm">30.2 快速排序算法</h2>
+<p>下图显示了围绕枢轴 5 的一次划分。请注意 5 位于其“正确位置”（换言之，若整个数组已排序，它恰好应在此处）。</p>
+<p>这表明，划分过程可递归应用于枢轴元素左侧和右侧的两个半部分。&#x20;</p>
+<figure><img src="https://lh6.googleusercontent.com/ZMiWPSUmOc95h-fBaxMB4I42Djyk0uAL_s8J9XwwqW4KHizpn1xf0wuwciRKa033jyMKK78Vul99b1xYa_fLUOVYFnFhLNZDZstdWSLv-M6Z84H_QD2YOmHeJGjsPOaxIlGWojDANKOPLZ3tVORvZQQ" alt=""><figcaption><p>围绕枢轴元素 5 划分后，5 位于“正确位置”，还剩两个半部分需要排序。左半部分是四个元素 [3, 2, 1, 4]，右半部分由三个元素 [7, 8, 6] 组成。</p></figcaption></figure>
+
+<p>划分提供的性质启发了 Tony Hoare 的快速排序算法。&#x20;</p>
+<p><strong>快速排序算法</strong>&#x20;</p>
+<p>要快速排序 N 个项：&#x20;</p>
+<ol>
+<li>以最左项作为枢轴进行划分。&#x20;</li>
+<li>递归快速排序左半部分。&#x20;</li>
+<li>递归快速排序右半部分。&#x20;</li>
+</ol>
+<figure><img src="https://lh6.googleusercontent.com/srbltrmdQThh9xwjjq-smTXOAVhav1ISWHf4eKX2yZlHr50kHlvZDmH36nNMwLWuMkOlzyApaJWvUdEA1ydHDYKbulYtVuqU6kOn9QbMWAraIOcQae7ymka3zCJKcgzd0u9SeubYP7as_PnnRnEU6Ak" alt=""><figcaption><p><a href="https://docs.google.com/presentation/d/1QjAs-zx1i0_XWlLqsKtexb-iueao9jNLkN-gW9QxAD0/edit?usp=sharing">快速排序演示链接在此</a></p></figcaption></figure>
+
+<p><br></p>
+<h2 id="303-quicksort-performance-caveats">30.3 快速排序性能注意事项</h2>
+<p>“Quicksort” 是 Tony Hoare 为这种特定划分排序算法选择的名称。巧合的是，实证上，快速排序是大多数常见情况中最快的排序。&#x20;</p>
+<p>快速排序究竟有多快？要回答这个问题，需要计数并计算快速排序中所用划分操作的难度。&#x20;</p>
+<p>在理论运行时间分析中，划分花费 $$\Theta(K)$$ 时间，其中 $$K$$ 是正在划分的元素数。</p>
+<p>不过，使快速排序运行时间分析复杂的是，整体运行时间取决于枢轴最终落在何处。&#x20;</p>
+<h5 id="best-case">最佳情况</h5>
+<p>例如，最佳情况运行时间发生在所选枢轴总是落在中间时（换言之，划分总是选择数组的中位元素）。&#x20;</p>
+<figure><img src="https://lh3.googleusercontent.com/aPwCJk-kd_yMuLoWOEFGoOv-KL3CLHjIkhjF3jkIzzDDP-Km5ZMKweibs7zjVU3IrZ1TjYA_vaIr8AnBGL0NaX_0W8sKWKjd75knjSruW2wnradN9lrXBYNbbmJyCRo6992xcUhkcQhd4QJekQ9m27k" alt=""><figcaption><p>最佳情况</p></figcaption></figure>
+
+<p>最佳情况下，每层完成的总工作约为 O(N)。要理解这一点，第一次划分围绕一个元素进行，并要求检查所有 N 个元素，以确定它们位于枢轴元素右侧还是左侧。第二层重复此过程，但在两个独立枢轴上各处理 N/2 个元素（因为递归地对两个半部分进行划分）。因此，每层的工作量是 O(N)。&#x20;</p>
+<p>总体运行时间变为 $$\Theta(NH)$$，其中 H = 层数 = $$\Theta(log N)$$。因此，快速排序在最佳情况下的总运行时间为 $$\Theta(N log N)$$。</p>
+<h5 id="worst-case">最坏情况</h5>
+<p>运行时间的最坏情况发生在每次划分所选枢轴都落在数组开头时。在这种情形下，每层仍须完成 O(N) 工作，但现在 H = 层数 = N 层，因为每个元素都必须作为枢轴。因此，最坏情况运行时间为 $$\Theta(N^2)$$。</p>
+<figure><img src="https://lh6.googleusercontent.com/EDrTj7V1EJuK4gzbemhYfMvvjgEfJcqvdlw3EeM7d5Et1yacIXCPMQud1G45Igotd2sG-GRxVb9DAK7XMeMcoZD0D1fvxhKaZBFTXe7UY_V9GT2VY367PoD8QjZic7abc7iVFtdL1ZPev45Tm2SO1Yo" alt=""><figcaption><p>最坏情况：<span class="math">\Theta(N^2)</span></p></figcaption></figure>
+
+<h5 id="quicksort-vs-mergesort-performance">快速排序与归并排序性能</h5>
+<table>
+<thead>
+<tr>
+<th>理论分析</th>
+<th>快速排序</th>
+<th>归并排序</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最佳情况</td>
+<td>$$\Theta(N log N)$$</td>
+<td>$$\Theta(N log N)$$</td>
+</tr>
+<tr>
+<td>最坏情况</td>
+<td>$$\Theta(N^2)$$</td>
+<td>$$\Theta(N log N)$$</td>
+</tr>
+</tbody>
+</table>
+<p>相比之下，归并排序看起来好得多，因为快速排序的理论最坏情况运行时间为 $$\Theta(N^2)$$。那么快速排序如何能在实证上最快？快速排序的实证优势来自这样一个事实：平均而言，快速排序是 $$\Theta(NlogN)$$。</p>
+<h5 id="quicksorts-performance-argument-1-10-case">快速排序的性能论证 #1：10% 情形</h5>
+<p>关于快速排序为何实证上最快的一种论证假设，枢轴总是距离任一边缘至少 10%。&#x20;</p>
+<figure><img src="/files/fqwz0b3YnVsX12ZJ1HOP" alt=""><figcaption><p>枢轴距左边缘约 10%。</p></figcaption></figure>
+
+<p>若是这种情形，运行时间仍为 O(NH)，其中 O(N) 是每层的工作量，H 是层数。由于枢轴始终距离任一边缘至少 10%，H 约为 $$\log_{10/9} N$$ = O(log N)。因此，总体运行时间为 O(N log N)。</p>
+<figure><img src="/files/5TZXb5f0AmuM8xLRx35R" alt=""><figcaption><p>10% 情形中每层的划分工作。</p></figcaption></figure>
+
+<p>换言之，即使没有幸运地得到接近中间的枢轴，只要能始终得到距离边缘 10% 的枢轴，运行时间就是 O(N log N)。&#x20;</p>
+<h5 id="quicksorts-performance-argument-2-quicksort-is-bst-sort">快速排序的性能论证 #2：快速排序是 BST 排序</h5>
+<p>从另一个角度看，快速排序可视为 BST 排序的一种形式。这是因为，快速排序在每次划分中对每个元素和枢轴元素使用的 compareTo 调用，与 BST 插入中执行的 compareTo 调用相同。&#x20;</p>
+<figure><img src="/files/qf3ay9lt7VHodjPFJGj2" alt=""><figcaption><p>BST 插入</p></figcaption></figure>
+
+<figure><img src="/files/NZweoKarpkjxTxBSpcyy" alt=""><figcaption><p>快速排序围绕与上方“相同”的 BST 元素划分。</p></figcaption></figure>
+
+<p>由于向 BST 随机插入花费 O(N log N) 时间，因此可以认为快速排序有类似性能。&#x20;</p>
+<h5 id="empirical-quicksort-runtime">快速排序的实证运行时间</h5>
+<p>实证上，对于 N 个项，快速排序平均使用约 \~2N ln N 次比较完成（在 N = 1000 的 10,000 次试验中）。更多信息请<a href="http://www.informit.com/articles/article.aspx?p=2017754&amp;seqNum=7">查看此链接</a>。</p>
+<h5 id="avoiding-the-worst-case-of-quicksort">避免快速排序最坏情况</h5>
+<p>如上所示，快速排序的性能（无论增长阶还是常数因子）关键取决于<strong>如何选择枢轴、如何围绕枢轴划分，以及可以添加哪些其他优化来加速。</strong>&#x20;</p>
+<p>在某些条件下，快速排序会得到 $$\Theta(N^2)$$，这比 $$\Theta(N log N)$$ 差得多。这些条件包括<strong>糟糕的顺序</strong>，即数组已经有序（或几乎有序），以及<strong>糟糕的元素</strong>，即数组中全是重复项。&#x20;</p>
+<h2 id="304-summary">30.4 总结</h2>
+<p><strong>插入排序的甜点区。</strong>我们结束插入排序讨论时观察到，插入排序对于几乎有序的数组，即具有 Θ(N) 个逆序的数组非常快。它对小 N（大约 N≤15）也最快。</p>
+<p><strong>划分。</strong>围绕枢轴划分数组意味着重新排列数组，使枢轴左侧所有项均 ≤ 枢轴，枢轴右侧所有项均 ≥ 枢轴。自然地，枢轴可在此过程中移动。</p>
+<p><strong>划分策略。</strong>存在许多特定的划分策略。你不需要了解任何特定策略。</p>
+<p><strong>快速排序。</strong>围绕某个枢轴划分。快速排序枢轴左侧。快速排序右侧。</p>
+<p><strong>快速排序运行时间。</strong>理解如何说明快速排序在最佳情况下运行时间为 Θ(Nlog⁡N)，而在最坏情况下运行时间为 $$Θ(N^2)$$。</p>
+<p><strong>枢轴选择。</strong>划分策略和枢轴的选择对运行时间有深远影响。讨论过两种枢轴选择策略：使用最左项和选择随机枢轴。理解使用最左项如何导致真实数据上的糟糕性能。</p>
+<p><strong>随机化。</strong>接受（无需证明）快速排序平均有 Θ(Nlog⁡N) 运行时间。选择随机枢轴，或在排序前打乱数组（使用合适的划分策略），可确保处于平均情况。</p>
+<p><strong>快速排序性质。</strong>对于大多数现实世界情形，快速排序是最快的排序。</p>
+<h2 id="305-exercises">30.5 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>假设在 Java 中有一个已排序数组。在数组中查找特定项的最佳方式是什么：二分搜索还是线性迭代？</li>
+<li>对存储在物理磁带上的已排序数组重复上题。</li>
+<li>给定数组 <code>[90, 50, 20, 30, 40, 10, 60, 50, 30]</code>，最佳枢轴是什么？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+二分搜索。二分搜索会花费 $$\log N$$ 时间，其中 $$N$$ 是数组长度。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+在物理磁带上，算法运行时间将由让物理磁带加速的时间主导。最坏情况下，二分搜索会先扫描到磁带中间，再向回扫描四分之一，再向前扫描八分之一，依此类推。最坏情况下，必须在磁带上覆盖 N/2 + N/4 + N/8 + ... + 1，即 O(N) 个位置。不过，所有这些来回加速会使算法在最坏情况下几乎肯定比仅向前扫描更慢。
+
+</details>
+
+<details>
+
+<summary>问题 3</summary>
+
+40；它是中位数，能均匀划分数组。
+
+</details>
+
+<h3 id="procedural">程序性</h3>
+<ol>
+<li>若有 10 个项要排序，选择排序所有项需要多少次比较？</li>
+<li>快速排序递归树在最佳和最坏情况下的深度是多少？给出精确答案，而非 theta 界。</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+总共 45 次；首先进行 9 次比较以找出最小项，然后 8 次、7 次，等等。1 + 2 + 3 + ... 9 = 45。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+最坏情况下，若始终选择最小项或最大项作为枢轴，会进行 $$N$$ 次递归调用。因此，递归树深度为 $$N$$。
+
+最佳情况下，始终选择中位数作为枢轴。这在每层将数组大小减半，得到 $$\log\_2 N$$ 层。
+
+</details>
+
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>假设快速排序始终选择最左项作为枢轴。识别将导致最坏情况运行时间的三类数组。对于划分，假设划分为两个数组：小于或等于枢轴的项，以及大于枢轴的项。</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+三类数组是：
+
+1. 已排序数组。枢轴左侧始终没有任何项，因为枢轴始终是最小项。
+2. 逆序数组。这与 (1) 有相同问题，只是枢轴始终是最大项。&#x20;
+3. 所有项相等的数组。所有内容都会划入左侧（小于或等于的数组），而大于数组中没有任何内容。
+
+</details>
+<div class="nav">
+  <a href="chapters/29_29.-basic-sorts.html"><span class="label">上一章</span>29. 基本排序</a>
+  <a class="next" href="chapters/31_31.-software-engineering-ii.html"><span class="label">下一章</span>31. 软件工程 II</a>
+</div>
+</main>
+</div>
+</body>
+</html>

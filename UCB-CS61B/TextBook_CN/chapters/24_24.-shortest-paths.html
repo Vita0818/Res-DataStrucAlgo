@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>24. 最短路径 · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html" class="active">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="24-shortest-paths">24. 最短路径</h1>
+<h2 id="241-introduction">24.1 简介</h2>
+<h3 id="shortest-paths">最短路径 <a href="#shortest-paths" id="shortest-paths"></a></h3>
+<h4 id="recalls">回顾 <a href="#recalls" id="recalls"></a></h4>
+<p>到目前为止，我们已有方法完成以下任务</p>
+<ul>
+<li>找到从给定顶点 <code>s</code> 到图中每个可达顶点的路径。</li>
+<li>找到从给定顶点 <code>s</code> 到图中每个可达顶点的<strong>最短</strong>路径。（……真的能吗？）</li>
+</ul>
+<p>在回答下面提出的神秘问题之前，让我们进一步回顾可用于完成上述两项任务的两类搜索：BFS 或 DFS。</p>
+<p>两者是否始终正确？是。哪一个给出更好的结果？BFS 能找到<strong>最短</strong>路径，而 DFS 不能。就运行时间而言，一个比另一个更高效吗？不是。就空间而言呢？</p>
+<ul>
+<li>DFS 对细长图更差。想象一个有 10000 个节点、全都细长的图。最终会进行 10000 次递归调用，这对空间不利。</li>
+<li>BFS 对“茂密”图更差，因为队列会被大量使用。</li>
+</ul>
+<h4 id="answering-the-mysterious-question">回答神秘问题 <a href="#answering-the-mysterious-question" id="answering-the-mysterious-question"></a></h4>
+<p>我们是否开发了一个算法，用于找到从给定顶点到每个其他可达顶点的<strong>最短</strong>路径？嗯，可以说是。我们开发的算法在没有边标签的图上效果良好。它从给定源顶点找出最短（<strong>其中最短意味着边数最少</strong>）路径。</p>
+<p>但这并不总是“最短”的正确定义。有时图的边可能有“权重”，例如，如果 A-B 边的权重为 5，而 A-C 边的权重只有 3，则 A-B 被认为比 A-C 更远。</p>
+<p>这就是为什么当图中边带有权重时，需要一种不同算法来寻找最短路径。</p>
+<h2 id="242-dijkstras-algorithm">24.2 Dijkstra 算法</h2>
+<p>{% embed url="<a href="https://www.youtube.com/watch?t=303s&amp;v=iMoFtG1md3w">https://www.youtube.com/watch?t=303s&amp;v=iMoFtG1md3w</a>" %}
+Hug 教授关于最短路径的课程
+{% endembed %}</p>
+<p>在<a href="/cs61b-textbook/23.-graph-traversals-and-implementations/23.1-bfs-and-dfs.md">第 23.1 章</a>中，我们实现了 BFS 与 DFS。我们讨论了使用 BFS 寻找最短路径树的想法，但当图的边带有权重时，BFS 会让我们失望。&#x20;</p>
+<p>考虑下列示例。你在校园内与朋友们在 Hearst Memorial Mining Building 周围玩游戏。你从位置 <code>s</code> 出发，想前往位置 <code>t</code>。&#x20;</p>
+<figure><img src="/files/uUesVxhEQVuh6MRqr9Kh" alt=""><figcaption></figcaption></figure>
+
+<p>BFS 将得到一条长度为 330 m 的路线，因此我们需要一个考虑边距离（也称为“边权重”）的算法。</p>
+<div><figure><img src="/files/EJMTTI3Y2tuxpeSPFebW" alt=""><figcaption><p>正确结果</p></figcaption></figure> <figure><img src="/files/p0anwHwx2RJdUj33zw5f" alt=""><figcaption><p>BFS 结果</p></figcaption></figure></div>
+
+<h4 id="observations">观察 <a href="#observations" id="observations"></a></h4>
+<p>请注意，最短路径（对于边带有权重的图）可以有非常多的边。我们要最小化的是所选路径上边权重之和。</p>
+<p>其次，请注意，从源点 <code>s</code> 出发的最短路径树可以按如下方式创建：</p>
+<ul>
+<li>对于图中每个顶点 <code>v</code>（非 <code>s</code>），找到从 <code>s</code> 到 <code>v</code> 的最短路径。</li>
+<li>“组合”／“并集”上面找到的所有边。完成！</li>
+</ul>
+<p>第三，请注意，“最短路径树”将<strong>始终是一棵树</strong>。为什么？想想原始解法，其中维护一个 edgeToedgeTo 数组。对于每个节点，edgeToedgeTo 数组中恰好有一个“父节点”。（为什么这意味着“最短路径树”将是一棵树？提示：一棵树有 <code>V-1</code> 条边，其中 <code>V</code> 是树中的节点数。）</p>
+<h4 id="dijkstras-algorithm-dakstr">Dijkstra 算法 [[/ˈdaɪkstrə/]] <a href="#dijkstras-algorithm-da-kstr" id="dijkstras-algorithm-da-kstr"></a></h4>
+<p>Dijkstra 算法接受输入顶点 s，并输出从 s 出发的最短路径树。它是如何工作的？</p>
+<ol>
+<li>创建一个优先队列。</li>
+<li>以优先级 00 将 <code>s</code> 加入优先队列。以优先级 ∞∞ 将所有其他顶点加入优先队列。</li>
+<li>当优先队列非空时：从优先队列中弹出一个顶点，并<strong>松弛</strong>该顶点所有的出边。</li>
+</ol>
+<h4 id="what-does-it-mean-to-relax">什么是<strong>松弛</strong>？ <a href="#what-does-it-mean-to-relax" id="what-does-it-mean-to-relax"></a></h4>
+<p>假设刚刚从优先队列弹出的顶点是 <code>v</code>。我们将查看 <code>v</code> 的所有边。比如，正在查看边 (<code>v</code>,<code>w</code>)（从 <code>v</code> 到 <code>w</code> 的边）。我们将尝试松弛这条边。</p>
+<p>这意味着：查看当前从源点到 <code>w</code> 的最佳距离，称为 <strong>curBestDistToW</strong>。现在查看 <strong>curBestDistToV</strong>+weight(<code>v</code>,<code>w</code>)（称其为 <strong>potentialDistToWUsing</strong>）。</p>
+<p><strong>potentialDistToWUsing</strong> 是否比 <strong>curBestDistToW</strong> <strong>更好，即更小</strong>？若是，将 <strong>curBestDistToW=potentialDistToWUsingV</strong>，并将 <strong>edgeTo[<code>w</code>]</strong> 更新为 <code>v</code>。</p>
+<p><strong>重要注释：我们绝不松弛指向已访问顶点的边。</strong></p>
+<p>计算候选距离、检查其是否更好并可能更新的整个过程称为松弛。</p>
+<h4 id="pseudocode">伪代码 <a href="#pseudocode" id="pseudocode"></a></h4>
+<div class="codehilite"><pre><span></span><code><span class="nv">def</span><span class="w"> </span><span class="nv">dijkstras</span><span class="ss">(</span><span class="nv">source</span><span class="ss">)</span>:
+<span class="w">    </span><span class="nv">PQ</span>.<span class="nv">add</span><span class="ss">(</span><span class="nv">source</span>,<span class="w"> </span><span class="mi">0</span><span class="ss">)</span>
+<span class="w">    </span><span class="k">For</span><span class="w"> </span><span class="nv">all</span><span class="w"> </span><span class="nv">other</span><span class="w"> </span><span class="nv">vertices</span>,<span class="w"> </span><span class="nv">v</span>,<span class="w"> </span><span class="nv">PQ</span>.<span class="nv">add</span><span class="ss">(</span><span class="nv">v</span>,<span class="w"> </span><span class="nv">infinity</span><span class="ss">)</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="nv">PQ</span><span class="w"> </span><span class="nv">is</span><span class="w"> </span><span class="nv">not</span><span class="w"> </span><span class="nv">empty</span>:
+<span class="w">        </span><span class="nv">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">PQ</span>.<span class="nv">removeSmallest</span><span class="ss">()</span>
+<span class="w">        </span><span class="nv">relax</span><span class="ss">(</span><span class="nv">all</span><span class="w"> </span><span class="nv">edges</span><span class="w"> </span><span class="nv">from</span><span class="w"> </span><span class="nv">p</span><span class="ss">)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="n">def</span><span class="w"> </span><span class="n">relax</span><span class="p">(</span><span class="n">edge</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="n">q</span><span class="p">)</span><span class="err">:</span>
+<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="n">visited</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="p">.</span><span class="n">e</span><span class="p">.,</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">PQ</span><span class="p">)</span><span class="err">:</span>
+<span class="w">       </span><span class="k">return</span>
+
+<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="n">distTo</span><span class="o">[</span><span class="n">p</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">weight</span><span class="p">(</span><span class="n">edge</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">distTo</span><span class="o">[</span><span class="n">q</span><span class="o">]</span><span class="err">:</span>
+<span class="w">       </span><span class="n">distTo</span><span class="o">[</span><span class="n">q</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">distTo</span><span class="o">[</span><span class="n">p</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">w</span>
+<span class="w">       </span><span class="n">edgeTo</span><span class="o">[</span><span class="n">q</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span>
+<span class="w">       </span><span class="n">PQ</span><span class="p">.</span><span class="n">changePriority</span><span class="p">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">distTo</span><span class="o">[</span><span class="n">q</span><span class="o">]</span><span class="p">)</span>
+</code></pre></div>
+
+<p>保证</p>
+<p>只要所有边均非负，Dijkstra 算法就保证最优。</p>
+<h4 id="proofs-and-intuitions">证明与直觉 <a href="#proofs-and-intuitions" id="proofs-and-intuitions"></a></h4>
+<p>假设所有边均非负。</p>
+<ul>
+<li>开始时，distTo[source] = 0。这是最优的。</li>
+<li>松弛源点的所有边后，令顶点 v_1 是权重最小的顶点（即最接近源点的顶点）。<strong>断言：distTo[v_1] 是最优的，即此时 distTo[v_1] 的值就是从 s 到 v_1 的最短距离。</strong>为什么？</li>
+<li>让我们看看为什么这<strong>必定</strong>成立。</li>
+<li>假设不是。那意味着存在从 s 到 v_1 的另一条路径，比直接路径 (s, v_1) 更短。好，考虑这条假想的更短路径……它必须形如 (s, v_a, v_b, …, v_1)。但是……(s, v_a) <strong>已经</strong>比 (s, v_1) 大。（请注意这是因为 v_1 是上面距 s 最近的顶点。）那么怎么可能存在一条实际上更短的路径？不可能！</li>
+<li>现在，下一个弹出的顶点将是 v_1。（为什么？注意它当前在 PQ 中具有最低优先级！）</li>
+<li>现在可以对 v_1 及其进行的所有松弛使用同样的论证。（这称为“归纳证明”。它有点像用于证明的递归。）就是这样；完成了。</li>
+</ul>
+<h4 id="negative-edges">负边？ <a href="#negative-edges" id="negative-edges"></a></h4>
+<p>当负边出现时，情况可能会变得相当糟糕。考虑下图。</p>
+<figure><img src="/files/SqQgRb092wRfnNIj4AjO" alt=""><figcaption></figcaption></figure>
+
+<p>假设你位于标记为 34 的顶点。现在将尝试松弛所有边。你只有一条从自己到 33、权重为 −67 的出边。啊，但请注意：顶点 33 已被访问（它标为白色）。因此……我们不松弛它。（回忆 relax 方法的伪代码。）</p>
+<p>现在我们满心以为到 33 的最短距离是 82（标为粉色）。但实际上，应该走<strong>经过</strong> 34 的路径，因为那会给出距离 101−67=34。糟糕。</p>
+<figure><img src="/files/B2Xl8tnF8w8DZU0Kqh86" alt=""><figcaption></figcaption></figure>
+
+<p><strong>Dijkstra 算法不保证对负边正确。它可能有效……但不保证有效。</strong></p>
+<p>试试这个：假设图有负边，但所有负边都只从传入的源顶点 <code>s</code> 出发。Dijkstra 算法有效吗？为什么／为什么不？</p>
+<h4 id="a-noteworthy-invariant">一个值得注意的不变量 <a href="#a-noteworthy-invariant" id="a-noteworthy-invariant"></a></h4>
+<p>请注意，顶点一旦从优先队列弹出，就不会再被加入。它的距离绝不会再次更新。换言之，一旦顶点从优先队列中弹出，我们就<strong>知道</strong>从源点到该顶点的真实最短距离。</p>
+<p>这一事实的一个美妙后果是“短路”。假设……我不关心最短路径树，只想找到从某个源点到某个其他目标的最短路径。假设要在一个图中表示世界各城市，并找到从 Berkeley 到 Oakland 的最短路径。运行 <code>dijkstra(Berkeley)</code> 意味着实际上无法停止这个强大的算法野兽……必须让它一直运行……直到它找到到 LA、Houston、New York City 以及所有可能地点的最短路径！</p>
+<p>好吧。一旦算法中的 <code>Oakland</code> 从优先队列弹出，就可以停止。可以直接返回此时的距离和路径，它将是正确的。因此，<strong>有时</strong> <code>dijkstra</code> 不仅接受源点，还接受目标。这是为了短路。</p>
+<h4 id="demo"><a href="https://docs.google.com/presentation/d/1_bw2z1ggUkquPdhl7gwdVBoTaoJmaZdpkV6MoAgxlJc/pub?start=false&amp;loop=false&amp;delayms=3000&amp;slide=id.g771336078_0_180">演示</a></h4>
+<p>\ <br></p>
+<h2 id="243-a-algorithm">24.3 A* 算法</h2>
+<p>{% embed url="<a href="https://www.youtube.com/watch?t=303s&amp;v=iMoFtG1md3w">https://www.youtube.com/watch?t=303s&amp;v=iMoFtG1md3w</a>" %}
+Hug 教授关于最短路径的课程
+{% endembed %}</p>
+<h3 id="a">A* <a href="#a" id="a"></a></h3>
+<p>在 Dijkstra 部分的结尾，我们讨论了一种可能的方法：让 Dijkstra 在到达给定目标后短路并停止。这够好吗？</p>
+<p>要回答上述问题，需要静下心思考 Dijkstra 的实际工作方式。从图形上看，Dijkstra 从源节点开始（想象源节点是圆心）。Dijkstra 算法围绕这个点画出半径不断增大的同心圆，并“扫描”这些圆，捕获其中的点。</p>
+<p>因此……Dijkstra 首先访问距离源点最近的城市，然后是次近的城市，再然后是下一个最近的城市，依此类推。这听起来是一个好主意。Dijkstra 所做的是先访问所有距离 1 个单位的城市，然后是距离 2 个单位的城市，等等。以同心圆的方式。</p>
+<p>现在想象一下：在美国地图上，从中部某处出发，比如 Denver。现在要使用 Dijkstra 找到一条到 New York 的路径。最终将按照“最近同心圆”的顺序遍历节点。</p>
+<p><img alt="" src="https://joshhug.gitbooks.io/hug61b/content/assets/Screen%20Shot%202019-03-23%20at%208.29.56%20PM.png" /></p>
+<p>你会先画一个小圆，只围绕 Denver，访问该圆中的所有城市。最终，圆会变大，并画出一个经过 Las Vegas 的圆（此时已访问该圆内所有其他城市）。然后，圆将大到吞没 Los Angeles 和 Dallas……但仍远未接近 New York。付出了所有这些努力，画了所有这些圆，却仍然……离目标很远。短路有帮助，但前提是能很快击中目标节点。</p>
+<p>如果存在一种方法来利用先验知识就好了：New York 位于东边，因此可以向算法“提示”，使它偏好东边的节点而非西边的节点。</p>
+<figure><img src="/files/ypM8hUQ8G0F0m3gMQoLD" alt=""><figcaption><p>A*</p></figcaption></figure>
+
+<h4 id="introducing-a-star">介绍：A* <a href="#introducing-a-star" id="introducing-a-star"></a></h4>
+<p>不，不是太阳。这是名为 A* 的算法。</p>
+<p>观察以下事实：Dijkstra 是从源点<strong>到</strong>一个节点的距离的“真实”（即非估计）度量。因此，比如访问 Illinois 的一个城市，源点为 Denver，那么此时就拥有<strong>到</strong> Denver 的真实距离度量。我们缺少的是：从节点<strong>到</strong>目标节点 New York 距离的某种粗略估计。这将补全图景。因为将这两者相加（源点到节点的度量 + 节点到目标的估计），就得到（源点到目标的估计）。当然，节点到目标的原始估计越好，源点到目标的估计就越好，A* 算法运行得也越好。</p>
+<p>因此，稍微修改 Dijkstra 算法。在 Dijkstra 中，使用 <strong>bestKnownDistToV</strong> 作为算法优先级。这次将使用 <strong>bestKnownDistToV+estimateFromVToGoal</strong> 作为启发式。</p>
+<p>这里有一个<a href="https://docs.google.com/presentation/d/177bRUTdCa60fjExdr9eO04NHm0MRfPtCzvEup1iMccM/edit#slide=id.g771336078_0_180">演示</a>！</p>
+<h4 id="chicken-and-egg">鸡与蛋 <a href="#chicken-and-egg" id="chicken-and-egg"></a></h4>
+<p>我们有一个问题。如何知道估计值是什么？我的意思是，估计值本身是一个<strong>距离</strong>，而我们使用 A* 来<strong>查找</strong>从某个节点到另一个节点的距离。</p>
+<p>这似乎陷入了经典的鸡与蛋问题：“先有鸡还是先有蛋？”顺带一提，一位 Reddit 用户对此有一个<a href="https://www.reddit.com/r/dadjokes/comments/97768x/i_ordered_a_chicken_and_an_egg_from_amazon_ill/">想法</a>。</p>
+<p>它被称为估计，因为它就是估计。我们使用 A* 得到从源点到目标的<strong>真实</strong>最短路径，但估计值是近似的东西。有时提出好的估计很困难。</p>
+<p>但以 Denver - New York 的情况为例。可以查找这些城市的 GPS 坐标，并以某种方式计算它们之间的直线距离。当然，这并不正确，因为从 Denver 到 NYC 可能不存在可以走的直线，但这是相当好的估计！</p>
+<h4 id="bad-heuristics">不良启发式 <a href="#bad-heuristics" id="bad-heuristics"></a></h4>
+<p>假设从 Denver 到 New York 的最短路径经过某个城市 C。假设我的 GPS 坏了，因此认为城市 C 距离所有东西都无限远，并将图中每个其他节点到 C 的估计距离设为 ∞。</p>
+<p>会发生什么？A* 基本上永远不会想访问这个城市。（记住优先队列中的优先级；对此城市而言，即便访问了这个城市的直接邻居，优先级也始终为 ∞∞。毕竟，该城市直接邻居到此城市的估计距离已设为 ∞∞。）</p>
+<p>所以……现在怎么办？失败。A* 崩溃。得到错误答案。糟糕。</p>
+<p>这里的要点是，启发式必须足够好。好有两个必要定义。</p>
+<ol>
+<li>可采纳性。heuristic(v, target) ≤≤ trueDistance(v, target)。（想想上面的问题。从 C 的邻居到 C 的真实距离并非无穷大，而是小得多。但我们的启发式说它是 ∞∞，因此违反了这条规则。）</li>
+<li>一致性。对于 w 的每个邻居 v：
+   * heuristic(v, target) ≤≤ dist(v, w) + heuristic(w, target)
+   * 其中 dist(v, w) 是从 v 到 w 的边的权重。</li>
+</ol>
+<h2 id="244-summary">24.4 总结</h2>
+<p><strong>Dijkstra 算法与单源最短路径。</strong>假设要记录从某个源点到每个其他顶点的最短路径（以便快速找到从 s 到 X、从 s 到 Y 等路线）。如果只计算边数，我们已经知道怎么做：只需使用 BFS。</p>
+<p>但如果边有权重（例如表示道路长度），就必须做些别的事。事实证明，即使考虑边权重，仍可非常高效地预处理从源点到每个顶点的最短路线。我们将答案存储为“最短路径树”。通常，最短路径树存储为 edgeTo[] 值的数组（若希望 distTo() 操作具有常数时间，也可选择存储 distTo[] 值）。</p>
+<p>要找到 SPT，可以使用 Dijkstra 算法；一旦理解它就相当简单。本质上，我们按顶点距离源点的顺序访问每个顶点，每次访问包括松弛每一条边。非正式地说，松弛一条边意味着如果它优于到目标顶点的已知最佳距离就使用它，否则忽略它。伪代码如下：</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">Dijkstra</span><span class="ss">(</span><span class="nv">G</span>,<span class="w"> </span><span class="nv">s</span><span class="ss">)</span>:
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="nv">not</span><span class="w"> </span><span class="nv">every</span><span class="w"> </span><span class="nv">vertex</span><span class="w"> </span><span class="nv">has</span><span class="w"> </span><span class="nv">been</span><span class="w"> </span><span class="nv">visited</span>:
+<span class="w">        </span><span class="nv">visit</span><span class="ss">(</span><span class="nv">unmarked</span><span class="w"> </span><span class="nv">vertex</span><span class="w"> </span><span class="nv">v</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="nv">which</span><span class="w"> </span><span class="nv">distTo</span><span class="ss">(</span><span class="nv">v</span><span class="ss">)</span><span class="w"> </span><span class="nv">is</span><span class="w"> </span><span class="nv">minimized</span><span class="ss">)</span>
+</code></pre></div>
+
+<p>其中 visit 由以下伪代码给出：</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">visit</span><span class="ss">(</span><span class="nv">v</span><span class="ss">)</span>:
+<span class="w">    </span><span class="nv">mark</span><span class="ss">(</span><span class="nv">v</span><span class="ss">)</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nv">each</span><span class="w"> </span><span class="nv">edge</span><span class="w"> </span><span class="nv">e</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">s</span>:
+<span class="w">        </span><span class="nv">relax</span><span class="ss">(</span><span class="nv">e</span><span class="ss">)</span>
+</code></pre></div>
+
+<p>最后，relax 定义如下：</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">relax</span><span class="ss">(</span><span class="nv">e</span><span class="ss">)</span>:
+<span class="w">    </span><span class="nv">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">e</span>.<span class="nv">source</span>
+<span class="w">    </span><span class="nv">w</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">e</span>.<span class="nv">target</span><span class="w">        </span>
+<span class="w">    </span><span class="nv">currentBestKnownWeight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">distTo</span><span class="ss">(</span><span class="nv">w</span><span class="ss">)</span>
+<span class="w">    </span><span class="nv">possiblyBetterWeight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">distTo</span><span class="ss">(</span><span class="nv">v</span><span class="ss">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nv">e</span>.<span class="nv">weight</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nv">possiblyBetterWeight</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nv">currentBestKnownWeight</span>
+<span class="w">        </span><span class="nv">Use</span><span class="w"> </span><span class="nv">e</span><span class="w"> </span><span class="nv">instead</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">whatever</span><span class="w"> </span><span class="nv">we</span><span class="w"> </span><span class="nv">were</span><span class="w"> </span><span class="nv">using</span><span class="w"> </span><span class="nv">before</span>
+</code></pre></div>
+
+<p>运行时间为 O(V * logV + V * log V + E * logV)，且对于任何运行 Dijkstra 算法的图，E &gt; V，因此可更简单地写为 O(E log V)。运行时间说明见幻灯片。</p>
+<p><strong>A* 单目标最短路径。</strong>如果只需要到单个目标的路径，Dijkstra 效率不高，因为它探索了许多我们不关心的边（例如，从 Denver 路由到 NYC 时，在到达 NYC 前会探索各个方向上超过一千英里范围内的一切）。</p>
+<p>为解决此问题，对 Dijkstra 做一个非常小的改动：不再按距离源点的顺序访问顶点，而是按距离源点 + h(v) 的顺序访问，其中 h(v) 是某种启发式。</p>
+<p>或者用伪代码表示：</p>
+<div class="codehilite"><pre><span></span><code>A*(G, s):
+    while not every vertex has been visited:
+        visit(unmarked vertex v for which distTo(v) + h(v) is minimized)
+</code></pre></div>
+
+<p>事实证明（但我们没有证明），只要 h(v) 小于从 s 到 v 的真实距离，A* 的结果就始终正确。</p>
+<p>注：在课堂版本中，我们没有使用显式的“标记”。相反，我们将所有内容放入 PQ，如果一个顶点已从 PQ 中移除，就实际上将其视为已标记。</p>
+<h2 id="245-exercises">24.5 练习</h2>
+<h3 id="procedural">过程性</h3>
+<p>对于问题 1 和 2，假设从 A 运行 Dijkstra。按字母顺序打破平局。按字母顺序打破平局意味着：如果将 B 插入边缘，而 C 已在边缘中且具有相同优先级，就出现了平局！要打破平局，我们按字母顺序处理，将 B 放在 C 前面。</p>
+<ol>
+<li>顶点访问顺序是什么？请用空格分隔顶点，例如 A B C ……</li>
+<li>选择最短路径树中的所有边。*</li>
+</ol>
+<figure><img src="/files/uLekXFXzTYl3ZnlCerqw" alt=""><figcaption></figcaption></figure>
+
+<details>
+
+<summary>问题 1</summary>
+
+A B E C F D G
+
+对此题及本次检查中的所有问题，请参阅此讲解视频以获得说明：[https://youtu.be/5MFOu8bNvd8](https://www.google.com/url?q=https://youtu.be/5MFOu8bNvd8&sa=D&source=editors&ust=1679291837950894&usg=AOvVaw3zdQsT2ly7PQQGYjid7E6m)
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+AE
+
+AB
+
+CE
+
+DF
+
+EG
+
+EF
+
+</details>
+
+<p>对于问题 3–5，假设从 A 到 D 运行 A*。按字母顺序打破平局。</p>
+<ol start="3">
+<li>顶点访问顺序是什么？请注意，并非所有顶点都需要访问。请用空格分隔顶点，例如 A B C ……</li>
+<li>选择由 A* 确定的从 A -&gt; D 的最短路径上的所有边。请注意，这可能不是正确的最短路径。还请注意，我们不在找最短路径树，而只是最短路径上的边！</li>
+<li>在上一个问题中，你可能注意到未找到从 A -&gt; D 的实际最短路径！原因是一个启发式的值过高。确定是哪一个启发式，以及其值最大可以是多少，才能使 A* 返回正确的最短路径。</li>
+</ol>
+<figure><img src="/files/1VZnSFmTxYDffRjgdQeG" alt=""><figcaption></figcaption></figure>
+
+<details>
+
+<summary>问题 3</summary>
+
+A E C B D
+
+</details>
+
+<details>
+
+<summary>问题 4</summary>
+
+AE
+
+CD
+
+CE
+
+</details>
+
+<details>
+
+<summary>问题 5</summary>
+
+F:2
+
+</details>
+<div class="nav">
+  <a href="chapters/23_23.-graph-traversals-and-implementations.html"><span class="label">上一章</span>23. 图遍历与实现</a>
+  <a class="next" href="chapters/25_25.-minimum-spanning-trees.html"><span class="label">下一章</span>25. 最小生成树</a>
+</div>
+</main>
+</div>
+</body>
+</html>

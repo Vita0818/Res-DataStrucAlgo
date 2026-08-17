@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>31. 软件工程 II · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html" class="active">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="31-software-engineering-ii">31. 软件工程 II</h1>
+<h2 id="311-complexity-ii">31.1 复杂性 II</h2>
+<p>在上一讲软件工程中，我们介绍了复杂性的概念。&#x20;</p>
+<p>我们将复杂性定义为：与软件系统结构相关、使理解和修改系统变得困难的任何事物。</p>
+<p>项目 3：Build Your Own World 首次提供了创建复杂代码的机会。我们没有明确规定什么构成房间、什么构成走廊。无论是实现还是项目的整体架构，都有很大的自由度。因此，理解如何管理复杂性至关重要。&#x20;</p>
+<p>本章将使用项目 3：BYoW 的示例说明复杂性管理不善的情形。考虑以下代码片段：</p>
+<figure><img src="/files/vTvYyOwOqnT0ZzQ4d9ge" alt=""><figcaption></figcaption></figure>
+
+<p>该代码存在多个复杂性问题：</p>
+<ol>
+<li>它缺乏可读性。代码本身没有叙述性。初次查看代码的人无法立刻弄清它做什么。</li>
+<li>每个方向的移动都有很多复杂的手动计算。这些细节应该隐藏起来。</li>
+<li>代码非常重复。进行修改会很困难，因为程序员需要确保所有更新都已修正。</li>
+</ol>
+<p>归根结底，对于此移动功能的编码最佳实践并没有<em>正确</em>答案。可以认为，这段代码应有辅助方法来检查某个方向的移动是否有效，并有辅助方法来进行更新。不过，也可以认为，这段代码足够简单，不需要任何辅助方法。由程序员决定什么最容易编写和维护。</p>
+<h2 id="312-sources-of-complexity">31.2 复杂性的来源</h2>
+<p>复杂性有两个主要来源：</p>
+<ul>
+<li>依赖：一段代码无法被独立阅读、理解或修改时。</li>
+<li>晦涩：重要信息不明显时。&#x20;</li>
+</ul>
+<p>上一节展示了项目 3 BYoW 中的一个代码片段：</p>
+<figure><img src="/files/vTvYyOwOqnT0ZzQ4d9ge" alt=""><figcaption></figcaption></figure>
+
+<p>对移动是否有效的复杂手动计算是晦涩的例子。要理解代码，还需要了解 <code>world</code> 数组结构的相关信息。也不知道 <code>player.yycenter+1</code> 是用于向上移动还是向下移动。重复代码是依赖的例子。更新不能独立修改——必须一起修改，否则行为就会不正确。</p>
+<p>为创建经久耐用的好系统，最好将依赖和晦涩降至最低。</p>
+<h4 id="tactical-programming">战术式编程</h4>
+<p>战术式编程描述一种线性的代码编写方法，只在需要时才编写函数。换言之，只尝试让某物运行，而不先思考整体架构。编写大于小型脚本的任何东西时，使用这种编程风格并不实际。&#x20;</p>
+<h2 id="313-modular-design">31.3 模块化设计</h2>
+<p>模块化设计是管理复杂性的强大工具，因为它将项目复杂性分割为可管理的部分。实现模块化设计的一种方式是创建辅助方法或接口。这样，程序员可单独处理复杂性的每个组件，而不必始终跟踪所编写的每一段代码的细节。&#x20;</p>
+<h4 id="modules-should-be-simple">模块应当简单：</h4>
+<p>在理想世界中，每个模块都完全独立。不幸的是，这不可能，因为每个模块的代码需要调用其他模块。不过，仍可尝试最小化模块之间的这些依赖！换言之，希望最小化为了使用给定模块所需要了解的<em>事物</em>数量。这正是讨论<em>实现</em>与<em>接口</em>区别时的含义。好的模块不应要求用户为了使用它而了解具体实现；只了解模块接口就应足够。改变模块实现不应影响接口。</p>
+<p>John Ousterhout 曾说：“最好的模块是其接口远比其实现简单的模块。”这是值得遵循的好准则，付诸实践可省去许多麻烦。&#x20;</p>
+<p>最小化复杂性的另一个技术是限制用户能做什么。如果用户不<em>需要</em>与实例变量交互，就不要让他们访问它。&#x20;</p>
+<h4 id="interface-rules">接口规则：</h4>
+<p>接口还有一组额外规则。这些规则分为<em>正式</em>规则和<em>非正式</em>规则。两者区别在于，非正式规则不由编译器强制执行。&#x20;</p>
+<p>正式规则是方法签名列表。若一个实现接口的类未实现某方法，编译器会报错。&#x20;</p>
+<p>非正式规则的一些示例是：</p>
+<ul>
+<li>如果迭代器类（出于某些原因）不自行调用 hasNext()，而是要求用户调用它。&#x20;</li>
+<li>可能抛出的任何异常。</li>
+<li>任何运行时间规范。</li>
+</ul>
+<p>要特别警惕非正式规则！它们难以追踪。&#x20;</p>
+<h4 id="modules-should-be-deep">模块应当深</h4>
+<p>另一个很酷的想法是模块应当深。它们有简单接口但功能强大。我们经常这样做，这就是 61B 的故事！例如，一个集合是具有强大功能和简单接口的深模块。因此红黑 BST 非常深。可以添加、包含和删除，而无需了解任何非正式信息，一切都在底层。强大功能意味着所有操作都高效。树平衡通过复杂而微妙的规则维护。它们很棘手，因此将其隐藏在表面之下。保持模块深的最重要方式是践行信息隐藏。</p>
+<h4 id="information-hiding">信息隐藏</h4>
+<p>也就是说，将变量设为 private，尽可能不让任何人看到模块内部。把所有巧妙之处嵌入模块中。这样可保持接口简单，也能使系统易于修改。若犯了错误，可以去修复它，而无需在另一个上下文中考虑它。信息隐藏的反面是信息泄漏。</p>
+<h4 id="leaking-information">信息泄漏</h4>
+<p>当设计决策反映在多个模块中时，会发生这种情况。</p>
+<ul>
+<li>对一个模块的任何修改都要求修改所有模块。</li>
+<li>信息泄漏是软件设计中最重要的危险信号之一。</li>
+<li>作为软件设计者，能学到的最佳技能之一是对信息泄漏保持高度敏感。</li>
+</ul>
+<h4 id="temporal-decomposotion">时间分解</h4>
+<p>信息泄漏的最大原因之一是“时间分解”，尤其在 BYOW 中。系统结构很大程度上反映了事件发生的顺序。</p>
+<p>例如，学生常在 BYOW 中进行以下操作：</p>
+<ul>
+<li>游戏以输入字符串启动，因此调用 interactWithInputString()</li>
+<li>解析 String，并通过提取 N#####S 找到种子（含有种子的示例代码。）¹</li>
+<li>生成世界。</li>
+<li>使用 move(World, char) 处理每个字符。</li>
+<li>等等。</li>
+<li>游戏在没有输入 String 时启动，因此调用 interactWithKeyboard。</li>
+<li>显示菜单并收集种子（用于生成世界的数字）。¹</li>
+<li>生成世界。</li>
+<li>直至完成，调用 moveWithKeyboard(World)。</li>
+<li>等等。</li>
+</ul>
+<p>¹ 由于讨论的是你何时进行项目的时间过程，以及这些事情何时发生的时间分解，你实际上没有认识到例如它们应共享收集和提取种子的代码。</p>
+<h4 id="summary">总结</h4>
+<ul>
+<li>构建在代码中许多位置需要的功能类。</li>
+<li>创建深模块，即具有简单接口但执行复杂事情的类。</li>
+<li>避免过度依赖时间分解，即主要由事情发生顺序驱动分解。</li>
+<li>使用一些时间分解没有问题，但尝试修复出现的任何信息泄漏！</li>
+<li>要有策略，而不是战术式。</li>
+<li>最重要的是：不需要时向自己隐藏信息！</li>
+</ul>
+<h2 id="314-teamwork">31.4 团队合作</h2>
+<p>在本项目中，CS 61B 真正推动你们像上一个项目 2B 一样协同工作。本学期采用两人团队，使这个开放式软件工程项目有更多创造力。</p>
+<p>附带原因：这也减少了每个人的编程工作量，但项目足够小，一个人也能处理。因此，请良好协作，并在完成本项目的短暂时间中协调你们想要如何合作。</p>
+<p>通常，我们在 2015 年做过另一个项目 Gitlet，它是一个个人软件工程项目。2016 年的软件工程项目是制作一个编辑器，也是个人项目。2017 年有一个名为 Databases 的精彩项目，是搭档项目！从 2018 年至今的 2022 年，我们一直与搭档一起做 BYOW。我个人实际上在 2022 年春季上 Hilfinger 教授的课时做了 Gitlet，但现在又回到了 BYOW。大多数合作关系进展顺利，但不幸的是有些没有。在现实世界中，有些任务太大，无法由一个人处理。面对同一任务，有些团队成功，有些可能失败。我们要求你们尽力结成搭档。记得轮流编码，并高效、有效地沟通。请彼此尊重，彼此坦诚开放。务必设定清晰预期并尽早开始。如果这些预期未得到满足，直面这一事实。&#x20;</p>
+<h4 id="reflexivity">反思性</h4>
+<ul>
+<li>“一个团队集体反思团队目标、策略和过程，并据此适应的能力。”</li>
+<li>建议你们“培养协作环境，在其中，持续给予和接收反馈被视为反思和学习的机制。”</li>
+<li>你和搭档在编程能力上略有不均衡是可以的，甚至是意料之中的。</li>
+</ul>
+<h4 id="feedback-especially-negative">反馈（尤其是负面反馈）</h4>
+<p>有时，我们收到的反馈让我们开心，振奋精神。有时，我们收到的批评让人觉得带有评判性或恶意。因此，我们有时害怕给出反馈，担心反馈被误解为攻击或被冒犯性地理解。请不要将负面反馈放在心上。请始终记住，反馈意味着积极倾听、保持耐心，然后通过改进可修复之处来回应。你们都是优秀的学生，我知道所有人都有能力做出正确决定。因此，请对同伴负责并尊重他们；若某件事让你感觉不妥，随时可以与课程工作人员交谈。我们一直在这里提供帮助。</p>
+<h4 id="team-reflection">团队反思</h4>
+<p>我们请你反思本软件工程项目和项目中体现的团队合作。</p>
+<ul>
+<li>这段合作关系对我来说运作良好。</li>
+<li>这段合作关系对我的搭档来说运作良好。</li>
+<li>估计你和搭档之间的工作平衡，并简要解释。</li>
+<li>50/50 表示你估计双方贡献大致相等。</li>
+<li>注意，贡献并不指代码行数。这里所说的贡献是更广泛意义上的贡献。</li>
+<li>如适用，请给出合作关系中一个特别美好的时刻。</li>
+<li>你有哪些事情可以做得更好？</li>
+<li>你的搭档有哪些事情可以做得更好？</li>
+</ul>
+<p>注意：除极端情况外，不会处罚贡献较少的搭档！&#x20;</p>
+<p>课程工作人员希望你们使用这些建议，只让它们在最终且难忘的软件工程项目，以及未来人生中将会到来的软件工程项目中使你受益！祝大家编码愉快！<br></p>
+<h2 id="315-exerises">31.5 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>对于以下每项，说明它是防止、加剧还是不影响信息泄漏。
+   * 在程序运行时使用不必要的打印语句显示程序状态
+   * 架构代码时采用时间分解
+   * 创建深模块
+   * 使用辅助方法和类</li>
+<li>在 Woolley 的研究中，哪些因素与团队输出的质量相关？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+要记住的关键是，信息泄漏*不*与程序状态有关。相反，它是当多段代码反映单一设计决策/模块时发生的，因而引入不必要的复杂性和依赖。
+
+* **在程序运行时使用不必要的打印语句显示程序状态：**不影响信息泄漏。&#x20;
+* **架构代码时采用时间分解**：加剧信息泄漏。
+* **创建深模块**：防止信息泄漏。
+* **使用辅助方法和类**：防止信息泄漏。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+两个最重要的因素是谈话期间的*轮流发言*，以及组员从一个人的眼睛中*识别情绪状态*的平均能力。
+
+</details>
+
+<h3 id="metacognitive">元认知</h3>
+<ol>
+<li>给出一些导致复杂性的不必要晦涩示例。</li>
+<li>给出一些导致复杂性的不必要依赖示例。</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+可导致复杂性的晦涩有许多类型。包括将过多代码放入一个函数或模块、需要操作大量变量，以及不拆分代码或没有辅助函数。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+一个示例是在不同模块间复制粘贴代码。这意味着要更改此代码块，必须更改这段代码出现的每个位置。
+
+</details>
+<div class="nav">
+  <a href="chapters/30_30.-quicksort.html"><span class="label">上一章</span>30. 快速排序</a>
+  <a class="next" href="chapters/32_32.-more-quick-sort-sorting-summary.html"><span class="label">下一章</span>32. 更多快速排序、排序总结</a>
+</div>
+</main>
+</div>
+</body>
+</html>

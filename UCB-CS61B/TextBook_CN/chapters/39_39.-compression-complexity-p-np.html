@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>39. 压缩、复杂性、P/NP · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html" class="active">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="39-compression-complexity-pnp">39. 压缩、复杂性、P/NP</h1>
+<h2 id="391-models-of-compression">39.1 压缩模型</h2>
+<h3 id="comparing-compression-algorithms">比较压缩算法</h3>
+<p>上一章看到了许多压缩方法。这引出了一个有趣的问题：对于给定的比特流，什么是最佳压缩算法？</p>
+<p>例如，考虑使用不同压缩格式压缩《白鲸记》的文本。在此情形下，<code>bzip2</code> 给出最佳压缩效果。</p>
+<figure><img src="/files/MRuqeUFC4OnucrrmeFcn" alt=""><figcaption><p>应用于 <code>mobydick.txt</code> 的不同压缩格式</p></figcaption></figure>
+
+<p>不过，有人可能会说，<code>mobydick.txt</code> 的最佳压缩算法很简单，如下所示：</p>
+<pre><code>D(B):
+<strong>    if input == 0:
+</strong>        return "Call me Ishamel. ...."
+    else:
+        return the text as is
+</code></pre>
+
+<p>使用它作为解压缩函数，就可以将整部《白鲸记》压缩为一个比特！</p>
+<p>不过，此方法存在问题。若将解压缩算法的代码包含为压缩模型的一部分（回忆上一章的压缩模型 2），可发现《白鲸记》并没有压缩为一个比特，实际上所需比特数比原始文本<em>更多</em>！</p>
+<h3 id="decompression-algorithms">解压缩算法</h3>
+<p>归根结底，压缩算法的目标是找到能够生成所需更长比特序列的短比特序列。形式化地说，问题如下：</p>
+<ul>
+<li>给定比特序列 <code>B</code>，找到一个更短的序列 <code>DA + C(B)</code>，将其输入解释器时会产生 <code>B</code>。<code>DA</code> 表示解压缩算法的比特，<code>C(B)</code> 表示 <code>B</code> 的压缩版本。</li>
+</ul>
+<figure><img src="/files/Z3PbpWHX6GxWCKPigXIm" alt=""><figcaption><p>应用于 <code>mobydick.txt</code> 的压缩模型。</p></figcaption></figure>
+
+<h3 id="improving-compression">改进压缩</h3>
+<p>回忆上一章的 <code>HugPlant</code> 示例。使用霍夫曼编码，可达到 25% 的压缩率。&#x20;</p>
+<p>不过，使用另一个暂称为 <code>MysteryX</code> 的算法，可以将 <code>HugPlant.bmp</code> 压缩至 29,432 比特！这实现了 0.35% 的压缩率。在长度为 $$8,389,594$$ 的 $$2^{8389594}$$ 个可能比特流中，只有 $$2^{8360151}$$ 分之一能达到这样的压缩率。</p>
+<figure><img src="/files/KCxy9elOKDf3ZHnJKQeB" alt=""><figcaption><p>大幅优于霍夫曼编码的神秘压缩算法。</p></figcaption></figure>
+
+<p><code>MysteryX</code> 是什么？它只是编写用来生成 <code>.bmp</code> 文件的 Java 代码 <code>HugPlant.java</code>！回到自解压比特模型，可以看到代码和解释器在压缩中的力量。这引出两个有趣问题：</p>
+<ul>
+<li><strong>可理解压缩：</strong>给定目标比特流 <code>B</code>，能否创建一个输出有用、可读 Java 代码的算法？</li>
+<li><strong>最优压缩</strong>：给定目标比特流 <code>B</code>，能否找到输出该比特流的可能<em>最短</em>程序？</li>
+</ul>
+<h2 id="392-optimal-compression-kolmogorov-complexity">39.2 最优压缩、柯尔莫哥洛夫复杂性</h2>
+<h3 id="kolmogorov-complexity">柯尔莫哥洛夫复杂性</h3>
+<p>将比特流 <code>B</code> 的<strong>柯尔莫哥洛夫复杂性</strong>定义为输出 <code>B</code> 的最短比特流 $$C_B$$。令<em> Java-柯尔莫哥洛夫复杂性</em> $$K_J(B)$$ 为生成 <code>B</code> 的最短 Java 程序。</p>
+<p>请注意，对于任何比特流 $$B$$，$$K(B)$$ 肯定存在。然而，找到并证明 $$K(B)$$ 可能困难，甚至不可能。</p>
+<h4 id="languages-and-complexity">语言与复杂性</h4>
+<p>需注意的一点是，柯尔莫哥洛夫复杂性与语言无关。要在一种语言中运行另一种语言的任何程序，只需编写解释器。例如，若想运行一个不容易转换为 Java 的 Python 程序，可以改为编写一个 Java 解释器来读取并运行该 Python 程序的文本。在这种情况下，$$K_J(B) \leq K_P(B) + I$$，其中 $$I$$ 是解释器的长度（常数值）。</p>
+<p>这突显出柯尔莫哥洛夫复杂性的一个深刻事实：无论为压缩算法选择何种语言，大多数比特流在根本上都不可压缩。</p>
+<p>考虑一个 1,000,000 比特的比特流。在所有可能的压缩算法中，只有 $$2^{4999999}$$ 分之一的比特流有机会被压缩超过 50%（至 499,999 比特或更少）。</p>
+<h4 id="uncomputability">不可计算性</h4>
+<p>关于柯尔莫哥洛夫复杂性的另一个重要事实是，它无法计算。此事实的证明见<a href="https://en.wikipedia.org/w/index.php?title=Kolmogorov_complexity#Uncomputability_of_Kolmogorov_complexity">此处</a>。</p>
+<p>在实践中，这意味着不可能编写“完美”（最优）的压缩算法，因为甚至无法计算最短程序的长度！</p>
+<h2 id="393-spacetime-bounded-compression">39.3 空间/时间受限压缩</h2>
+<p>如上一章所述，不可能编写需要最少比特来输出某个比特流 $$B$$ 的“完美”压缩算法。&#x20;</p>
+<h3 id="space-bounded-compression">空间受限压缩</h3>
+<p>但是，空间受限压缩问题如何？在这个问题中，有两个输入：比特流 $$B$$ 和目标大小 $$S$$。目标是找到一个长度 $$\leq S$$ 且输出 $$B$$ 的程序。&#x20;</p>
+<p>事实证明，这种问题也不可计算。若它可计算，就可对不同 $$S$$ 值进行二分搜索，从而找到最优压缩程序大小；如上一节所示，这是不可能的。</p>
+<h3 id="space-time-bounded-compression">空间时间受限压缩</h3>
+<p>如果在上述问题中增加一个约束，即最多运行 $$T$$ 行字节码，会怎样？</p>
+<p>这可能看起来不直观，但这种问题实际上可以解决。将使用以下算法：</p>
+<div class="codehilite"><pre><span></span><code>for length L = 1....S:
+    for each possible program P of length L:
+        while (P is running &amp;&amp; !(B is outputted) &amp;&amp; lines_executed &lt; T):
+            run the next line of P
+</code></pre></div>
+
+<p>此算法的运行时间为 $$O(T * 2^S)$$，最终它要么输出具有正确输出且受 $$T$$ 和 $$S$$ 限制的某个程序 <code>P</code>，要么返回不存在这样的程序。</p>
+<h3 id="efficient-bounded-compression">高效的受限压缩</h3>
+<p>上述运行时间相对于 $$S$$ 是指数级的。因此，可能会问：能否<em>高效地</em>解决空间时间受限压缩问题？正如下一章将看到的，这取决于对效率的定义。</p>
+<h2 id="394-p-np">39.4 P = NP</h2>
+<h3 id="reductions">归约</h3>
+<p>事实证明，空间时间受限压缩可归约为 3SAT、INDSET、LONGESTPATH 和许多其他困难问题。（这种归约的实际证明极其复杂，本教材将其省略。）</p>
+<figure><img src="/files/8iAF3bxfWHl1ZJnjiRpw" alt=""><figcaption><p>空间时间受限压缩可用 LONGEST_PATH 求解。</p></figcaption></figure>
+
+<p>空间时间压缩可转换为最长路径（或上述任何其他问题）的原因是，这些问题全都属于称为 <strong>NP</strong> 的<strong>复杂性类</strong>。这类问题的一个性质是，任何 NP 问题都可以归约为包括最长路径在内的任何 NP 完全问题。</p>
+<p>下一节将简要介绍 P、NP 和复杂性类是什么。不过，其中大多数主题远超本教材或本课程的范围，学习高年级算法课程会更合适。</p>
+<h3 id="p-and-np">P 与 NP</h3>
+<p>所有是/否问题可分为两大类：</p>
+<ul>
+<li>P：可高效求解的问题。</li>
+<li>NP：解可高效验证的问题。这意味着给定问题的一个答案，可以高效检查该答案是否正确。</li>
+</ul>
+<p>P 中的问题示例包括（注意 P 是 NP 的子集）：</p>
+<ul>
+<li>这个数组已排序吗？&#x20;</li>
+<li>可通过任意排序算法对数组排序来求解，并通过检查相邻元素是否递增来验证。</li>
+<li>这个数组有重复项吗？</li>
+<li>可通过双重 for 循环求解，并以类似方式验证。</li>
+</ul>
+<p>NP 中的问题示例包括：</p>
+<ul>
+<li>这个 3SAT 问题有解吗？</li>
+<li>生成 3SAT 问题的解很困难，但给定符号到布尔值的一个赋值，只需代入这些值并检查方程是否满足。</li>
+<li>在图 G 中，是否存在从 s 到 t 的一条权重 &gt; k 的路径？</li>
+<li>生成此问题（本质上是最长路径）的解很困难，但给定一条路径，可以很容易验证它是否为从 s 到 t 的有效路径，以及其权重是否 &gt; k。</li>
+</ul>
+<p>不属于 NP 的问题示例包括：</p>
+<ul>
+<li>这是我下一步能走出的最佳国际象棋着法吗？</li>
+<li>除非列举所有后续走法的全部可能性，否则没有高效方法验证一个国际象棋着法确实最优。</li>
+<li>最长路径是什么？</li>
+<li>这不是一个是/否问题。</li>
+</ul>
+<h3 id="np-completeness">NP 完全性</h3>
+<p>NP 问题的一个出人意料的性质是，每个 NP 问题都可归约为每个 NP 完全问题。这种归约也是“高效的”，即问题可在多项式时间内转换（预处理和后处理）。</p>
+<p>这也意味着，解决任何一个 NP 完全问题本质上就解决了 NP 中的所有问题。截至今天，已有数万个已知 NP 完全问题，但它们中没有一个被解决。</p>
+<figure><img src="/files/wid1nFdLGX5eRmwE9y3c" alt=""><figcaption><p>NP 完全问题与归约。</p></figcaption></figure>
+
+<h3 id="p-np">P = NP？</h3>
+<p>计算机科学中的一个开放问题是 P 是否等于 NP；换言之，所有解可高效验证的问题（NP）是否也都可高效求解（P）？</p>
+<p>认为 P = NP 可能成立的一个理由是，检查一个答案总是高效的。因此，给定适当的剪枝，能否高效地逐步逼近一个答案？</p>
+<h2 id="395-exercises">39.5 练习</h2>
+<h3 id="factual">事实性</h3>
+<ol>
+<li>对/错：假设有一个 45000 比特的 Python 程序输出比特流 B。用 Java 编写的、可证明 Java-柯尔莫哥洛夫复杂性小于 100,000 的解释器的最大大小是多少？</li>
+<li>NP 问题的两个定义性质是什么？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+解释器必须为 55,000 比特或更少。若是如此，只需在解释器中运行 Python 程序即可解压比特流，总共使用不到 100000 比特（程序 + 解释器）。
+
+</details>
+
+<details>
+
+<summary>问题 2</summary>
+
+* 该问题是一个是/否问题。
+* 问题的解可高效验证。
+
+</details>
+
+<h3 id="procedural">程序性</h3>
+<ol>
+<li>某个 100 万比特序列能被压缩至 900,000 比特或更少的概率是多少？</li>
+</ol>
+<details>
+
+<summary>问题 1</summary>
+
+长度为 100 万的比特序列有 $$2^{1000000}$$ 个，但长度为 900,000 或更少的比特序列只有 $$2^0 + 2^1 + ... 2^{899999} + 2^{900000} = 2(2^{900000}) - 1 \approx 2^{900001}$$ 个。这意味着任意比特序列被压缩至 900,000 比特或更少的概率为 $$\frac{2^{900001}}{2^{1000000}} = \frac{1}{2^{99999}}$$。
+
+</details>
+<div class="nav">
+  <a href="chapters/38_38.-compression-and-complexity.html"><span class="label">上一章</span>38. 压缩与复杂性</a>
+  <span></span>
+</div>
+</main>
+</div>
+</body>
+</html>

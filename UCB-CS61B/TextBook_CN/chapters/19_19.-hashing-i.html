@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19. 哈希 I · CS61B 教材</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>CS61B 教材</h1>
+  <div class="sub">UC Berkeley, Spring 2024</div>
+  <a class="back" href="../index.html">← 返回目录</a>
+  <ol><li><a href="chapters/01_1.-introduction.html">1. Introduction</a></li>
+<li><a href="chapters/02_2.-defining-and-using-classes.html">2. Defining and Using Classes</a></li>
+<li><a href="chapters/03_3.-references-recursion-and-lists.html">3. References, Recursion, and Lists</a></li>
+<li><a href="chapters/04_4.-sllists.html">4. SLLists</a></li>
+<li><a href="chapters/05_5.-dllists.html">5. DLLists</a></li>
+<li><a href="chapters/06_6.-arrays.html">6. Arrays</a></li>
+<li><a href="chapters/07_7.-testing.html">7. Testing</a></li>
+<li><a href="chapters/08_8.-arraylist.html">8. ArrayList</a></li>
+<li><a href="chapters/09_9.-inheritance-i-interface-and-implementation-inheritance.html">9. Inheritance I: Interface and Implementation Inheritance</a></li>
+<li><a href="chapters/10_10.-inheritance-ii-extends-casting-higher-order-functions.html">10. Inheritance II: Extends, Casting, Higher Order Functions</a></li>
+<li><a href="chapters/11_11.-inheritance-iii-subtype-polymorphism-comparators-comparable.html">11. Inheritance III: Subtype Polymorphism, Comparators, Comparable</a></li>
+<li><a href="chapters/12_12.-inheritance-iv-iterators-object-methods.html">12. Inheritance IV: Iterators, Object Methods</a></li>
+<li><a href="chapters/13_13.-asymptotics-i.html">13. Asymptotics I</a></li>
+<li><a href="chapters/14_14.-disjoint-sets.html">14. Disjoint Sets</a></li>
+<li><a href="chapters/15_15.-asymptotics-ii.html">15. Asymptotics II</a></li>
+<li><a href="chapters/16_16.-adts-and-bsts.html">16. ADTs and BSTs</a></li>
+<li><a href="chapters/17_17.-b-trees.html">17. B-Trees</a></li>
+<li><a href="chapters/18_18.-red-black-trees.html">18. Red Black Trees</a></li>
+<li><a href="chapters/19_19.-hashing-i.html" class="active">19. Hashing I</a></li>
+<li><a href="chapters/20_20.-hashing-ii.html">20. Hashing II</a></li>
+<li><a href="chapters/21_21.-heaps-and-priority-queues.html">21. Heaps and Priority Queues</a></li>
+<li><a href="chapters/22_22.-tree-traversals-and-graphs.html">22. Tree Traversals and Graphs</a></li>
+<li><a href="chapters/23_23.-graph-traversals-and-implementations.html">23. Graph Traversals and Implementations</a></li>
+<li><a href="chapters/24_24.-shortest-paths.html">24. Shortest Paths</a></li>
+<li><a href="chapters/25_25.-minimum-spanning-trees.html">25. Minimum Spanning Trees</a></li>
+<li><a href="chapters/26_26.-prefix-operations-and-tries.html">26. Prefix Operations and Tries</a></li>
+<li><a href="chapters/27_27.-software-engineering-i.html">27. Software Engineering I</a></li>
+<li><a href="chapters/28_28.-reductions-and-decomposition.html">28. Reductions and Decomposition</a></li>
+<li><a href="chapters/29_29.-basic-sorts.html">29. Basic Sorts</a></li>
+<li><a href="chapters/30_30.-quicksort.html">30. Quicksort</a></li>
+<li><a href="chapters/31_31.-software-engineering-ii.html">31. Software Engineering II</a></li>
+<li><a href="chapters/32_32.-more-quick-sort-sorting-summary.html">32. More Quick Sort, Sorting Summary</a></li>
+<li><a href="chapters/33_33.-software-engineering-iii.html">33. Software Engineering III</a></li>
+<li><a href="chapters/34_34.-sorting-and-algorithmic-bounds.html">34. Sorting and Algorithmic Bounds</a></li>
+<li><a href="chapters/35_35.-radix-sorts.html">35. Radix Sorts</a></li>
+<li><a href="chapters/36_36.-sorting-and-data-structures-conclusion.html">36. Sorting and Data Structures Conclusion</a></li>
+<li><a href="chapters/37_37.-software-engineering-iv.html">37. Software Engineering IV</a></li>
+<li><a href="chapters/38_38.-compression-and-complexity.html">38. Compression and Complexity</a></li>
+<li><a href="chapters/39_39.-compression-complexity-p-np.html">39. Compression, Complexity, P/NP</a></li></ol>
+</nav>
+<main class="content">
+<h1 id="19-hashing-i">19. 哈希 I</h1>
+<h2 id="191-introduction-to-hashing-data-indexed-arrays">19.1 哈希简介：数据索引数组</h2>
+<p>到目前为止，我们研究了在数据结构中存储事物的许多方式，但就运行时间而言它们并不总是最高效。现在引入一种不可思议的数据结构：无论其中有多少元素（即使数百万项），它都能在最好情况下以 O(1) 运行时间提供插入、移除和 contains 检查！听起来好得难以置信？</p>
+<p>本章将探索哈希的魔力，看看这如何可能。</p>
+<h4 id="quick-recap-of-data-structures-weve-seen-so-far">已见数据结构快速回顾</h4>
+<p>我们研究过一些能高效搜索数据结构中项目是否存在的数据结构。研究了二叉搜索树，随后使用 2-3 树使其平衡。</p>
+<p>然而，这些结构有一些限制（是的，甚至 2-3 树也有！）</p>
+<ol>
+<li>它们要求项目可比较。如何决定新项目在 BST 中的位置？必须回答“你比根小还是大？”对于某些对象，此问题可能毫无意义。</li>
+<li>它们给出 $$\Theta(logN)$$ 复杂度。这好吗？当然好。但也许可以做得更好。</li>
+</ol>
+<p>{% embed url="<a href="https://www.youtube.com/watch?index=1&amp;list=PL8FaHk7qbOD67rFIKNVkDcucFwNjUq9-d&amp;v=rSqSlu8sEkI">https://www.youtube.com/watch?index=1&amp;list=PL8FaHk7qbOD67rFIKNVkDcucFwNjUq9-d&amp;v=rSqSlu8sEkI</a>" %}
+Hug 教授关于哈希表的讲课。
+{% endembed %}</p>
+<h4 id="using-data-as-indices">使用数据作为索引</h4>
+<p>数组的基本操作有惊人的运行时间。是否有好方法将数据转换为索引并存储在数组中？接下来几个小节将逐步引向最终创作——哈希表。观看子节中的链接视频有助于理解我们如何发明哈希表。哈希表将是本章余下部分的主要焦点。</p>
+<h2 id="1911-a-first-attempt-dataindexedintegerset">19.1.1 第一次尝试：DataIndexedIntegerSet</h2>
+<p>让我们先考虑下列方法。它在<a href="https://youtu.be/rSqSlu8sEkI">哈希视频 1</a>中介绍。</p>
+<p>现在只尝试将复杂度从 $$\Theta(logN)$$ 提高到 $$\Theta(1)$$。不关心可比较性。实际上，只考虑存储和搜索 <code>int</code>。</p>
+<p>有个想法：创建一个类型为 <code>boolean</code>、大小为 20 亿的 ArrayList。默认让一切为 false。</p>
+<ul>
+<li><code>add(int x)</code> 方法只需将 ArrayList 中位置 <code>x</code> 设为 true。这耗时 $$\Theta(1)$$。</li>
+<li><code>contains(int x)</code> 方法只需返回 ArrayList 中位置 <code>x</code> 是 <code>true</code> 还是 <code>false</code>。这也耗时 $$\Theta(1)$$！</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="n">DataIndexedIntegerSet</span><span class="w"> </span><span class="err">{</span>
+<span class="w">    </span><span class="n">private</span><span class="w"> </span><span class="k">boolean</span><span class="err">[]</span><span class="w"> </span><span class="n">present</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">DataIndexedIntegerSet</span><span class="p">()</span><span class="w"> </span><span class="err">{</span>
+<span class="w">        </span><span class="n">present</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="k">boolean</span><span class="o">[</span><span class="n">2000000000</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="err">}</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="k">add</span><span class="p">(</span><span class="nc">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">        </span><span class="n">present</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span><span class="p">;</span>
+<span class="w">    </span><span class="err">}</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">boolean</span><span class="w"> </span><span class="k">contains</span><span class="p">(</span><span class="nc">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="err">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">present</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="err">}</span>
+<span class="err">}</span>
+</code></pre></div>
+
+<p>就这样，诸位，这就是全部。</p>
+<p>好吧，其实不然。此方法有哪些潜在<strong>问题</strong>？</p>
+<ul>
+<li>极度浪费。若假设存储一个 <code>boolean</code> 需要 1 字节，上述方法每个 <code>new DataIndexedIntegerSet()</code> 需要 <code>2GB</code> 空间。此外，用户可能只插入少量项目……</li>
+<li>若有人想插入 <code>String</code> 怎么办？或其他数据类型？</li>
+<li>接下来看看这一点。当然，我们可能想插入 <code>Dog</code> 等其他事物。很快就会讲到！</li>
+</ul>
+<h2 id="1912-a-second-attempt-dataindexedwordset">19.1.2 第二次尝试：DataIndexedWordSet</h2>
+<p>{% embed url="<a href="https://youtu.be/FYvABY2WYPo">https://youtu.be/FYvABY2WYPo</a>" %}</p>
+<p><code>DataIndexedIntegerSet</code> 只允许整数，但现在希望向其中插入 <code>String</code> <code>"cat"</code>。称可插入字符串的数据结构为 <code>DataIntexedEnglishWordSet</code>。有个疯狂想法：给每个字符串一个数字。也许 “cat” 是 <code>1</code>，“dog” 是 <code>2</code>，“turtle” 是 <code>3</code>。</p>
+<p>（工作方式是：若有人想向数据结构添加 “cat”，我们“找出” “cat” 的数字是 1，然后将 <code>present[1]</code> 设为 <code>true</code>。若有人问 “cat” 是否在数据结构中，我们“找出” “cat” 是 1，并检查 <code>present[1]</code> 是否为 true。）</p>
+<p>但若有人尝试插入单词 “potatocactus”，我们不知道怎么办。需要开发通用策略，使给定字符串时能找出其数字表示。</p>
+<p>以下是选择使用的两种主要策略：</p>
+<h5 id="strategy-1-use-the-first-letter">策略 1：使用第一个字母。</h5>
+<p>简单想法是只使用任意给定字符串的首字符将其转换为数字表示。然而，若有人尝试插入两个首字母相同的单词，就有<strong>冲突</strong>，我们将用下一种策略处理。</p>
+<h5 id="strategy-2-avoid-collisions">策略 2：避免冲突。</h5>
+<p>英文小写字母表有 $$26$$ 个唯一字符。给每一个赋数字：$$a=1, b=2, ...,z=26$$。现在可用<strong> 26 进制</strong>写任意唯一的小写字符串。（注意，<strong> 26 进制</strong>仅意味着使用<strong> 26</strong> 作为乘数，正如上方示例使用<strong> 10</strong> 和<strong> 2</strong>。）</p>
+<ul>
+<li><code>"cat"=3*26^2+1*26^1+20 * 26^0</code></li>
+</ul>
+<p><strong>这种表示为每个包含小写字母的英文单词给出唯一整数，正如使用 10 进制为每个数字给出唯一表示。保证不会有冲突。</strong></p>
+<h2 id="1913-a-third-attempt-dataindexedstringset">19.1.3 第三次尝试：DataIndexedStringSet</h2>
+<p>{% embed url="<a href="https://youtu.be/kLxyiFWZBDs">https://youtu.be/kLxyiFWZBDs</a>" %}</p>
+<p>有一种名为<strong> ASCII</strong>的字符格式，每个字符都有一个整数。这里看到最大值（即需要使用的进制／乘数）为 126。就这样做。与 <code>DataIndexedEnglishWordSet</code> 相同，只是进制为 <code>126</code>。</p>
+<div class="codehilite"><pre><span></span><code>public static int asciiToInt(String s) {
+    int intRep = 0;
+    for (int i = 0; i &lt; s.length(); i += 1) {
+        intRep = intRep * 126;
+        intRep = intRep + s.charAt(i);
+    }
+    return intRep;
+}
+</code></pre></div>
+
+<p>增加对中文的支持呢？最大可能表示为 40959，因此需要将其作为进制。</p>
+<p>所以……要存储一个 3 字符中文词，需要大小超过<strong> 39 万亿</strong>（万亿！）的数组。这失控了……让我们探索可如何改进，即使用 hashCode。</p>
+<h2 id="192-hash-code">19.2 哈希码</h2>
+<p>我们面临的问题是，并非 Java 中每个对象都可轻松转换为数字。然而，哈希背后的关键思想是将任意对象转换为数字表示。关键是让哈希函数将键转换为不同值，并将该数转换为索引以访问数组。</p>
+<p>通过自己实现返回 <code>int</code> 类型值的 <code>hashCode()</code> 函数来实现。这一 <code>int</code> 类型是我们的<em>哈希值</em>。</p>
+<p>例如，Java 内置 String 类可能有如下代码块：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">String</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">hashCode</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// 在此实现</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>基于此示例，可调用 <code>key.hashCode()</code> 为名为 <code>key</code> 的 <code>String</code> 实例生成整数哈希码。</p>
+<p>{% embed url="<a href="https://www.youtube.com/watch?index=4&amp;list=PL8FaHk7qbOD67rFIKNVkDcucFwNjUq9-d&amp;v=ix2frc8dHbw">https://www.youtube.com/watch?index=4&amp;list=PL8FaHk7qbOD67rFIKNVkDcucFwNjUq9-d&amp;v=ix2frc8dHbw</a>" %}
+Hug 教授关于哈希码的讲课
+{% endembed %}</p>
+<h3 id="memory-inefficiency-in-hash-codes">哈希码中的内存低效</h3>
+<p>前面提到的问题是内存低效：对于小范围哈希值，可以使用区分每个哈希值的数组。即数组每个索引代表唯一哈希值。若索引小且接近零，这工作良好。但记住，Java 的 32 位整数类型可支持 -2,147,483,648 至 2,147,483,647 之间的数字。大多数时候，数据远不会使用那么多值。但即使只想支持特殊字符，数组仍需有 1,112,064 个元素！</p>
+<p>相反，略微修改索引策略。假设只想支持长度为 10 的数组，以避免分配过多内存。如何将可能数百万或数十亿大的数字转换为 0 至 9（含）之间的值？</p>
+<h4 id="wrapping">环绕！</h4>
+<p><strong>取模运算符（%）</strong>使我们能做到这一点。</p>
+<p><em>回顾</em>：取模运算符结果类似带余除法的余数。例如，<code>65 % 10</code> 返回 <code>5</code>，因为 65 除以 10 后余 5。其他例子：<code>3 % 10 = 3</code>、<code>20 % 10 = 0</code>、<code>19 % 10 = 9</code>。要直观理解，想想在项目 1：Deque 中如何使用取模运算符确保避免 <code>IndexOutOfBounds</code> 异常，并通过数组“环绕”概念准确索引 deque。</p>
+<p>回到原问题，我们希望将任意数转换为 0 至 9（含）之间的值。根据对取模运算符的讨论，可看出任意数模 10 将返回 0 至 9 之间的整数值。这正是索引大小为 10 的数组所需的！</p>
+<p>更一般地，可以用下式找到任意键的正确索引：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">Math</span><span class="p">.</span><span class="na">floorMod</span><span class="p">(</span><span class="n">key</span><span class="p">.</span><span class="na">hashCode</span><span class="p">(),</span><span class="w"> </span><span class="n">array</span><span class="p">.</span><span class="na">length</span><span class="p">)</span>
+</code></pre></div>
+
+<p>其中 <code>array</code> 是表示哈希表的底层数组。</p>
+<p><em>快速说明</em>：在 Java 中，<code>Math.floorMod</code> 函数会在正确处理负整数的同时执行取模运算，而 <code>%</code> 不会。</p>
+<h2 id="193-valid-good-hashcodes">19.3 “有效”与“优秀”哈希码</h2>
+<p>{% embed url="<a href="https://www.youtube.com/watch?index=8&amp;list=PL8FaHk7qbOD67rFIKNVkDcucFwNjUq9-d&amp;v=14f8LxYREFQ">https://www.youtube.com/watch?index=8&amp;list=PL8FaHk7qbOD67rFIKNVkDcucFwNjUq9-d&amp;v=14f8LxYREFQ</a>" %}
+Hug 教授关于有效／优秀哈希码的讲课
+{% endembed %}</p>
+<h3 id="valid-hashcodes">有效哈希码！</h3>
+<p>可能在讨论中和考试中看到此术语。究竟是什么使哈希码“有效”？有两个性质：</p>
+<ol>
+<li><strong><em>确定性</em></strong>：两个相等对象 A 和 B（<code>A.equals(B) == true</code>）的 <code>hashCode()</code> 函数具有相同 hashcode。<em>这还意味着哈希函数不能依赖未反映在</em> <code>.equals()</code> <em>方法中的对象属性。</em></li>
+<li><strong><em>一致性</em></strong>：在同一对象实例上每次调用 <code>hashCode()</code> 函数都返回相同整数。这意味着 <code>hashCode()</code> 函数必须独立于时间／秒表、随机数生成器或会使同一对象实例多次 <code>hashCode()</code> 调用无法得到一致 <code>hashCode()</code> 的任何方法。</li>
+</ol>
+<p>注意，没有要求不相等对象应有不同哈希函数值。</p>
+<p>可以认为这两个要求实际上是同一个要求。可以重述一致性要求。想象在下午 12:00 创建名为 <code>A</code> 的指针指向对象 <code>O</code>，下午 1:00 创建名为 <code>B</code> 的指针指向同一对象 <code>O</code>。由于一致性要求，知道哈希码应对两个对象返回相同整数。然而，如何形式化定义上方“同一对象 <code>O</code>”的陈述？从技术上说，我们认为 <code>B</code> 与 <code>A</code> 指向同一对象的唯一原因是 <code>.equals()</code> 方法！这开始很像确定性要求。</p>
+<h3 id="good-hashcodes">优秀哈希码！</h3>
+<p>你也可能经常会看到这个术语。但什么使哈希码“优秀”？一个好的 <code>hashCode()</code> 可以具有以下几个性质：</p>
+<ol>
+<li><code>hashCode()</code> 函数必须有效。</li>
+<li><code>hashCode()</code> 函数值应尽可能均匀地分布在所有整数的集合中。</li>
+<li><code>hashCode()</code> 函数的计算应相对快速［理想情况下为 O(1) 的常数时间数学运算］。</li>
+</ol>
+<p>现在让我们更具体地思考哈希函数的影响。一般而言，我们假定大多数哈希函数“相对快速”。为什么做出这个假定？鉴于哈希函数对数据结构至关重要，该函数的运行时间会显著影响数据结构的总体运行时间。这意味着我们希望哈希码能够“轻松”计算（理想情况下为常数时间），以便维持使哈希如此特殊而高效的 O(1) 运行时间特性！</p>
+<h2 id="194-handling-collisions-linear-probing-and-external-chaining">19.4 处理冲突：线性探测与外部链接</h2>
+<p>在哈希中，当多个元素在数组中具有相同索引时，就会发生冲突。</p>
+<p>{% embed url="<a href="https://www.youtube.com/watch?index=5&amp;list=PL8FaHk7qbOD67rFIKNVkDcucFwNjUq9-d&amp;v=5caI6XD_YLA">https://www.youtube.com/watch?index=5&amp;list=PL8FaHk7qbOD67rFIKNVkDcucFwNjUq9-d&amp;v=5caI6XD_YLA</a>" %}
+Hug 教授关于冲突的课程
+{% endembed %}</p>
+<p>在哈希表中处理冲突有两种常见方法：</p>
+<ol>
+<li><strong>线性探测：</strong>将发生冲突的键存储在数组中的其他位置，可能是下一个空闲数组位置。你可以在分布式哈希表中看到这种方法，而它会在你之后可能学习的计算机科学课程中出现。</li>
+<li><strong>外部链接：</strong>更简单的解决方案是将具有相同哈希值的所有键一起存储在它们自己的集合中，例如 <code>LinkedList</code>。这个共享单个索引的条目集合称为<strong>桶</strong>。</li>
+</ol>
+<h2 id="195-resizing-hash-table-performance">19.5 调整大小与哈希表性能</h2>
+<p>无论 <code>hashCode()</code> 方法多么优秀，如果哈希表的底层数组很小而我们向其中添加许多键，就会开始发生越来越多的冲突。因此，哈希表一旦开始填满，就应扩展其底层数组（就像 <code>ArrayList</code> 填满时会扩展一样）。</p>
+<p>{% embed url="<a href="https://www.youtube.com/watch?index=6&amp;list=PL8FaHk7qbOD67rFIKNVkDcucFwNjUq9-d&amp;v=KHHi_LVjDLs">https://www.youtube.com/watch?index=6&amp;list=PL8FaHk7qbOD67rFIKNVkDcucFwNjUq9-d&amp;v=KHHi_LVjDLs</a>" %}
+Hug 教授讲解为什么需要调整大小以及其工作原理！
+{% endembed %}</p>
+<p>为了跟踪哈希表填满的程度，我们定义术语<strong>负载因子</strong>，即已插入元素数量与数组总物理长度的比值。</p>
+<figure><img src="/files/z0jw11x7UqlzTTuSimEe" alt="一个方程式图片，说明负载因子等于元素数量除以数组的总容量。"><figcaption><p>一个非常重要的方程式</p></figcaption></figure>
+
+<p>对于哈希表，我们将定义允许的最大负载因子。<strong>如果添加另一个键值对会使负载因子超过指定的最大负载因子，哈希表就应调整大小。</strong>这通常通过将底层数组长度加倍来完成。Java 的默认最大负载因子为 0.75，它在合理大小的数组与减少冲突之间提供了良好的平衡。</p>
+<p>请注意，如果尝试添加一个键值对，而该键已存在于哈希映射中，则应更新相应的值，但不应调整大小。</p>
+<p>举例来说，考虑哈希表的数组长度为 10，当前包含 7 个元素时会发生什么。由于我们想得到 0 到 9 范围内的索引，这 7 个元素中的每一个都对 10 取模。当前负载因子为 7/10，即 0.7，略低于阈值。</p>
+<p>如果尝试再插入一个元素，哈希表中将共有 8 个元素，负载因子为 0.8。由于这会使负载因子超过最大负载因子，必须在插入该元素之前将底层数组调整为长度 20。请记住，由于我们在哈希表中定位条目的过程是取 <code>hashCode() % array.length</code>，而数组长度已从 10 变为 20，因此哈希表中的所有元素都需要重新定位。一旦所有元素都重新定位且新元素已添加，负载因子将为 8/20，即 0.4，低于最大负载因子。</p>
+<h2 id="196-summary">19.6 总结</h2>
+<p>在本章中，我们学习了哈希，这是一种强大的技术，可将像 <code>String</code> 这样更复杂的对象转换为像 <code>int</code> 这样的可用数值表示的值。</p>
+<p><em>哈希表</em>是一种将<em>哈希函数</em>与数组可在常数时间内索引这一事实结合的数据结构。使用哈希表和映射抽象数据类型，只要知道键落入哪个桶，就可以构建 <code>HashMap</code>，从而以均摊常数时间访问任意键值对。</p>
+<p>然而，我们很快表明，这种朴素实现有几个缺点：表示各种不同对象的能力、内存效率和冲突。</p>
+<p>我们研究了 <code>hashCode()</code> 函数的重要性，以了解它如何影响哈希表的运行时间。为了允许数组具有较小的 <code>size()</code>，我们使用取模运算符将哈希值缩小到指定的数值范围。随后通过允许多个条目以 LinkedList 的形式驻留在单个桶中，添加了外部链接以解决冲突，并探索了基于负载因子的调整大小功能！</p>
+<h2 id="197-exercises">19.7 练习</h2>
+<h3 id="1-potpourri">1. 杂项</h3>
+<p>(a) 判断正误：如果添加一个键值对使负载因子大于或等于指定的最大负载因子，就会触发调整大小。</p>
+<details>
+
+<summary>问题 1(a) 的答案</summary>
+
+**错误**。如果添加另一个键值对会使负载因子**超过**指定的最大负载因子，就会触发调整大小。负载因子等于指定最大负载因子时不会触发调整大小。
+
+</details>
+
+<p>(b) 判断正误：<code>hashCode()</code> 函数可以具有不同的返回类型。</p>
+<details>
+
+<summary>问题 1(b) 的答案</summary>
+
+**错误**。在 Java 中，hashCode() 函数**只能**具有 `int` 返回类型以充当哈希值。
+
+</details>
+
+<h3 id="2-hashcode">2. hashCode()……</h3>
+<p>为了使哈希码有效，彼此等价的对象（即 .equals() 返回 true）必须返回等价的哈希码。如果对象没有显式重写 <code>hashCode()</code> 方法，它将继承 Object 类中定义的 <code>hashCode()</code> 方法，该方法返回对象在内存中的地址。</p>
+<p>以下是 Integer 的 <code>hashCode()</code> 函数的四种可能实现。假设 <code>intValue()</code> 返回 Integer 对象表示的值。</p>
+<p>将每种 <code>hashCode()</code> 实现归类为有效或无效哈希函数。如果有效，请指出一个缺陷或劣势。如果无效，请解释原因。</p>
+<p>问题 (a)</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">hashCode</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<details>
+
+<summary>问题 2(a) 的答案</summary>
+
+有效。按照要求，此哈希函数会为彼此 .equals() 的 Integer 返回相同的哈希码。但是，这是一个糟糕的哈希码，因为冲突极其频繁，会在 100% 的情况下发生。
+
+</details>
+
+<p>问题 (b)</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">hashCode</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">intValue</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">intValue</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<details>
+
+<summary>问题 2(b) 的答案</summary>
+
+有效。与 (a) 类似，此哈希函数为彼此 .equals() 的 Integer 返回相同的哈希码。但是，具有相同绝对值的 Integer 会发生冲突（例如，x = 5 和 x = -5 都会返回相同的哈希码）。更好的哈希函数是直接返回 intValue() 本身。
+
+</details>
+
+<p>问题 (c)</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">hashCode</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Random</span><span class="w"> </span><span class="n">rand</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Random</span><span class="p">();</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">rand</span><span class="p">.</span><span class="na">nextInt</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<details>
+
+<summary>问题 2(c) 的答案</summary>
+
+无效。如果在同一个 Integer 对象上多次调用 hashCode()，每次返回的哈希码都会不同。
+
+</details>
+
+<p>问题 (d)</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">hashCode</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kd">super</span><span class="p">.</span><span class="na">hashCode</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<details>
+
+<summary>问题 2(d) 的答案</summary>
+
+无效。此哈希函数返回与 Integer 对象在内存中位置对应的某个整数。不同的 Integer 对象会位于内存中的不同位置，因此即使它们表示相同的值，也会返回不同的哈希码。
+
+</details>
+
+<h3 id="3-hashin-and-resizin">3. 哈希与调整大小</h3>
+<p>给定所提供的 <code>hashCode()</code> 实现，使用外部链接对下列项目进行哈希（第一个项目已为你插入）。假设负载因子为 1，初始底层数组大小为 4。使用调整因子为 2 的几何扩容。需要调整大小时，可以绘制更多方框来扩展数组。</p>
+<div class="codehilite"><pre><span></span><code><span class="cm">/** 如果 word 以 &#39;a&#39; 开头则返回 0，以 &#39;b&#39; 开头则返回 1，依此类推。 */</span>
+<span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">hashCode</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">&#39;a&#39;</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>[&quot;apple&quot;, &quot;cherry&quot;, &quot;fig&quot;, &quot;guava&quot;, &quot;durian&quot;, &quot;apricot&quot;, &quot;banana&quot;]
+</code></pre></div>
+
+<details>
+
+<summary>问题 3 的答案</summary>
+
+插入 `guava` 后，哈希表应如下所示：
+
+![](/files/FEbpJApsLY8QhMrjAI4Y)
+
+插入 `durian` 后，哈希表应如下所示：
+
+![](/files/9UqnbW0LWfWIkLg7x7fP)
+
+完成所有插入后，哈希表应如下所示：
+
+![](/files/PEnFjwRDDOBB6TraZOsG)
+
+</details>
+<div class="nav">
+  <a href="chapters/18_18.-red-black-trees.html"><span class="label">上一章</span>18. 红黑树</a>
+  <a class="next" href="chapters/20_20.-hashing-ii.html"><span class="label">下一章</span>20. 哈希 II</a>
+</div>
+</main>
+</div>
+</body>
+</html>
